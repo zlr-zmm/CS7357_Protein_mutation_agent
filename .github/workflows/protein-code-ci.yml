@@ -1,0 +1,59 @@
+name: Protein code CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: protein-code-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, Unit Tests & Reproducibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install desktop workspace dependencies
+        run: pnpm --filter kimi-code-app... install --frozen-lockfile --ignore-scripts
+
+      - name: Install course dependencies (skip Electron binary)
+        working-directory: apps/desktop/course
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm ci
+
+      - name: Typecheck course renderer
+        run: pnpm -C apps/desktop exec vue-tsc --noEmit -p tsconfig.course.json
+
+      - name: Build course UI and engine
+        run: pnpm -C apps/desktop run build:course
+
+      - name: Run course unit tests
+        working-directory: apps/desktop/course
+        run: npm test
+
+      - name: Verify GB1 reproducibility script
+        working-directory: apps/desktop/course
+        run: python3 tests/reproduce.py evidence/session.json
