@@ -1,0 +1,59 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2023"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+
+    "strict": true,
+    "isolatedModules": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": true,
+    "experimentalDecorators": true,
+
+    "declaration": true,
+    "sourceMap": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+
+    "types": ["node"]
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "packages/*/test/**/*.ts",
+    "packages/*/test/**/*.tsx",
+    "apps/*/src/**/*.ts",
+    "apps/*/src/**/*.tsx",
+    "apps/*/test/**/*.ts",
+    "apps/*/test/**/*.tsx",
+    "apps/desktop/tests/renderer/features/**/*.ts",
+    "apps/desktop/tests/renderer/features/**/*.tsx",
+    "apps/desktop/tests/renderer/client/**/*.ts",
+    "apps/desktop/tests/renderer/client/**/*.tsx",
+    "apps/desktop/tests/renderer/markdown/**/*.ts",
+    "apps/desktop/tests/renderer/markdown/**/*.tsx",
+    "apps/desktop/tests/renderer/editor/**/*.ts",
+    "apps/desktop/tests/renderer/editor/**/*.tsx",
+    "apps/desktop/tests/renderer/ui/**/*.ts",
+    "apps/desktop/tests/renderer/ui/**/*.tsx",
+    "apps/desktop/tests/renderer/i18n/**/*.ts",
+    "apps/desktop/tests/renderer/i18n/**/*.tsx",
+    "apps/desktop/tests/renderer/core/**/*.ts",
+    "apps/desktop/tests/renderer/core/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "**/*.disabled/**",
+    "**/*.disabled"
+  ]
+}

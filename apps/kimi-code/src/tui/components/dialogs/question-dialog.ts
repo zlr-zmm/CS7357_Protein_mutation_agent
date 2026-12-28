@@ -1,0 +1,1554 @@
+import {
+  matchesKey,
+  Key,
+  decodeKittyPrintable,
+  type TuiMouseEvent,
+  type TuiMouseEventResult,
+  truncateToWidth,
+  visibleWidth,
+  wrapTextWithAnsi,
+} from '@moonshot-ai/pi-tui';
+import {
+  Box,
+  Input as DomInput,
+  TextBlock,
+  themeColor,
+} from '@moonshot-ai/pi-tui/dom';
+
+import type { DockLayout, DockPart } from '#/tui/components/chrome/dock-section';
+import { t, type LocalizedText } from '#/tui/i18n';
+import type {
+  PendingQuestion,
+  QuestionPanelResponse,
+  QuestionSubmissionMethod,
+} from '#/tui/reverse-rpc/types';
+import { currentTheme, type ColorToken } from '#/tui/theme';
+import {
+  focusOnUnfocusedMouse,
+  handleSegmentedMouse,
+  handleSelectableListMouse,
+  type MouseColRegion,
+  type MouseRowRegion,
+} from '#/tui/utils/mouse-hit-test';
+import { layoutStyledTabStrip } from '#/tui/utils/tab-strip';
+import { padEndToWidth } from '#/tui/utils/text-width';
+
+import {
+  blankRow,
+  DECORATION,
+  fadeUnlessFocused,
+  indented,
+  multiLine,
+  ONE_ROW,
+  PointerPressTracker,
+  showText,
+  singleLine,
+  textRows,
+} from './dialog-elements';
+import { HintRow, KeyHints } from './key-hints';
+import {
+  bindHoverBackground,
+  bindPanelKeys,
+  DockInputSection,
+  DomTabStrip,
+  focusOnPress,
+  handleDockKey,
+  laidOutWidth,
+  syncControlFocus,
+  type TabStripItem,
+} from './form-elements';
+import { legacyInput, TextField } from './text-field';
+
+const NUMBER_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+const MAX_BODY_LINES = 12;
+const DEFAULT_OTHER_LABEL: LocalizedText = { en: 'Other', zh: '其他' };
+const NOT_ANSWERED_LABEL: LocalizedText = { en: 'Not answered', zh: '未回答' };
+const ANSWER_GUIDE: LocalizedText = {
+  en: 'Type your answer, then press Enter to save.',
+  zh: '输入你的回答，按 Enter 保存。',
+};
+const REVIEW_TITLE: LocalizedText = {
+  en: 'Review your answer before submit',
+  zh: '提交前确认你的回答',
+};
+const SUBMIT_PROMPT: LocalizedText = { en: 'Ready to submit your answers?', zh: '提交这些回答？' };
+const UNANSWERED_WARNING: LocalizedText = {
+  en: 'Some questions are still unanswered.',
+  zh: '还有问题没有回答。',
+};
+const SUBMIT_ACTIONS: readonly LocalizedText[] = [
+  { en: 'Submit', zh: '提交' },
+  { en: 'Cancel', zh: '取消' },
+];
+const QUESTION_PREFIX_WIDTH = 5;
+
+export interface QuestionDialogOptions {
+  readonly layout?: DockLayout;
+  readonly isTerminalFocused?: () => boolean;
+  readonly onFocusUpdates?: () => boolean;
+}
+
+interface DisplayOption {
+  readonly label: string;
+  readonly description?: string;
+  readonly kind: 'preset' | 'other';
+}
+
+function appendWrapped(
+  lines: string[],
+  firstPrefix: string,
+  continuationPrefix: string,
+  content: string,
+  width: number,
+  tone?: (text: string) => string,
+): void {
+  const prefixWidth = Math.max(visibleWidth(firstPrefix), visibleWidth(continuationPrefix));
+  const contentWidth = Math.max(1, width - prefixWidth);
+  const wrapped = wrapTextWithAnsi(content, contentWidth);
+  const styleLine = tone ?? ((text: string) => text);
+  if (wrapped.length === 0) {
+    lines.push(styleLine(firstPrefix));
+    return;
+  }
+  lines.push(styleLine(`${firstPrefix}${wrapped[0] ?? ''}`));
+  for (let i = 1; i < wrapped.length; i++) {
+    lines.push(styleLine(`${continuationPrefix}${wrapped[i] ?? ''}`));
+  }
+}
+
+function prefixedWrappedRow(
+  prefixText: string,
+  prefixStyle: { readonly color: ColorToken; readonly bold?: boolean },
+  bodyText: string,
+  bodyStyle: { readonly color: ColorToken; readonly bold?: boolean },
+): Box {
+  const row = new Box();
+  row.style.flexDirection = 'row';
+  const prefix = singleLine(prefixText, {
+    color: themeColor(prefixStyle.color),
+    bold: prefixStyle.bold,
+    flexShrink: 0,
+    ...DECORATION,
+  });
+  const text = new TextBlock(bodyText);
+  Object.assign(text.style, {
+    flexGrow: 1,
+    flexBasis: 0,
+    color: themeColor(bodyStyle.color),
+    bold: bodyStyle.bold,
+  });
+  row.append(prefix, text);
+  return row;
+}
+
+function dimText(indent: number, text: string): Box {
+  const block = new TextBlock(text);
+  block.style.color = themeColor('textDim');
+  return indented(indent, block);
+}
+
+function buildAnswerRow(): SubmitAnswerDom {
+  const prefix = singleLine('  →  ', { flexShrink: 0, ...DECORATION });
+  const text = new TextBlock('');
+  Object.assign(text.style, { flexGrow: 1, flexBasis: 0 });
+  const row = new Box();
+  row.style.flexDirection = 'row';
+  row.append(prefix, text);
+  return { row, prefix, text };
+}
+
+function submitActionText(index: number, isCursor: boolean): string {
+  const action = SUBMIT_ACTIONS[index];
+  return `  ${isCursor ? '→' : ' '} [${String(index + 1)}] ${action === undefined ? '' : t(action)}`;
+}
+
+function answerPrefix(label: string): string {
+  return t({ en: `${label}: `, zh: `${label}：` });
+}
+
+function answerGap(): number {
+  const prefix = answerPrefix('');
+  return prefix.length - prefix.trimEnd().length;
+}
+
+interface OptionLook {
+  readonly prefix: string;
+  readonly tone: ColorToken;
+  readonly bold: boolean;
+}
+
+function paintOption({ tone, bold }: OptionLook, text: string): string {
+  return bold ? currentTheme.boldFg(tone, text) : currentTheme.fg(tone, text);
+}
+
+interface QuestionOptionDom {
+  readonly container: Box;
+  readonly normalBox: Box;
+  readonly prefix: TextBlock;
+  readonly label: TextBlock;
+  readonly edit: { readonly row: Box; readonly prefix: TextBlock } | undefined;
+  readonly paintHover: () => void;
+}
+
+interface QuestionViewDom {
+  readonly kind: 'question';
+  readonly questionIdx: number;
+  readonly children: readonly Box[];
+  readonly guideRow: Box;
+  readonly options: readonly QuestionOptionDom[];
+  readonly range: HintRow;
+}
+
+interface SubmitActionDom {
+  readonly row: Box;
+  readonly line: TextBlock;
+  readonly paintHover: () => void;
+}
+
+interface SubmitAnswerDom {
+  readonly row: Box;
+  readonly prefix: TextBlock;
+  readonly text: TextBlock;
+}
+
+interface SubmitViewDom {
+  readonly kind: 'submit';
+  readonly children: readonly Box[];
+  readonly warningRow: Box;
+  readonly answers: readonly SubmitAnswerDom[];
+  readonly actions: readonly SubmitActionDom[];
+}
+
+interface QuestionDomElements {
+  readonly head: Box;
+  readonly tabs: DomTabStrip;
+  readonly body: Box;
+  readonly foot: Box;
+  readonly hint: KeyHints;
+  view: QuestionViewDom | SubmitViewDom | undefined;
+  laidOutHeadWidth: number;
+  laidOutBodyWidth: number;
+  lastTerminalFocused: boolean;
+}
+
+export class QuestionDialogComponent extends DockInputSection<QuestionDomElements> {
+  private readonly request: PendingQuestion;
+  private readonly onAnswer: (response: QuestionPanelResponse) => void;
+  private readonly maxVisibleOptions: number;
+  private readonly otherAnswer = new TextField({
+    element: () => {
+      const input = new DomInput();
+      Object.assign(input.style, {
+        flexGrow: 1,
+        flexBasis: 0,
+        minWidth: 3,
+        paddingLeft: answerGap(),
+        color: themeColor('text'),
+      });
+      return input;
+    },
+    legacy: () => legacyInput(() => this.commitOtherAnswer(), { prompt: '' }),
+  });
+  private readonly shownAt = Date.now();
+  private readonly press = new PointerPressTracker();
+
+  private currentTab = 0;
+  private submitActionIdx = 0;
+  private editingOther = false;
+  private pendingEnsureCursor = false;
+  private pendingEnsureSubmit = false;
+  private lastAnswerMethod: QuestionSubmissionMethod | undefined;
+
+  private readonly cursors: number[];
+  private readonly singleSelections: (number | undefined)[];
+  private readonly multiSelections: Set<number>[];
+  private readonly otherDrafts: string[];
+  private readonly committedOtherValues: (string | undefined)[];
+  private readonly answers: (string | undefined)[];
+
+  private readonly onToggleToolOutput: (() => void) | undefined;
+  private readonly isTerminalFocused: () => boolean;
+  private readonly onFocusUpdates: (() => boolean) | undefined;
+
+  private tabRow = -1;
+  private tabRegions: readonly MouseColRegion[] = [];
+  private optionRegions: readonly MouseRowRegion[] = [];
+  private submitActionRegions: readonly MouseRowRegion[] = [];
+  private editingOtherRow = -1;
+  private editingOtherPrefixWidth = 0;
+
+  constructor(
+    request: PendingQuestion,
+    onAnswer: (response: QuestionPanelResponse) => void,
+    maxVisibleOptions = 6,
+    onToggleToolOutput?: () => void,
+    options: QuestionDialogOptions = {},
+  ) {
+    super(options.layout);
+    this.request = request;
+    this.onAnswer = onAnswer;
+    this.maxVisibleOptions = maxVisibleOptions;
+    this.onToggleToolOutput = onToggleToolOutput;
+    this.isTerminalFocused = options.isTerminalFocused ?? (() => true);
+    this.onFocusUpdates = options.onFocusUpdates;
+
+    const total = request.data.questions.length;
+    this.cursors = Array.from({ length: total }, (): number => 0);
+    this.singleSelections = Array.from({ length: total }, (): number | undefined => undefined);
+    this.multiSelections = Array.from({ length: total }, () => new Set<number>());
+    this.otherDrafts = Array.from({ length: total }, (): string => '');
+    this.committedOtherValues = Array.from({ length: total }, (): string | undefined => undefined);
+    this.answers = Array.from({ length: total }, (): string | undefined => undefined);
+  }
+
+  override consumeOverflowChange(): boolean {
+    const dom = this.dom;
+    if (dom?.body.isConnected === true) {
+      this.scrollToPendingRow(dom);
+      this.pendingEnsureCursor = false;
+      this.pendingEnsureSubmit = false;
+    }
+    let changed = super.consumeOverflowChange();
+    if (dom?.head.isConnected === true) {
+      const headWidth = dom.head.getBoundingClientRect().width;
+      const bodyWidth = dom.body.getBoundingClientRect().width;
+      const termFocused = this.isTerminalFocused();
+      if (
+        (headWidth > 0 && headWidth !== dom.laidOutHeadWidth) ||
+        (bodyWidth > 0 && bodyWidth !== dom.laidOutBodyWidth) ||
+        termFocused !== dom.lastTerminalFocused ||
+        changed
+      ) {
+        if (headWidth > 0) dom.laidOutHeadWidth = headWidth;
+        if (bodyWidth > 0) dom.laidOutBodyWidth = bodyWidth;
+        dom.lastTerminalFocused = termFocused;
+        changed = true;
+        this.syncDom(false);
+      }
+    }
+    return changed;
+  }
+
+  protected override createDom(): QuestionDomElements {
+    const head = new Box();
+    Object.assign(head.style, { borderTopStyle: 'solid' });
+    const tabs = new DomTabStrip({
+      tone: 'textDim',
+      separator: '  ',
+      shownAt: this.shownAt,
+      active: () => this.isFocused,
+      onSelect: (targetTab) => {
+        this.gotoTab(targetTab);
+        this.syncDom(true);
+      },
+      onWheelStep: (delta) => {
+        this.gotoTab(this.currentTab + delta);
+        this.syncDom(true);
+      },
+    });
+    head.append(
+      indented(
+        1,
+        singleLine(t({ en: 'question', zh: '提问' }), { color: themeColor('primary'), bold: true }),
+      ),
+      blankRow(),
+      tabs.box,
+      blankRow(),
+    );
+
+    const body = new Box();
+    this.press.watch(body);
+
+    bindPanelKeys(body, (data) => {
+      if (!this.handleKey(data)) {
+        if (!matchesKey(data, Key.enter)) return false;
+        this.commitOtherAnswer();
+      }
+      this.syncDom(true);
+      return true;
+    });
+
+    const foot = new Box();
+    Object.assign(foot.style, { borderBottomStyle: 'solid' });
+    const hint = new KeyHints('textDim', { paddingLeft: 2, flexShrink: 0 });
+    foot.append(blankRow(), hint.element);
+
+    return {
+      head,
+      tabs,
+      body,
+      foot,
+      hint,
+      view: undefined,
+      laidOutHeadWidth: 0,
+      laidOutBodyWidth: 0,
+      lastTerminalFocused: this.isTerminalFocused(),
+    };
+  }
+
+  private questionTabLabel(index: number): string | undefined {
+    const question = this.request.data.questions[index];
+    if (question === undefined) return undefined;
+    return question.header !== undefined && question.header.length > 0
+      ? question.header
+      : t({ en: `Q${String(index + 1)}`, zh: `问题 ${String(index + 1)}` });
+  }
+
+  private visibleQuestionBodySlice(questionIdx: number): {
+    readonly visible: readonly string[];
+    readonly hiddenCount: number;
+  } {
+    const body = this.request.data.questions[questionIdx]?.body;
+    if (body === undefined || body.trim().length === 0) {
+      return { visible: [], hiddenCount: 0 };
+    }
+    const all = body.trim().split('\n');
+    const visible = this.layout === undefined ? all.slice(0, MAX_BODY_LINES) : all;
+    return { visible, hiddenCount: Math.max(0, all.length - visible.length) };
+  }
+
+  private visibleOptionRange(optionsLength: number, cursor: number): {
+    readonly start: number;
+    readonly end: number;
+  } {
+    if (this.layout !== undefined) return { start: 0, end: optionsLength };
+    const start = this.computeVisibleStart(cursor, optionsLength);
+    return { start, end: Math.min(optionsLength, start + this.maxVisibleOptions) };
+  }
+
+  private buildDomTabItems(): TabStripItem[] {
+    const items: TabStripItem[] = [];
+    for (let i = 0; i < this.request.data.questions.length; i++) {
+      const label = this.questionTabLabel(i);
+      if (label === undefined) continue;
+      if (i === this.currentTab) {
+        items.push({ text: ` ${label} `, tone: 'primary' });
+      } else if (this.isAnswered(i)) {
+        items.push({ text: `(✓) ${label}`, tone: 'success' });
+      } else {
+        items.push({ text: `(○) ${label}` });
+      }
+    }
+    items.push({ text: t({ en: ' Submit ', zh: ' 提交 ' }) });
+    return items;
+  }
+
+  protected override syncDom(moveFocus: boolean): void {
+    const dom = this.dom;
+    if (dom === undefined) return;
+
+    this.syncFrameDom(dom);
+    const questionIdx = this.currentQuestionIndex();
+    if (questionIdx === undefined) this.syncSubmitView(this.submitView(dom));
+    else this.syncQuestionView(this.questionView(dom, questionIdx));
+    this.syncHint(dom, questionIdx);
+    syncControlFocus(
+      [{ element: this.otherAnswer.element(), active: this.isEditingOther() }],
+      moveFocus && this.isFocused,
+    );
+
+    if (dom.body.isConnected) this.scrollToPendingRow(dom);
+  }
+
+  private syncFrameDom(dom: QuestionDomElements): void {
+    dom.lastTerminalFocused = this.isTerminalFocused();
+    const active = this.isFocused && dom.lastTerminalFocused;
+    const borderColor = themeColor(this.isFocused ? 'primary' : 'border');
+    dom.head.style.borderColor = borderColor;
+    dom.foot.style.borderColor = borderColor;
+    fadeUnlessFocused(dom.head, active);
+    fadeUnlessFocused(dom.body, active);
+    fadeUnlessFocused(dom.foot, active);
+
+    const headWidth =
+      dom.laidOutHeadWidth > 0 ? dom.laidOutHeadWidth : dom.head.getBoundingClientRect().width;
+    dom.tabs.sync(this.buildDomTabItems(), this.currentTab, headWidth);
+
+    const bodyWidth = laidOutWidth(dom.body, dom.laidOutBodyWidth);
+    dom.body.style.minHeight =
+      this.layout === undefined
+        ? undefined
+        : this.measureStableBodyRows(bodyWidth, textRows(t(ANSWER_GUIDE), bodyWidth - 3));
+  }
+
+  private syncHint(dom: QuestionDomElements, questionIdx: number | undefined): void {
+    const plain = (text: string): string => text;
+    const hint = !this.isFocused
+      ? t({ en: 'esc back to question', zh: 'esc 返回提问' })
+      : questionIdx === undefined
+        ? this.buildSubmitHint(plain)
+        : this.buildQuestionHint(plain, questionIdx);
+    dom.hint.text = hint.trimStart();
+  }
+
+  private scrollToPendingRow(dom: QuestionDomElements): void {
+    if (dom.view?.kind === 'submit') {
+      const action = dom.view.actions[this.submitActionIdx];
+      if (this.pendingEnsureSubmit && action !== undefined) this.ensureBodyElementVisible(action.row);
+      return;
+    }
+    const option = dom.view?.options[this.currentCursor()];
+    if (!this.pendingEnsureCursor || option === undefined) return;
+    const editRow = this.isEditingOther() ? option.edit?.row : undefined;
+    this.ensureBodyElementVisible(editRow ?? option.container);
+  }
+
+  private questionView(dom: QuestionDomElements, questionIdx: number): QuestionViewDom {
+    if (dom.view?.kind === 'question' && dom.view.questionIdx === questionIdx) return dom.view;
+    const view = this.buildQuestionView(questionIdx);
+    dom.view = view;
+    dom.body.replaceChildren(...view.children);
+    return view;
+  }
+
+  private buildQuestionView(questionIdx: number): QuestionViewDom {
+    const guideRow = indented(
+      3,
+      multiLine(t(ANSWER_GUIDE), { color: themeColor('textDim') }),
+    );
+    const options = this.displayOptions(questionIdx).map((option, index) =>
+      this.buildOptionDom(option, index),
+    );
+    const range = new HintRow({ ...ONE_ROW, color: themeColor('textDim') }, { paddingLeft: 3 });
+    const question = this.request.data.questions[questionIdx]?.question ?? '';
+    return {
+      kind: 'question',
+      questionIdx,
+      children: [
+        prefixedWrappedRow(' ? ', { color: 'primary' }, question, { color: 'primary' }),
+        guideRow,
+        ...this.buildQuestionTextRows(questionIdx),
+        blankRow(),
+        ...options.map((option) => option.container),
+        range.element,
+      ],
+      guideRow,
+      options,
+      range,
+    };
+  }
+
+  private buildQuestionTextRows(questionIdx: number): Box[] {
+    const { visible, hiddenCount } = this.visibleQuestionBodySlice(questionIdx);
+    if (visible.length === 0) return [];
+    const rows = [blankRow(), ...visible.map((line) => (line === '' ? blankRow() : dimText(3, line)))];
+    if (hiddenCount > 0) {
+      const more = t({
+        en: `… ${String(hiddenCount)} more lines`,
+        zh: `… 还有 ${String(hiddenCount)} 行`,
+      });
+      rows.push(new HintRow({ ...ONE_ROW, color: themeColor('textDim') }, { paddingLeft: 3 }, more).element);
+    }
+    return rows;
+  }
+
+  private buildOptionDom(option: DisplayOption, index: number): QuestionOptionDom {
+    const prefix = singleLine('', { flexShrink: 0, ...DECORATION });
+    const label = new TextBlock('');
+    Object.assign(label.style, { flexGrow: 1, flexBasis: 0 });
+    const labelRow = new Box();
+    labelRow.style.flexDirection = 'row';
+    labelRow.append(prefix, label);
+
+    const normalBox = new Box();
+    normalBox.append(labelRow);
+    if (option.description !== undefined && option.description.length > 0) {
+      normalBox.append(dimText(8, option.description));
+    }
+    this.press.bind(normalBox, {
+      active: () => this.isFocused,
+      selectOnHover: () => !this.isEditingOther(),
+      shownAt: this.shownAt,
+      select: () => {
+        if (this.cursors[this.currentTab] === index) return;
+        this.cursors[this.currentTab] = index;
+        this.syncDom(false);
+      },
+      activate: () => {
+        this.clickOption(index);
+        this.syncDom(true);
+      },
+    });
+
+    const edit = option.kind === 'other' ? this.buildOtherEditRow() : undefined;
+    const container = new Box();
+    container.append(normalBox, ...(edit === undefined ? [] : [edit.row]));
+    return {
+      container,
+      normalBox,
+      prefix,
+      label,
+      edit,
+      paintHover: bindHoverBackground(normalBox, () => this.isFocused && !this.isEditingOther()),
+    };
+  }
+
+  private buildOtherEditRow(): NonNullable<QuestionOptionDom['edit']> {
+    const input = this.otherAnswer.element();
+    const prefix = singleLine('', { flexShrink: 0, userSelect: 'none' });
+    const row = new Box();
+    row.style.flexDirection = 'row';
+    row.append(prefix, input);
+    focusOnPress(row, input);
+    return { row, prefix };
+  }
+
+  private syncQuestionView(view: QuestionViewDom): void {
+    const options = this.displayOptions(view.questionIdx);
+    const { start, end } = this.visibleOptionRange(options.length, this.currentCursor());
+    view.guideRow.hidden = !this.isEditingOther();
+    view.range.element.hidden = end - start === options.length;
+    view.range.text = t({
+      en: `showing ${String(start + 1)}-${String(end)} of ${String(options.length)}`,
+      zh: `第 ${String(start + 1)}-${String(end)} 项，共 ${String(options.length)} 项`,
+    });
+    options.forEach((option, index) => {
+      const optionDom = view.options[index];
+      if (optionDom === undefined) return;
+      optionDom.container.hidden = index < start || index >= end;
+      this.syncOptionDom(optionDom, view.questionIdx, option, index);
+    });
+  }
+
+  private syncOptionDom(
+    dom: QuestionOptionDom,
+    questionIdx: number,
+    option: DisplayOption,
+    index: number,
+  ): void {
+    const { prefix, tone, bold } = this.optionLook(questionIdx, index);
+    const style = { color: themeColor(tone), bold };
+    const isCursor = index === this.currentCursor();
+    const editing = dom.edit !== undefined && isCursor && this.isEditingOther();
+    dom.normalBox.hidden = editing;
+    if (dom.edit !== undefined) {
+      dom.edit.row.hidden = !editing;
+      showText(dom.edit.prefix, `${prefix}${answerPrefix(option.label).trimEnd()}`);
+      Object.assign(dom.edit.prefix.style, style);
+    }
+    showText(dom.prefix, prefix);
+    Object.assign(dom.prefix.style, style);
+    showText(dom.label, this.renderOptionLabel(questionIdx, option));
+    Object.assign(dom.label.style, style);
+    dom.paintHover();
+  }
+
+  private optionLook(questionIdx: number, index: number): OptionLook {
+    const multiSelect = this.request.data.questions[questionIdx]?.multi_select === true;
+    const selected = multiSelect
+      ? this.multiSelections[questionIdx]?.has(index) === true
+      : this.singleSelections[questionIdx] === index && this.isAnswered(questionIdx);
+    const isCursor = index === this.currentCursor();
+    return {
+      prefix: multiSelect
+        ? `  [${selected ? '✓' : ' '}] `
+        : `  ${isCursor ? '→' : ' '} [${String(index + 1)}] `,
+      tone: selected ? 'success' : isCursor ? 'primary' : 'textDim',
+      bold: selected && isCursor,
+    };
+  }
+
+  private submitView(dom: QuestionDomElements): SubmitViewDom {
+    if (dom.view?.kind === 'submit') return dom.view;
+    const view = this.buildSubmitView();
+    dom.view = view;
+    dom.body.replaceChildren(...view.children);
+    return view;
+  }
+
+  private buildSubmitView(): SubmitViewDom {
+    const warningRow = indented(
+      2,
+      multiLine(t(UNANSWERED_WARNING), { color: themeColor('warning') }),
+    );
+    const title = indented(
+      1,
+      singleLine(t(REVIEW_TITLE), { color: themeColor('text'), bold: true }),
+    );
+    title.style.userSelect = 'none';
+    const { questions } = this.request.data;
+    const questionPrefix = padEndToWidth(t({ en: '  Q', zh: '  问' }), QUESTION_PREFIX_WIDTH);
+    const answers = questions.map(() => buildAnswerRow());
+    const actions = SUBMIT_ACTIONS.map((_label, index) => this.buildSubmitActionDom(index));
+    return {
+      kind: 'submit',
+      children: [
+        title,
+        warningRow,
+        blankRow(),
+        ...answers.flatMap(({ row }, index) => [
+          prefixedWrappedRow(questionPrefix, { color: 'textDim' }, questions[index]?.question ?? '', {
+            color: 'text',
+          }),
+          row,
+        ]),
+        blankRow(),
+        indented(1, multiLine(t(SUBMIT_PROMPT), { color: themeColor('text') })),
+        blankRow(),
+        ...actions.map((action) => action.row),
+      ],
+      warningRow,
+      answers,
+      actions,
+    };
+  }
+
+  private buildSubmitActionDom(index: number): SubmitActionDom {
+    const row = new Box();
+    row.style.userSelect = 'none';
+    const line = singleLine('');
+    row.append(line);
+    this.press.bind(row, {
+      active: () => this.isFocused,
+      shownAt: this.shownAt,
+      select: () => {
+        if (this.submitActionIdx === index) return;
+        this.submitActionIdx = index;
+        this.syncDom(false);
+      },
+      activate: () => {
+        this.submitActionIdx = index;
+        this.executeSubmitAction(index, undefined);
+      },
+    });
+    return { row, line, paintHover: bindHoverBackground(row, () => this.isFocused) };
+  }
+
+  private syncSubmitView(view: SubmitViewDom): void {
+    view.warningRow.hidden = !this.hasUnansweredQuestions();
+    view.answers.forEach(({ row, prefix, text }, index) => {
+      const answered = this.isAnswered(index);
+      row.style.userSelect = answered ? undefined : 'none';
+      prefix.style.color = themeColor(answered ? 'primary' : 'textDim');
+      showText(text, answered ? (this.answers[index] ?? '') : t(NOT_ANSWERED_LABEL));
+      text.style.color = themeColor(answered ? 'text' : 'textDim');
+    });
+    view.actions.forEach(({ line, paintHover }, index) => {
+      const isCursor = index === this.submitActionIdx;
+      showText(line, submitActionText(index, isCursor));
+      line.style.color = themeColor(isCursor ? 'primary' : 'textDim');
+      paintHover();
+    });
+  }
+
+  handleInput(data: string): void {
+    if (!this.handleKey(data) && this.isEditingOther()) {
+      this.otherAnswer.legacy().handleInput(data);
+    }
+    this.syncDom(true);
+  }
+
+  private handleKey(data: string): boolean {
+    if (
+      handleDockKey(data, {
+        onFocusUpdates: this.onFocusUpdates,
+        onCancel: () => this.onAnswer({ answers: [] }),
+        onToggleToolOutput: this.onToggleToolOutput,
+        onScroll: this.layout === undefined ? undefined : (lines) => this.scrollBody(lines),
+      })
+    ) {
+      return true;
+    }
+    if (this.isSubmitTab()) return this.handleSubmitKey(data);
+    if (matchesKey(data, Key.up)) {
+      this.moveQuestionCursor(-1);
+      return true;
+    }
+    if (matchesKey(data, Key.down)) {
+      this.moveQuestionCursor(1);
+      return true;
+    }
+    if (!this.isEditingOther()) return this.handleOptionKey(data);
+    if (!matchesKey(data, Key.tab)) return false;
+    this.gotoTab(this.currentTab + 1);
+    return true;
+  }
+
+  private handleOptionKey(data: string): boolean {
+    if (this.handleTabSwitchKey(data)) return true;
+    if (matchesKey(data, Key.enter)) {
+      this.activateQuestionOption(this.currentCursor(), 'enter');
+      return true;
+    }
+    const printable = decodeKittyPrintable(data) ?? data;
+    const optionIdx = NUMBER_KEYS.indexOf(printable);
+    if (optionIdx >= 0 && optionIdx < this.displayOptions(this.currentTab).length) {
+      this.activateQuestionOption(optionIdx, 'number_key');
+      return true;
+    }
+    const multiSelect = this.request.data.questions[this.currentTab]?.multi_select === true;
+    if (!multiSelect || (printable !== ' ' && !matchesKey(data, Key.space))) return false;
+    this.activateQuestionOption(this.currentCursor(), 'space');
+    return true;
+  }
+
+  protected override handlePartMouse(
+    part: DockPart,
+    event: TuiMouseEvent,
+  ): TuiMouseEventResult | undefined {
+    if (!this.isFocused) return focusOnUnfocusedMouse(event);
+    if (this.dom?.head.isConnected === true) return undefined;
+
+    if (part === 'head') {
+      if (event.type === 'wheel' && event.y === this.tabRow && event.wheelDelta !== undefined) {
+        if (event.wheelDelta === 0) return { handled: true };
+        const before = this.currentTab;
+        this.gotoTab(this.currentTab + (event.wheelDelta > 0 ? 1 : -1));
+        return { handled: true, render: this.currentTab !== before };
+      }
+      return handleSegmentedMouse({
+        event,
+        focused: this.isFocused,
+        shownAt: this.shownAt,
+        row: this.tabRow,
+        regions: this.tabRegions,
+        select: (targetTab) => {
+          const before = this.currentTab;
+          this.gotoTab(targetTab);
+          return this.currentTab !== before;
+        },
+      });
+    }
+
+    if (part !== 'body') return undefined;
+
+    if (this.isSubmitTab()) {
+      return handleSelectableListMouse({
+        event,
+        focused: this.isFocused,
+        shownAt: this.shownAt,
+        regions: this.submitActionRegions,
+        select: (index) => {
+          const changed = this.submitActionIdx !== index;
+          this.submitActionIdx = index;
+          return changed;
+        },
+        activate: (index) => {
+          this.executeSubmitAction(index, undefined);
+        },
+      });
+    }
+
+    if (this.isEditingOther()) {
+      if (event.y === this.editingOtherRow && event.button === 'left') {
+        if (event.x >= this.editingOtherPrefixWidth) {
+          const inputResult = this.otherAnswer.legacy().handleMouse({
+            ...event,
+            x: event.x - this.editingOtherPrefixWidth,
+            y: 0,
+            width: Math.max(2, event.width - this.editingOtherPrefixWidth),
+            height: 1,
+          });
+          if (inputResult !== undefined) {
+            return { handled: true, render: true };
+          }
+        }
+        return { handled: true };
+      }
+      return handleSelectableListMouse({
+        event,
+        focused: this.isFocused,
+        shownAt: this.shownAt,
+        regions: this.optionRegions,
+        selectOnHover: false,
+        select: (index) => {
+          const questionIdx = this.currentQuestionIndex();
+          if (questionIdx === undefined) return false;
+          this.cursors[questionIdx] = index;
+          return true;
+        },
+        activate: (index) => {
+          this.clickOption(index);
+        },
+      });
+    }
+
+    return handleSelectableListMouse({
+      event,
+      focused: this.isFocused,
+      shownAt: this.shownAt,
+      regions: this.optionRegions,
+      select: (index) => {
+        const questionIdx = this.currentQuestionIndex();
+        if (questionIdx === undefined) return false;
+        const changed = this.cursors[questionIdx] !== index;
+        this.cursors[questionIdx] = index;
+        return changed;
+      },
+      activate: (index) => {
+        this.clickOption(index);
+      },
+    });
+  }
+
+  private handleSubmitKey(data: string): boolean {
+    if (matchesKey(data, Key.up)) {
+      this.moveSubmitCursor(-1);
+      return true;
+    }
+    if (matchesKey(data, Key.down)) {
+      this.moveSubmitCursor(1);
+      return true;
+    }
+    if (this.handleTabSwitchKey(data)) return true;
+    if (matchesKey(data, Key.enter)) {
+      this.executeSubmitAction(this.submitActionIdx, 'enter');
+      return true;
+    }
+    const actionIdx = NUMBER_KEYS.indexOf(decodeKittyPrintable(data) ?? data);
+    if (actionIdx < 0 || actionIdx >= SUBMIT_ACTIONS.length) return false;
+    this.submitActionIdx = actionIdx;
+    this.executeSubmitAction(actionIdx, 'number_key');
+    return true;
+  }
+
+  private moveSubmitCursor(step: 1 | -1): void {
+    this.submitActionIdx =
+      (this.submitActionIdx + step + SUBMIT_ACTIONS.length) % SUBMIT_ACTIONS.length;
+    this.pendingEnsureSubmit = true;
+    this.ensureSubmitActionVisible(this.submitActionIdx);
+  }
+
+  private handleTabSwitchKey(data: string): boolean {
+    if (matchesKey(data, Key.left)) {
+      this.gotoTab(this.currentTab - 1);
+      return true;
+    }
+    if (matchesKey(data, Key.right) || matchesKey(data, Key.tab)) {
+      this.gotoTab(this.currentTab + 1);
+      return true;
+    }
+    return false;
+  }
+
+  private gotoTab(target: number): void {
+    const total = this.totalTabs();
+    if (total <= 0) return;
+
+    const wrapped = ((target % total) + total) % total;
+    if (wrapped === this.currentTab) return;
+
+    this.leaveOtherAnswer();
+    this.showTab(wrapped);
+  }
+
+  private showTab(index: number): void {
+    this.currentTab = index;
+    this.scrollBodyToTop();
+    if (this.isSubmitTab()) {
+      this.submitActionIdx = 0;
+      this.pendingEnsureSubmit = true;
+    } else {
+      this.pendingEnsureCursor = this.currentCursor() > 0;
+    }
+  }
+
+  private moveQuestionCursor(delta: number): void {
+    const questionIdx = this.currentQuestionIndex();
+    if (questionIdx === undefined) return;
+
+    const total = this.displayOptions(questionIdx).length;
+    if (total <= 0) return;
+
+    this.leaveOtherAnswer();
+    const next = (this.currentCursor() + delta + total) % total;
+    this.cursors[questionIdx] = next;
+    this.pendingEnsureCursor = true;
+    this.ensureOptionVisible(next);
+  }
+
+  private ensureOptionVisible(optionIdx: number): void {
+    if (this.dom?.body.isConnected === true) return;
+    const region = this.optionRegions.find((item) => item.index === optionIdx);
+    if (region !== undefined) {
+      this.ensureBodyVisible(region.start, region.end);
+    }
+  }
+
+  private ensureSubmitActionVisible(actionIdx: number): void {
+    if (this.dom?.body.isConnected === true) return;
+    const region = this.submitActionRegions.find((item) => item.index === actionIdx);
+    if (region !== undefined) {
+      this.ensureBodyVisible(region.start, region.end);
+    }
+  }
+
+  private clickOption(optionIdx: number): void {
+    if (!this.isEditingOther()) {
+      this.activateQuestionOption(optionIdx, undefined);
+      return;
+    }
+    this.leaveOtherAnswer();
+    this.cursors[this.currentTab] = optionIdx;
+    this.pendingEnsureCursor = true;
+    this.ensureOptionVisible(optionIdx);
+  }
+
+  private activateQuestionOption(
+    optionIdx: number,
+    method: QuestionSubmissionMethod | undefined,
+  ): void {
+    const questionIdx = this.currentQuestionIndex();
+    if (questionIdx === undefined) return;
+
+    const question = this.request.data.questions[questionIdx];
+    if (question === undefined) return;
+
+    this.cursors[questionIdx] = optionIdx;
+
+    if (this.isOtherOption(questionIdx, optionIdx)) {
+      if (question.multi_select && this.multiSelections[questionIdx]?.has(optionIdx)) {
+        this.multiSelections[questionIdx].delete(optionIdx);
+        this.lastAnswerMethod = method;
+        this.updateAnswer(questionIdx);
+        this.pendingEnsureCursor = true;
+        this.ensureOptionVisible(optionIdx);
+        return;
+      }
+      this.editOtherAnswer(questionIdx);
+      return;
+    }
+
+    if (question.multi_select) {
+      const set = this.multiSelections[questionIdx];
+      if (set === undefined) return;
+      if (set.has(optionIdx)) set.delete(optionIdx);
+      else set.add(optionIdx);
+      this.lastAnswerMethod = method;
+      this.updateAnswer(questionIdx);
+      this.pendingEnsureCursor = true;
+      this.ensureOptionVisible(optionIdx);
+      return;
+    }
+
+    this.singleSelections[questionIdx] = optionIdx;
+    this.committedOtherValues[questionIdx] = undefined;
+    this.lastAnswerMethod = method;
+    this.updateAnswer(questionIdx);
+    this.advanceAfterSingleSelect(questionIdx);
+  }
+
+  private editOtherAnswer(questionIdx: number): void {
+    this.otherAnswer.value = this.otherDrafts[questionIdx] ?? '';
+    this.editingOther = true;
+    this.pendingEnsureCursor = true;
+    this.ensureOptionVisible(this.otherOptionIndex(questionIdx));
+  }
+
+  private leaveOtherAnswer(): void {
+    if (!this.editingOther) return;
+    this.otherDrafts[this.currentTab] = this.otherAnswer.value;
+    this.editingOther = false;
+  }
+
+  private commitOtherAnswer(): void {
+    const questionIdx = this.currentQuestionIndex();
+    if (questionIdx === undefined) return;
+
+    const question = this.request.data.questions[questionIdx];
+    if (question === undefined) return;
+
+    const value = this.otherAnswer.value.trim();
+    if (value.length === 0) return;
+
+    this.editingOther = false;
+    this.otherDrafts[questionIdx] = value;
+    this.committedOtherValues[questionIdx] = value;
+
+    if (question.multi_select) {
+      this.multiSelections[questionIdx]?.add(this.otherOptionIndex(questionIdx));
+    } else {
+      this.singleSelections[questionIdx] = this.otherOptionIndex(questionIdx);
+    }
+
+    this.lastAnswerMethod = 'enter';
+    this.updateAnswer(questionIdx);
+
+    if (!question.multi_select) this.advanceAfterSingleSelect(questionIdx);
+  }
+
+  private advanceAfterSingleSelect(questionIdx: number): void {
+    this.showTab(this.findNextUnansweredAfter(questionIdx) ?? this.submitTabIndex());
+  }
+
+  private findNextUnansweredAfter(fromIdx: number): number | null {
+    const total = this.request.data.questions.length;
+    for (let idx = fromIdx + 1; idx < total; idx++) {
+      if (!this.isAnswered(idx)) return idx;
+    }
+    return null;
+  }
+
+  private updateAnswer(questionIdx: number): void {
+    const question = this.request.data.questions[questionIdx];
+    if (question === undefined) return;
+
+    if (question.multi_select) {
+      const labels: string[] = [];
+      const set = this.multiSelections[questionIdx] ?? new Set<number>();
+      const otherIdx = this.otherOptionIndex(questionIdx);
+      for (let i = 0; i < question.options.length; i++) {
+        if (!set.has(i)) continue;
+        const label = question.options[i]?.label;
+        if (label !== undefined && label.length > 0) labels.push(label);
+      }
+      const otherText = this.committedOtherValues[questionIdx];
+      if (set.has(otherIdx) && otherText !== undefined && otherText.length > 0) {
+        labels.push(otherText);
+      }
+      this.answers[questionIdx] = labels.length > 0 ? labels.join(', ') : undefined;
+      return;
+    }
+
+    const selection = this.singleSelections[questionIdx];
+    if (selection === undefined) {
+      this.answers[questionIdx] = undefined;
+      return;
+    }
+
+    if (this.isOtherOption(questionIdx, selection)) {
+      const otherText = this.committedOtherValues[questionIdx];
+      this.answers[questionIdx] =
+        otherText !== undefined && otherText.length > 0 ? otherText : undefined;
+      return;
+    }
+
+    const label = question.options[selection]?.label;
+    this.answers[questionIdx] = label !== undefined && label.length > 0 ? label : undefined;
+  }
+
+  private executeSubmitAction(
+    actionIdx: number,
+    method: QuestionSubmissionMethod | undefined,
+  ): void {
+    if (actionIdx === 1) {
+      this.onAnswer({ answers: [] });
+      return;
+    }
+
+    this.emitAnswers(method);
+  }
+
+  private emitAnswers(method: QuestionSubmissionMethod | undefined): void {
+    const out: string[] = [];
+    for (let i = 0; i < this.answers.length; i++) {
+      const answer = this.answers[i];
+      if (answer !== undefined && answer.length > 0) out[i] = answer;
+    }
+    const resolvedMethod = this.lastAnswerMethod ?? method;
+    this.onAnswer(resolvedMethod === undefined ? { answers: out } : { answers: out, method: resolvedMethod });
+  }
+
+  protected renderPart(part: DockPart, width: number): string[] {
+    const lines =
+      part === 'head'
+        ? this.renderHead(width)
+        : part === 'body'
+          ? this.padFullscreenBody(
+              this.isSubmitTab() ? this.renderSubmitBody(width) : this.renderQuestionBody(width),
+              width,
+            )
+          : this.renderFoot(width);
+    return this.isFocused && this.isTerminalFocused() ? lines : lines.map((line) => currentTheme.fade(line));
+  }
+
+  private padFullscreenBody(lines: string[], width: number): string[] {
+    if (this.layout === undefined) return lines;
+    const targetRows = this.measureStableBodyRows(width);
+    if (lines.length >= targetRows) return lines;
+    const padded = [...lines];
+    while (padded.length < targetRows) padded.push('');
+    return padded;
+  }
+
+  private measureStableBodyRows(width: number, guideRows = 1): number {
+    if (this.layout === undefined) return 0;
+    const renderWidth = Math.max(1, width);
+    let tallest = this.measureSubmitBodyRows(renderWidth);
+    for (let i = 0; i < this.request.data.questions.length; i++) {
+      tallest = Math.max(tallest, this.measureQuestionBodyRows(i, renderWidth, guideRows));
+    }
+    return Math.min(this.layout.maxBodyRows, tallest);
+  }
+
+  private measureQuestionBodyRows(questionIdx: number, renderWidth: number, guideRows: number): number {
+    const question = this.request.data.questions[questionIdx];
+    if (question === undefined) return 0;
+    const countWrapped = (prefixLen: number, text: string): number =>
+      wrapTextWithAnsi(text, Math.max(1, renderWidth - prefixLen)).length;
+
+    let rows = countWrapped(3, question.question) + guideRows;
+    if (question.body !== undefined && question.body.trim().length > 0) {
+      rows += 1;
+      for (const bodyLine of question.body.trim().split('\n')) {
+        rows += countWrapped(3, bodyLine);
+      }
+    }
+    rows += 1;
+    const options = this.displayOptions(questionIdx);
+    for (let i = 0; i < options.length; i++) {
+      const opt = options[i]!;
+      const prefixLen = question.multi_select ? 6 : 6 + String(i + 1).length;
+      rows += countWrapped(prefixLen, opt.label);
+      if (opt.description !== undefined && opt.description.length > 0) {
+        rows += countWrapped(8, opt.description);
+      }
+    }
+    return rows;
+  }
+
+  private measureSubmitBodyRows(renderWidth: number): number {
+    const countWrapped = (prefixLen: number, text: string): number =>
+      wrapTextWithAnsi(text, Math.max(1, renderWidth - prefixLen)).length;
+    let rows = 3;
+    for (const question of this.request.data.questions) {
+      rows += countWrapped(5, question.question) + 1;
+    }
+    rows += 3 + SUBMIT_ACTIONS.length;
+    return rows;
+  }
+
+  private rule(width: number): string {
+    return currentTheme.fg(this.isFocused ? 'primary' : 'border', '─'.repeat(width));
+  }
+
+  private renderHead(width: number): string[] {
+    const renderWidth = Math.max(1, width);
+    const lines: string[] = [
+      this.rule(renderWidth),
+      currentTheme.boldFg('primary', t({ en: ' question', zh: ' 提问' })),
+      '',
+    ];
+    this.pushTabs(lines, renderWidth);
+    lines.push('');
+    return lines.map((line) => truncateToWidth(line, width));
+  }
+
+  private renderQuestionBody(width: number): string[] {
+    const questionIdx = this.currentQuestionIndex();
+    if (questionIdx === undefined) return this.renderSubmitBody(width);
+
+    const question = this.request.data.questions[questionIdx];
+    if (question === undefined) {
+      this.optionRegions = [];
+      this.editingOtherRow = -1;
+      return [];
+    }
+
+    this.submitActionRegions = [];
+    this.editingOtherRow = -1;
+
+    const accent = (text: string) => currentTheme.fg('primary', text);
+    const dim = (text: string) => currentTheme.fg('textDim', text);
+
+    const renderWidth = Math.max(1, width);
+    const lines: string[] = [];
+
+    appendWrapped(lines, ' ? ', '   ', question.question, renderWidth, accent);
+    if (this.isEditingOther()) {
+      lines.push(dim(`   ${t(ANSWER_GUIDE)}`));
+    }
+
+    const bodySlice = this.visibleQuestionBodySlice(questionIdx);
+    if (bodySlice.visible.length > 0) {
+      lines.push('');
+      for (const bodyLine of bodySlice.visible) {
+        appendWrapped(lines, '   ', '   ', bodyLine, renderWidth, dim);
+      }
+      if (bodySlice.hiddenCount > 0) {
+        lines.push(
+          dim(
+            t({
+              en: `   … ${String(bodySlice.hiddenCount)} more lines`,
+              zh: `   … 还有 ${String(bodySlice.hiddenCount)} 行`,
+            }),
+          ),
+        );
+      }
+    }
+
+    lines.push('');
+
+    const options = this.displayOptions(questionIdx);
+    const cursor = this.currentCursor();
+    const { start: visibleStart, end: visibleEnd } = this.visibleOptionRange(
+      options.length,
+      cursor,
+    );
+    const regions: MouseRowRegion[] = [];
+
+    for (let i = visibleStart; i < visibleEnd; i++) {
+      const option = options[i];
+      if (option === undefined) continue;
+      const startRow = lines.length;
+      if (this.isEditingOther() && i === cursor && option.kind === 'other') {
+        this.editingOtherRow = lines.length;
+        lines.push(this.renderEditingOtherLine(renderWidth, questionIdx, option, i));
+        regions.push({ start: startRow, end: lines.length, index: i });
+        continue;
+      }
+
+      const label = this.renderOptionLabel(questionIdx, option);
+      const look = this.optionLook(questionIdx, i);
+      const { prefix } = look;
+      const tone = (text: string): string => paintOption(look, text);
+      const continuation = ' '.repeat(visibleWidth(prefix));
+      appendWrapped(lines, prefix, continuation, label, renderWidth, tone);
+
+      if (option.description !== undefined && option.description.length > 0) {
+        appendWrapped(lines, '        ', '        ', option.description, renderWidth, dim);
+      }
+      regions.push({ start: startRow, end: lines.length, index: i });
+    }
+    this.optionRegions = regions;
+    if (this.pendingEnsureCursor) {
+      this.pendingEnsureCursor = false;
+      this.ensureOptionVisible(cursor);
+    }
+
+    if (this.layout === undefined && (visibleEnd < options.length || visibleStart > 0)) {
+      lines.push(
+        dim(
+          t({
+            en: `   showing ${String(visibleStart + 1)}-${String(visibleEnd)} of ${String(options.length)}`,
+            zh: `   第 ${String(visibleStart + 1)}-${String(visibleEnd)} 项，共 ${String(options.length)} 项`,
+          }),
+        ),
+      );
+    }
+
+    return lines.map((line) => truncateToWidth(line, width));
+  }
+
+  private renderSubmitBody(width: number): string[] {
+    this.optionRegions = [];
+    this.editingOtherRow = -1;
+
+    const accent = (text: string) => currentTheme.fg('primary', text);
+    const dim = (text: string) => currentTheme.fg('textDim', text);
+    const text = (value: string) => currentTheme.fg('text', value);
+    const warning = (value: string) => currentTheme.fg('warning', value);
+
+    const renderWidth = Math.max(1, width);
+    const lines: string[] = [currentTheme.boldFg('text', ` ${t(REVIEW_TITLE)}`)];
+    if (this.hasUnansweredQuestions()) lines.push(warning(`  ${t(UNANSWERED_WARNING)}`));
+    lines.push('');
+
+    const questionPrefix = padEndToWidth(
+      `  ${dim(t({ en: 'Q', zh: '问' }))}`,
+      QUESTION_PREFIX_WIDTH,
+    );
+    for (let i = 0; i < this.request.data.questions.length; i++) {
+      const question = this.request.data.questions[i];
+      if (question === undefined) continue;
+      const answer = this.answers[i];
+      appendWrapped(lines, questionPrefix, '       ', question.question, renderWidth);
+      if (answer !== undefined && answer.length > 0) {
+        appendWrapped(lines, `  ${accent('→')}  `, '       ', text(answer), renderWidth);
+      } else {
+        lines.push(`  ${dim('→')}  ${dim(t(NOT_ANSWERED_LABEL))}`);
+      }
+    }
+
+    lines.push('');
+    lines.push(text(` ${t(SUBMIT_PROMPT)}`));
+    lines.push('');
+
+    const actionRegions: MouseRowRegion[] = [];
+    for (let i = 0; i < SUBMIT_ACTIONS.length; i++) {
+      const row = lines.length;
+      const isCursor = i === this.submitActionIdx;
+      lines.push((isCursor ? accent : dim)(submitActionText(i, isCursor)));
+      actionRegions.push({ start: row, end: lines.length, index: i });
+    }
+    this.submitActionRegions = actionRegions;
+    if (this.pendingEnsureSubmit) {
+      this.pendingEnsureSubmit = false;
+      this.ensureSubmitActionVisible(this.submitActionIdx);
+    }
+
+    return lines.map((line) => truncateToWidth(line, width));
+  }
+
+  private renderFoot(width: number): string[] {
+    const dim = (text: string) => currentTheme.fg('textDim', text);
+    const renderWidth = Math.max(1, width);
+    const questionIdx = this.currentQuestionIndex();
+    const hint = this.isFocused
+      ? questionIdx === undefined
+        ? this.buildSubmitHint(dim)
+        : this.buildQuestionHint(dim, questionIdx)
+      : dim(t({ en: '  esc back to question', zh: '  esc 返回提问' }));
+    return ['', hint, this.rule(renderWidth)].map((line) => truncateToWidth(line, width));
+  }
+
+  private pushTabs(lines: string[], width: number): void {
+    const dim = (text: string) => currentTheme.fg('textDim', text);
+    const active = (text: string) =>
+      currentTheme.bg('primary', currentTheme.boldFg('text', text));
+
+    const tabs: string[] = [];
+    for (let i = 0; i < this.request.data.questions.length; i++) {
+      const label = this.questionTabLabel(i);
+      if (label === undefined) continue;
+      if (i === this.currentTab) tabs.push(active(` ${label} `));
+      else if (this.isAnswered(i)) tabs.push(currentTheme.fg('success', `(✓) ${label}`));
+      else tabs.push(dim(`(○) ${label}`));
+    }
+
+    const submitLabel = t({ en: 'Submit', zh: '提交' });
+    tabs.push(this.isSubmitTab() ? active(` ${submitLabel} `) : dim(` ${submitLabel} `));
+
+    const strip = layoutStyledTabStrip({
+      segments: tabs,
+      activeIndex: this.currentTab,
+      width,
+      separator: '  ',
+      styleMarker: dim,
+    });
+    this.tabRow = lines.length;
+    this.tabRegions = strip.hitRanges;
+    lines.push(strip.line);
+  }
+
+  private buildQuestionHint(dim: (text: string) => string, questionIdx: number): string {
+    if (this.isEditingOther()) {
+      const parts: string[] = [
+        t({ en: 'type answer', zh: '输入回答' }),
+        t({ en: '↵ save', zh: '↵ 保存' }),
+        ...(this.totalTabs() > 1 ? [t({ en: 'tab switch', zh: 'tab 切换' })] : []),
+        t({ en: 'esc cancel', zh: 'esc 取消' }),
+      ];
+      return dim(`  ${parts.join('  ')}`);
+    }
+
+    const optionCount = Math.min(this.displayOptions(questionIdx).length, NUMBER_KEYS.length);
+    const numberHint = optionCount <= 1 ? '1' : `1-${String(optionCount)}`;
+    const question = this.request.data.questions[questionIdx];
+    if (question === undefined) return dim(t({ en: '  esc cancel', zh: '  esc 取消' }));
+
+    return this.buildChoiceHint(dim, [
+      question.multi_select
+        ? t({ en: `${numberHint} / ↵ toggle`, zh: `${numberHint} / ↵ 勾选` })
+        : t({ en: `${numberHint} / ↵ choose`, zh: `${numberHint} / ↵ 选择` }),
+    ]);
+  }
+
+  private buildSubmitHint(dim: (text: string) => string): string {
+    return this.buildChoiceHint(dim, [
+      t({ en: '1/2 choose', zh: '1/2 选择' }),
+      t({ en: '↵ confirm', zh: '↵ 确认' }),
+    ]);
+  }
+
+  private buildChoiceHint(dim: (text: string) => string, actions: readonly string[]): string {
+    const parts = [t({ en: '↑↓ select', zh: '↑↓ 移动' }), ...actions];
+    if (this.totalTabs() > 1) parts.push(t({ en: '←/→/tab switch', zh: '←/→/tab 切换' }));
+    parts.push(t({ en: 'esc cancel', zh: 'esc 取消' }));
+    return dim(`  ${parts.join('  ')}`);
+  }
+
+  private computeVisibleStart(cursor: number, total: number): number {
+    if (total <= this.maxVisibleOptions) return 0;
+    const half = Math.floor(this.maxVisibleOptions / 2);
+    const max = Math.max(0, total - this.maxVisibleOptions);
+    return Math.max(0, Math.min(cursor - half, max));
+  }
+
+  private totalTabs(): number {
+    return this.request.data.questions.length + 1;
+  }
+
+  private submitTabIndex(): number {
+    return this.request.data.questions.length;
+  }
+
+  private isSubmitTab(): boolean {
+    return this.currentTab === this.submitTabIndex();
+  }
+
+  private isEditingOther(): boolean {
+    return this.editingOther && !this.isSubmitTab();
+  }
+
+  private currentQuestionIndex(): number | undefined {
+    return this.isSubmitTab() ? undefined : this.currentTab;
+  }
+
+  private currentCursor(): number {
+    const questionIdx = this.currentQuestionIndex();
+    if (questionIdx === undefined) return 0;
+    return this.cursors[questionIdx] ?? 0;
+  }
+
+  private displayOptions(questionIdx: number): DisplayOption[] {
+    const question = this.request.data.questions[questionIdx];
+    if (question === undefined) return [];
+
+    return [
+      ...question.options.map((option) => ({
+        label: option.label,
+        description: option.description,
+        kind: 'preset' as const,
+      })),
+      {
+        label: question.other_label?.length ? question.other_label : t(DEFAULT_OTHER_LABEL),
+        description: question.other_description?.length ? question.other_description : undefined,
+        kind: 'other' as const,
+      },
+    ];
+  }
+
+  private otherOptionIndex(questionIdx: number): number {
+    return this.request.data.questions[questionIdx]?.options.length ?? 0;
+  }
+
+  private isOtherOption(questionIdx: number, optionIdx: number): boolean {
+    return optionIdx === this.otherOptionIndex(questionIdx);
+  }
+
+  private renderOptionLabel(questionIdx: number, option: DisplayOption): string {
+    const answer = option.kind === 'other' ? this.otherDraftValue(questionIdx) : '';
+    return answer.length > 0 ? `${answerPrefix(option.label)}${answer}` : option.label;
+  }
+
+  private renderEditingOtherLine(
+    width: number,
+    questionIdx: number,
+    option: DisplayOption,
+    index: number,
+  ): string {
+    const look = this.optionLook(questionIdx, index);
+    const prefix = paintOption(look, `${look.prefix}${answerPrefix(option.label)}`);
+    const prefixWidth = visibleWidth(prefix);
+    this.editingOtherPrefixWidth = prefixWidth;
+    const inputWidth = Math.max(2, width - prefixWidth);
+    const input = this.otherAnswer.legacy();
+    input.focused = this.isFocused;
+    const inputLine = input.render(inputWidth)[0] ?? '';
+    return prefix + inputLine;
+  }
+
+  private otherDraftValue(questionIdx: number): string {
+    return this.isEditingOther() && questionIdx === this.currentTab
+      ? this.otherAnswer.value
+      : (this.otherDrafts[questionIdx] ?? '');
+  }
+
+  private isAnswered(questionIdx: number): boolean {
+    const answer = this.answers[questionIdx];
+    return answer !== undefined && answer.length > 0;
+  }
+
+  private hasUnansweredQuestions(): boolean {
+    for (let i = 0; i < this.request.data.questions.length; i++) {
+      if (!this.isAnswered(i)) return true;
+    }
+    return false;
+  }
+
+  override invalidate(): void {
+    super.invalidate();
+    this.syncDom(false);
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "GB1",
+  "file": "gb1_course.csv",
+  "id": "variant",
+  "value": "fitness",
+  "group": "n_mutations",
+  "reference": "VDGV",
+  "positions": [39, 40, 41, 54],
+  "counts": [1, 27, 396, 2566, 5743],
+  "pdb": "1PGA",
+  "chain": "A",
+  "caption": "56 个残基 · X 射线衍射 · 2.07 Å",
+  "source": "Wu 等 (2016)，FLIP 课堂子集，https://doi.org/10.7554/eLife.16965"
+}

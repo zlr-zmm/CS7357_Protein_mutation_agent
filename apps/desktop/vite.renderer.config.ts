@@ -1,0 +1,52 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import { kimiRendererViteConfig } from '@moonshot-ai/vite-preset';
+
+const root = fileURLToPath(new URL('./src/renderer', import.meta.url));
+const course = process.env['KIMI_COURSE'] === '1';
+const outDir = fileURLToPath(new URL(course ? './course/dist/ui' : './desktop-dist', import.meta.url));
+
+const iconsDir = fileURLToPath(
+  new URL('./src/renderer/ui/icons/kimi', import.meta.url),
+);
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as {
+  version: string;
+};
+
+const preset = kimiRendererViteConfig({
+  root,
+  iconsDir,
+  defines: {
+    __KIMI_DEV_PROXY_TARGET__: JSON.stringify(''),
+    __KIMI_CLIENT_VERSION__: JSON.stringify(pkg.version),
+    __KIMI_CODE_DESKTOP__: JSON.stringify(true),
+  },
+});
+
+export default defineConfig({
+  ...preset,
+  root,
+  publicDir: course ? false : fileURLToPath(new URL('./src/renderer/public', import.meta.url)),
+  server: {
+    host: '127.0.0.1',
+    port: 5174,
+    strictPort: false,
+  },
+  build: {
+    ...preset.build,
+    outDir,
+    emptyOutDir: true,
+    rollupOptions: {
+      input: course ? { main: fileURLToPath(new URL('./src/renderer/course/index.html', import.meta.url)) } : {
+        browserOverlay: fileURLToPath(new URL('./src/renderer/browser-overlay.html', import.meta.url)),
+        main: fileURLToPath(new URL('./src/renderer/index.html', import.meta.url)),
+        browserControl: fileURLToPath(new URL('./src/renderer/browser-control.html', import.meta.url)),
+        screenshot: fileURLToPath(new URL('./src/renderer/screenshot/index.html', import.meta.url)),
+        captureHost: fileURLToPath(new URL('./src/renderer/capture-host/index.html', import.meta.url)),
+        pin: fileURLToPath(new URL('./src/renderer/pin/index.html', import.meta.url)),
+      },
+    },
+  },
+});

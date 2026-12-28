@@ -1,0 +1,24 @@
+{
+  "name": "protein-code",
+  "productName": "Protein code",
+  "version": "0.2.6",
+  "private": true,
+  "type": "module",
+  "main": "desktop.cjs",
+  "scripts": {
+    "start": "electron .",
+    "web": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "build": "pnpm -C .. run build:course",
+    "mac": "node package-mac.mjs"
+  },
+  "dependencies": {
+    "molstar": "5.14.0"
+  },
+  "devDependencies": {
+    "electron": "45.1.0",
+    "playwright-core": "1.63.0",
+    "esbuild": "0.27.4"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "branch": "release/2026-12-27",
+  "changesets": [
+    "hotfix-prompt-lib.md",
+    "hotfix-prompt-products.md"
+  ],
+  "packages": [
+    {
+      "name": "kimi-code-app",
+      "path": "apps/desktop",
+      "version": "1.8.1",
+      "private": true
+    },
+    {
+      "name": "@moonshot-ai/kimi-code",
+      "path": "apps/kimi-code",
+      "version": "2.11.1",
+      "private": false
+    },
+    {
+      "name": "@moonshot-ai/agent-core-v2",
+      "path": "packages/agent-core-v2",
+      "version": "0.10.1",
+      "private": true
+    }
+  ]
+}

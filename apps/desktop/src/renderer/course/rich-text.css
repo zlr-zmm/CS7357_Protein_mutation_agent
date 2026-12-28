@@ -1,0 +1,230 @@
+.rich-text {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-wrap: pretty;
+  text-autospace: normal;
+  font-variant-numeric: tabular-nums;
+}
+.rich-text.plain,
+.rich-text p,
+.rich-text td,
+.rich-text th {
+  white-space: pre-line;
+}
+.rich-text > * + *,
+.rich-text blockquote > * + *,
+.rich-text li > * + * {
+  margin-block-start: 0.72em;
+}
+.rich-text :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-text-strong);
+  font-weight: 620;
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.rich-text :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+  margin-block-start: 1.25em;
+}
+.rich-text :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-block-start: 0.42em;
+}
+.rich-text h1 {
+  font-size: 1.4em;
+}
+.rich-text h2 {
+  font-size: 1.2em;
+}
+.rich-text h3 {
+  font-size: 1.08em;
+}
+.rich-text strong,
+.rich-text dt {
+  font-weight: 620;
+  color: var(--color-text-strong);
+}
+.rich-text em {
+  font-style: italic;
+}
+.rich-text mark {
+  color: var(--color-text-strong);
+  background-color: var(--color-warning-soft);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.rich-text hr {
+  border: 0;
+  border-top: 1px solid var(--course-hairline);
+  margin: 1.3em 0;
+}
+.rich-text a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-link) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.rich-text a:hover {
+  color: var(--color-link-hover);
+  text-decoration-color: currentColor;
+}
+.rich-text ul,
+.rich-text ol {
+  padding-inline-start: 1.5em;
+  list-style: disc outside;
+}
+.rich-text ol {
+  list-style: decimal outside;
+}
+.rich-text ul ul {
+  list-style: circle;
+}
+.rich-text li + li,
+.rich-text li :is(ul, ol) {
+  margin-block-start: 0.28em;
+}
+.rich-text li::marker {
+  color: var(--color-text-muted);
+}
+.rich-text li {
+  padding-inline-start: 0.2em;
+}
+.rich-text li:has(> p > input[type='checkbox']:first-child) {
+  list-style: none;
+  margin-left: -1.45em;
+}
+.rich-text input[type='checkbox'] {
+  margin-right: 0.5em;
+  vertical-align: middle;
+}
+.rich-text blockquote {
+  padding: 0.35em 0 0.35em 1em;
+  color: var(--color-text-muted);
+  border-left: 3px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.rich-text .note {
+  display: flex;
+  gap: 8px;
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+}
+.rich-text .table-scroll,
+.rich-text .source-block {
+  border: 1px solid var(--course-hairline);
+  border-radius: var(--radius-lg);
+  margin-block: 0.9em;
+  max-width: 100%;
+}
+.rich-text .table-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--course-card-bg);
+}
+.rich-text table {
+  border-spacing: 0;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9em;
+  line-height: 1.55;
+  text-wrap: wrap;
+}
+.rich-text :is(th, td) {
+  min-width: 5em;
+  padding: 9px 14px;
+  vertical-align: top;
+  overflow-wrap: normal;
+  word-break: normal;
+  border-bottom: 1px solid var(--course-hairline);
+}
+.rich-text th {
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--course-table-head);
+}
+.rich-text tbody tr:hover {
+  background: var(--course-row-hover);
+}
+.rich-text tbody tr:last-child td {
+  border: none;
+}
+.rich-text .math {
+  font-size: 0.95em;
+}
+.rich-text .katex {
+  font-size: 1.08em;
+}
+.rich-text .katex-display {
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  padding: 8px 0;
+  margin: 0;
+}
+.rich-text .katex-display > .katex {
+  min-width: max-content;
+}
+.rich-text .source-block {
+  background: var(--color-well);
+  overflow: hidden;
+}
+.rich-text .source-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px 5px 14px;
+  border-bottom: 1px solid var(--course-hairline);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.rich-text pre,
+.rich-text code,
+.trace pre {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+.rich-text :not(pre) > code {
+  font-size: 0.87em;
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+  background: var(--color-inline-code-bg);
+  border: 1px solid var(--course-hairline);
+  color: var(--color-text);
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+.rich-text pre {
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 12px 14px;
+  tab-size: 4;
+}
+.rich-text pre code {
+  font-size: inherit;
+  white-space: inherit;
+}
+.rich-text > :first-child {
+  margin-top: 0;
+}
+.rich-text > :last-child {
+  margin-bottom: 0;
+}
+.rich-text.is-streaming::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--color-accent);
+  border-radius: 1px;
+  animation: course-caret 0.9s steps(2) infinite;
+}
+@keyframes course-caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
