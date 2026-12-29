@@ -1,0 +1,59 @@
+{
+  "version": "0.2.8",
+  "node": "v24.16.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "mode": "offline",
+  "audit": {
+    "rowCount": 8733,
+    "uniqueCount": 8733,
+    "duplicateCount": 0,
+    "missingCount": 0,
+    "zeroCount": 574,
+    "counts": [
+      1,
+      27,
+      396,
+      2566,
+      5743
+    ],
+    "matchesCourse": true
+  },
+  "scenarios": {
+    "gb1": {
+      "endpoint": "/api/ask",
+      "turns": 11,
+      "toolCalls": 10,
+      "httpErrors": 1,
+      "toolErrors": 0
+    },
+    "distribution": {
+      "endpoint": "/api/ask",
+      "turns": 8,
+      "toolCalls": 8,
+      "httpErrors": 0,
+      "toolErrors": 0
+    },
+    "demo": {
+      "endpoint": "/api/ask",
+      "turns": 9,
+      "toolCalls": 9,
+      "httpErrors": 0,
+      "toolErrors": 1
+    },
+    "readings": {
+      "endpoint": "/api/ask/stream",
+      "turns": 4,
+      "toolCalls": 4,
+      "httpErrors": 0,
+      "toolErrors": 0
+    },
+    "charts": {
+      "endpoint": "/api/ask",
+      "turns": 6,
+      "toolCalls": 6,
+      "httpErrors": 0,
+      "toolErrors": 0
+    }
+  }
+}

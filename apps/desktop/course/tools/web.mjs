@@ -4,6 +4,13 @@ import { BlockList, isIP } from 'node:net';
 import { DOMParser } from 'linkedom/worker';
 
 export class ToolIssue extends Error {}
+export class CrossSiteRedirect extends ToolIssue {
+  constructor(from, to) {
+    super('页面跳转到了其他站点，请直接提供目标公开链接。');
+    this.from = from;
+    this.to = to;
+  }
+}
 export const requireValue = (condition, hint) => {
   if (!condition) throw new ToolIssue(hint);
 };
@@ -82,8 +89,8 @@ async function read(url, limit, signal, redirects) {
   const { statusCode, headers } = res;
   if (statusCode >= 300 && statusCode < 400 && headers.location && redirects) {
     res.destroy();
-    const dest = new URL(headers.location, u);
-    requireValue(dest.hostname === u.hostname, '页面跳转到了其他站点，请直接提供目标公开链接。');
+    const dest = checkedUrl(new URL(headers.location, u));
+    if (dest.hostname !== u.hostname) throw new CrossSiteRedirect(u.href, dest.href);
     return read(dest, limit, signal, redirects - 1);
   }
   if (statusCode !== 200 || Number(headers['content-length']) > limit) {
@@ -101,8 +108,8 @@ async function read(url, limit, signal, redirects) {
   }
   return Buffer.concat(chunks).toString('utf8');
 }
-export async function readPublic(url, limit = 4 * 1024 ** 2) {
-  const signal = AbortSignal.timeout(20000);
+export async function readPublic(url, limit = 4 * 1024 ** 2, timeoutMs = 20_000) {
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
     return await Promise.race([
       read(url, limit, signal, 3),
@@ -167,15 +174,27 @@ export async function papers(read, query) {
     })),
   };
 }
+async function searchRss(read, query) {
+  const params = new URLSearchParams({ q: query, format: 'rss', mkt: 'en-US' });
+  const primary = 'https://www.bing.com/search?' + params;
+  const regional = 'https://cn.bing.com/search?' + params;
+  try {
+    return await read(primary);
+  } catch (error) {
+    // Rebuild the exact RSS request locally. Never follow an arbitrary Location header.
+    if (!(error instanceof CrossSiteRedirect) || error.from !== primary || error.to !== regional)
+      throw error;
+    return read(regional);
+  }
+}
+
 export async function searchWeb(read, query) {
   const lang = /[\u4e00-\u9fa5]/.test(query) ? 'zh' : 'en';
   const [rss, wiki] = await Promise.allSettled([
-    read(
-      'https://www.bing.com/search?' +
-        new URLSearchParams({ q: query, format: 'rss', mkt: 'en-US' }),
-    ),
+    searchRss(read, query),
     jsonAt(
-      read,
+      // An unavailable secondary index should not delay the live demo by the full page timeout.
+      (url) => read(url, undefined, 6_000),
       'https://' +
         lang +
         '.wikipedia.org/w/api.php?' +

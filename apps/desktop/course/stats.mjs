@@ -1,10 +1,20 @@
 import { readFileSync } from 'node:fs';
 
+import { matchingRows } from './analysis.mjs';
 import sample from './data/example.json' with { type: 'json' };
 
 const courseCounts = sample.counts;
 const groupIds = courseCounts.map((_, i) => i);
 const header = [sample.id, sample.value, sample.group].join(',');
+
+export function withVirtualSites(table) {
+  const index = table.columns.indexOf(sample.id);
+  if (index < 0 || table.columns.includes('site_' + sample.positions[0])) return table;
+  return {
+    columns: table.columns.concat(sample.positions.map((n) => 'site_' + n)),
+    rows: table.rows.map((r) => r.concat([...r[index]])),
+  };
+}
 
 function describe(values) {
   const count = values.length;
@@ -35,6 +45,7 @@ export function parseCourseTable(text) {
   if (lines[0] !== header) throw new Error(`课程表需要以下列及顺序：${header}`);
   if (lines.length === 1) throw new Error('课程表没有记录');
   const seen = new Set();
+  const rows = [];
   const byGroup = groupIds.map(() => []);
   let maximum = 0;
   let zeroCount = 0;
@@ -55,6 +66,7 @@ export function parseCourseTable(text) {
     }
     if (n === 0 && value !== 1) throw new Error(`${prefix}的参考值应为 1`);
     seen.add(id);
+    rows.push(fields);
     byGroup[n].push(value);
     maximum = Math.max(maximum, value);
     if (value === 0) zeroCount++;
@@ -72,7 +84,7 @@ export function parseCourseTable(text) {
   };
   const width = Math.max(1, Math.ceil(maximum / 9)) / 2;
 
-  function summarize(groups = groupIds) {
+  function summarize(groups = groupIds, filters = []) {
     if (
       !Array.isArray(groups) ||
       !groups.length ||
@@ -80,17 +92,26 @@ export function parseCourseTable(text) {
     ) {
       throw new RangeError('请选择至少一个有效的示例分组。');
     }
+    // Structure cards share the active table filters and the full course bin edges.
+    let valuesByGroup = byGroup;
+    if (filters.length) {
+      const table = withVirtualSites({ columns: header.split(','), rows });
+      valuesByGroup = groupIds.map(() => []);
+      for (const [, value, group] of matchingRows(table, filters)) {
+        valuesByGroup[Number(group)].push(Number(value));
+      }
+    }
     const chosen = groupIds.filter((n) => groups.includes(n));
-    const values = chosen.flatMap((n) => byGroup[n]);
+    const values = chosen.flatMap((n) => valuesByGroup[n]);
     const result = {
       ...describe(values),
-      groups: chosen.map((n) => ({ n, ...describe(byGroup[n]) })),
+      groups: chosen.map((n) => ({ n, ...describe(valuesByGroup[n]) })),
       histogram: distribution(values, width),
     };
     if (chosen.length > 1 && chosen.length < groupIds.length) {
       result.byGroupBins = chosen.map((n) => ({
         n,
-        counts: distribution(byGroup[n], width).map((bin) => bin.count),
+        counts: distribution(valuesByGroup[n], width).map((bin) => bin.count),
       }));
     }
     return result;

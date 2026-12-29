@@ -1,8 +1,8 @@
 ---
 name: matvenus-job-status
-description: 通过本机 MatVenus CLI 查询指定已有任务的状态和结果是否可用。
+description: 只读核实 MatVenus 已有任务的进度及结果可用性，要求本轮唯一任务 UUID。
 ---
 
-当用户要求查阅某个 MatVenus 已有任务的状态并给出完整 UUID 时调用 matvenus_job_status。只报告平台返回的任务状态和结果可用性，结果可用时仍未读取结果文件，不要推断未读取的内容。
+调用 matvenus_job_status，jobId 原样取自本轮用户给出的完整 UUID。缺失或有多个时先澄清，不从历史、链接或附件猜测编号。
 
-本工具使用本机 MatVenus CLI 的登录身份查询；若未安装或未登录 CLI，提示用户安装 `@matwings/matvenus-cli` 并运行 `matvenus login`。
+分别报告 status 和 result_available。即使状态为 SUCCEEDED，仍按后一字段说明能否取回结果。可用不代表已下载或核验。查询失败只说明未查到状态，不能推断任务失败、换号试查或重提。

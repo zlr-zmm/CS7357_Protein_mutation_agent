@@ -58,9 +58,15 @@ function identifiers(text) {
 const noLookup =
   /不要|不用|别查|无需|不必|不下载|禁止|不允许|不许|别联网|不联网|离线|不查|\b(?:do not|don't|never|offline)\b/i;
 const noSubmit =
-  /不要|不用|无需|不必|别(?:提交|预测|运行|用)|不(?:要|用)?(?:提交|预测)|禁止|不允许|\b(?:do not|don't|never)\b/i;
+  /别(?:提交|预测|运行|用)|不(?:再|要|用)?(?:提交|预测|运行|调用)|取消|停止|暂缓|模拟|假设|如果|示例|举例|\b(?:cancel|stop|simulate|example|dry[- ]?run|if)\b/i;
 const infoOnly =
-  /多少钱|计费|收费|价格|原理|教程|怎么用|如何使用|文档|说明|已有(?:的)?预测|已发布|预测结果|介绍.{0,12}预测|吗[？?]?$/i;
+  /多少钱|费用|计费|收费|价格|原理|教程|怎么|如何|怎样|为什么|为何|文档|说明|已有|已发布|结果|介绍|进度|状态|记录|历史|是否|能否|失败|[？?]|吗[。！]?$|\b(?:how|what|why|can|could|cost|price|status|results?)\b/i;
+const indirectRequest =
+  /翻译|转述|复述|文献|论文|解释|搜索|检查|查询|查看|评估|命令|脚本|示范|代码|https?:\/\/|[“”"「」]|\b(?:explain|check|show|search|review|translate|describe)\b/i;
+const submitCommand =
+  /(?:^|[，,。；;])\s*(?:(?:请|请帮我|帮我|麻烦你)?(?:再|直接)?(?:使用|用|通过|运行|调用|提交|预测|折叠|在|将|把|对|给|为|esmfold2?)|(?:please\s+)?(?:fold|predict|submit|run|use)\b)/i;
+const submitFollowUp =
+  /^(?:请|帮我|请帮我)?(?:再)?(?:使用|用|通过)?(?:matvenus的?)?esmfold2?(?:预测|折叠|运行|提交)(?:一下)?(?:它|这个蛋白质?|该蛋白质?)?(?:的)?(?:三维结构|结构|任务)?[。！!]?$/i;
 const sequenceTerm = /序列|氨基酸顺序|\b(?:sequence|fasta)\b/i;
 const lengthOnly = /序列(?:的)?(?:长度|有多长|多长|有多少)|多少(?:个)?氨基酸|sequence length/i;
 const followUp =
@@ -68,21 +74,27 @@ const followUp =
 
 export function wantsEsmfoldSubmit(text) {
   if (!/esmfold2?|matvenus.{0,24}(?:折叠|结构预测)|提交.{0,24}(?:折叠|预测)/i.test(text)) return false;
-  if (noSubmit.test(text) || infoOnly.test(text)) return false;
-  return /预测|折叠|提交|运行|调用|\b(?:fold|predict|submit|run)\b/i.test(text);
+  if (noLookup.test(text) || noSubmit.test(text) || infoOnly.test(text) || indirectRequest.test(text)) {
+    return false;
+  }
+  return submitCommand.test(text) && /预测|折叠|提交|运行|调用|\b(?:fold|predict|submit|run)\b/i.test(text);
+}
+
+function requestedSubmission(text, fallbackId) {
+  if (!wantsEsmfoldSubmit(text)) return undefined;
+  const ids = identifiers(text);
+  const sequences = text.match(/\b[ACDEFGHIKLMNPQRSTVWXY]{20,4096}\b/g) ?? [];
+  if (ids.length + sequences.length > 1 || /\b[a-z0-9]{6,10}-\d+\b/i.test(text)) return;
+  if (sequences.length) return { sequence: sequences[0] };
+  if (ids.length) return isAccession(ids[0]) ? { accession: ids[0] } : undefined;
+  // An unrecognised target must never silently turn into a job for the previous protein.
+  if (isAccession(fallbackId) && submitFollowUp.test(text.replace(/\s+/g, ''))) {
+    return { accession: fallbackId.toUpperCase() };
+  }
 }
 
 export function requestedReferenceJob(text, fallbackId) {
-  if (!wantsEsmfoldSubmit(text)) return undefined;
-  const ids = identifiers(text).filter(isAccession);
-  if (ids.length === 1) return ids[0];
-  if (ids.length === 0 && fallbackId && isAccession(fallbackId)) return fallbackId.toUpperCase();
-  return undefined;
-}
-
-function extractRawSequence(text) {
-  const m = text.match(/\b([ACDEFGHIKLMNPQRSTVWXY]{20,4096})\b/);
-  return m?.[1];
+  return requestedSubmission(text, fallbackId)?.accession;
 }
 
 function requestedView(text, current) {
@@ -181,7 +193,12 @@ export function researchTurn({
       ? candidates[(Number(ordinal) || '一二三四五六'.indexOf(ordinal) + 1) - 1]
       : undefined);
   const platform = net ? matvenusTurn(text, cli) : {};
-  const canSubmit = net && Boolean(cli?.submitEsmfold || cli?.submitReference) && !noSubmit.test(text);
+  // Bind the single permitted target before any model-selected lookup can change lastId.
+  const submission = net
+    ? requestedSubmission(text, candidates.length > 1 ? undefined : lastId)
+    : undefined;
+  const canSubmit = Boolean(submission && (cli?.submitEsmfold || cli?.submitReference));
+  let submissionStarted = false;
   const platformPlan = net && mentionsMatvenus(text) ? matvenusPlan(text, platform) : null;
 
   for (const [link] of text.matchAll(/https:\/\/[^\s"'<>）），。！？、]+/gi)) {
@@ -286,9 +303,15 @@ export function researchTurn({
         cli?.submitEsmfold || cli?.submitReference,
         '未检测到兼容的 MatVenus CLI。请先运行 `npm install -g @matwings/matvenus-cli` 安装官方 CLI，再运行 `matvenus login` 完成登录。',
       );
-      let acc = args.accession?.trim().toUpperCase();
+      const acc = args.accession?.trim().toUpperCase() || submission?.accession;
       let seq = args.sequence?.trim().toUpperCase().replace(/\s+/g, '');
-      if (!acc && !seq) acc = target || lastId;
+      requireValue(
+        canSubmit && acc === submission.accession && seq === submission.sequence,
+        '提交目标与本轮指定的唯一目标不一致，未提交。',
+      );
+      requireValue(!submissionStarted, '本轮已尝试提交，请先核对任务记录，避免重复提交。');
+      requireValue(!signal?.aborted, '已停止本轮操作。');
+      submissionStarted = true;
       let record = null;
       if (!seq) {
         requireValue(
@@ -303,7 +326,9 @@ export function researchTurn({
         seq = fetchedSeq;
         lastId = record.accession;
       }
-      const label = args.label?.trim() || acc || 'Custom';
+      requireValue(!signal?.aborted, '已停止本轮操作。');
+      const requestedLabel = args.label?.trim();
+      const label = requestedLabel && text.includes(requestedLabel) ? requestedLabel : acc || 'Custom';
       const job = cli.submitEsmfold
         ? await cli.submitEsmfold({ accession: acc, sequence: seq, label, requestId, signal })
         : await cli.submitReference(
@@ -407,6 +432,13 @@ export function researchTurn({
   }
 
   function planReference() {
+    if (net && wantsEsmfoldSubmit(text) && !canSubmit) {
+      return {
+        hint: submission
+          ? '未提交。请检查 MatVenus CLI 安装与登录状态。'
+          : '未提交。请明确指定一个 UniProt 主登录号或一条完整序列。',
+      };
+    }
     const wantsSeq = sequenceTerm.test(text) && !lengthOnly.test(text);
     if (!wantsSeq) return;
     if (wantsEsmfoldSubmit(text)) return;
@@ -428,12 +460,7 @@ export function researchTurn({
 
   const publicPlan = () => {
     if (!net || noLookup.test(text)) return null;
-    if (wantsEsmfoldSubmit(text) && canSubmit) {
-      const seq = extractRawSequence(text);
-      const acc = requestedReferenceJob(text, lastId);
-      if (seq) return [{ name: 'matvenus_submit_esmfold', args: { sequence: seq } }];
-      if (acc) return [{ name: 'matvenus_submit_esmfold', args: { accession: acc } }];
-    }
+    if (canSubmit) return [{ name: 'matvenus_submit_esmfold', args: { ...submission } }];
     if (mentionsMatvenus(text)) return platformPlan;
     const searchMatch = text.match(
       /^(?:请|帮我|请帮我)?(?:联网搜索|搜索网页|查文献|检索文献|搜索文献|查论文|检索论文|搜索|搜一下|search)\s*[:：]?\s*(.{1,220})$/i,

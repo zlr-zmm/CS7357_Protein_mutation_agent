@@ -1,8 +1,8 @@
 ---
 name: matvenus-auth
-description: 检查本机 MatVenus CLI 的安装版本和开放平台登录状态。
+description: 用户要求核实本机 MatVenus CLI 版本或登录状态时只读检查。
 ---
 
-用户明确要求检查 MatVenus CLI 安装版本、平台连接或登录状态时调用 matvenus_auth，无需参数。只查版本时，installed 仅表示本机检测到 CLI，不能推断账号是否可用。只询问配置方法时说明操作，勿触发检查。只报告本次检查结果。
+“怎么登录”只说明步骤。要求核实版本或登录状态时调用 matvenus_auth({})。不索取、回显或尝试验证用户发来的密钥。
 
-MatVenus 登录认证完全通过本机官方 CLI（`@matwings/matvenus-cli`）完成，应用内不配置开放平台 API Key。ready 表示可用，login_required 表示需在终端运行 `matvenus login` 完成浏览器授权，unavailable 表示需先安装 `npm install -g @matwings/matvenus-cli`。
+按 status 回答。installed 只确认版本，ready 才确认已登录。unavailable 提示检查官方 @matwings/matvenus-cli，login_required 提示运行 matvenus login，wrong_site 提示检查正式站配置，error 表示未能核实。目录可访问不能证明登录，登录也不授权提交。

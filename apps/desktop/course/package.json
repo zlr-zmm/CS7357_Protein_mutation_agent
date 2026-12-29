@@ -1,7 +1,7 @@
 {
   "name": "protein-code",
   "productName": "Protein code",
-  "version": "0.2.6",
+  "version": "0.2.8",
   "private": true,
   "type": "module",
   "main": "desktop.cjs",

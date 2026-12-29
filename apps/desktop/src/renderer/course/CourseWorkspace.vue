@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from 'vue';
+import { v4 as uuid } from 'uuid';
 import mark from './mark.svg?url';
 import RichText from './RichText';
 import CopyButton from './CopyButton.vue';
@@ -508,6 +509,7 @@ function selectModel(opt: ModelOption) {
 }
 
 function applyPreset(preset: (typeof apiPresets)[number]) {
+  if (apiBaseUrl.value !== preset.baseUrl) apiKeyInput.value = '';
   apiProtocol.value = preset.protocol;
   apiBaseUrl.value = preset.baseUrl;
   apiModel.value = preset.model;
@@ -555,7 +557,7 @@ async function saveProviderConfig(clear = false) {
       apiInfo.value = '已清除本地模型 API 配置。';
       if (choice.value === 'llm' || choice.value === 'custom') choice.value = 'offline';
     } else {
-      apiInfo.value = '已保存并启用在线大模型（本地 0600 加密权限存储）。';
+      apiInfo.value = '已启用在线大模型。配置以明文保存在本机，仅当前用户可读写。';
       choice.value = 'llm';
     }
   } catch (err) {
@@ -900,10 +902,7 @@ async function submitEsmfoldForTurn(row: Turn) {
   row.submittingJob = true;
   clearToast();
   try {
-    const requestId =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : `esm-${Date.now()}`;
+    const requestId = uuid();
     const res = await submitEsmfold({
       accession,
       sequence,
@@ -995,10 +994,7 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
 
   const effectiveChoice: ModelChoice = local ? 'offline' : choice.value;
   const useModel = !local && ['llm', 'custom', 'pro', 'flash'].includes(effectiveChoice);
-  const requestId =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const requestId = uuid();
 
   const turn: Turn = {
     id: requestId,
@@ -1970,7 +1966,7 @@ onUnmounted(() => {
                     spellcheck="false"
                     :placeholder="
                       workspace?.provider?.hasApiKey
-                        ? `已保存 (${workspace.provider.apiKeyPreview})，留空保持不变`
+                        ? `已保存 (${workspace.provider.apiKeyPreview})，同站点可留空`
                         : 'sk-...'
                     "
                   />

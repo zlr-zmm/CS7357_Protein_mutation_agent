@@ -1,6 +1,6 @@
 # CS7357_Protein_mutation_agent
 
-SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码 —— **Protein code**：基于 [Kimi Code](https://github.com/MoonshotAI/kimi-code) 构建的蛋白质突变数据分析与三维结构探索桌面/Web 智能体。
+SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码 —— **Protein code 0.2.8**：基于 [Kimi Code](https://github.com/MoonshotAI/kimi-code) 构建的蛋白质突变数据分析与三维结构探索桌面/Web 智能体。
 
 完整使用指南、离线演示与复核步骤请直接阅读：[**`apps/desktop/course/README.md`**](apps/desktop/course/README.md)。
 
@@ -19,12 +19,12 @@ SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码
 
 ## 快速开始
 
-环境要求：Node.js 24+（或 20+，离线复核脚本需 Python 3.8+ 标准库）、pnpm 10+。
+使用 Node.js 24.16.0 和 pnpm 10.33.0 构建。离线复算仅依赖 Python 3.8 及以上版本的标准库。
 
 ### 1. 安装依赖
 
 ```sh
-pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter kimi-code-app... install --frozen-lockfile --ignore-scripts
 (cd apps/desktop/course && npm ci)
 ```
 
@@ -61,7 +61,9 @@ node package-mac.mjs
 ```sh
 cd apps/desktop/course
 npm test                                    # 全量单元测试
-node tests/smoke.mjs                        # Electron 核心流程端到端冒烟测试
+node tests/gemini-demo.mjs --replay evidence/gemini   # 本机回放四轮对话，无需模型账号
+python3 -B tests/verify-course.py evidence/demo --gemini evidence/gemini
+node tests/smoke.mjs                        # 可选，启动 Electron 做端到端检查
 python3 tests/reproduce.py evidence/session.json  # 独立 Python 复算 GB1 统计与直方图
 ```
 

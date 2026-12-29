@@ -1,0 +1,7015 @@
+[
+  {
+    "text": "比较单点和双点",
+    "status": 200,
+    "answer": "所选范围共 423 条记录，包含 3 个零值。fitness 均值为 1.331，中位数为 1.045。\n1 点组  ·  n = 27，均值 1.647，中位数 1.414\n2 点组  ·  n = 396，均值 1.309，中位数 0.998",
+    "preview": false,
+    "partial": false,
+    "state": {
+      "groups": [
+        1,
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison"
+    },
+    "trace": [
+      {
+        "id": "summarize_data-1",
+        "name": "summarize_data",
+        "tool": "summarize_data",
+        "skill": "gb1-summary",
+        "title": "统计分组",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "423 条记录 · 均值 1.331 · 中位数 1.045",
+        "args": {
+          "groups": [
+            1,
+            2
+          ],
+          "view": "comparison"
+        },
+        "output": {
+          "count": 423,
+          "mean": 1.3306457684402517,
+          "median": 1.04531782802,
+          "zeroCount": 3,
+          "groups": [
+            {
+              "n": 1,
+              "count": 27,
+              "mean": 1.647318354172926,
+              "median": 1.41393590647,
+              "zeroCount": 0
+            },
+            {
+              "n": 2,
+              "count": 396,
+              "mean": 1.309054455776661,
+              "median": 0.9975986121175,
+              "zeroCount": 3
+            }
+          ],
+          "histogram": [
+            {
+              "lo": 0,
+              "hi": 0.5,
+              "count": 34
+            },
+            {
+              "lo": 0.5,
+              "hi": 1,
+              "count": 171
+            },
+            {
+              "lo": 1,
+              "hi": 1.5,
+              "count": 89
+            },
+            {
+              "lo": 1.5,
+              "hi": 2,
+              "count": 49
+            },
+            {
+              "lo": 2,
+              "hi": 2.5,
+              "count": 30
+            },
+            {
+              "lo": 2.5,
+              "hi": 3,
+              "count": 15
+            },
+            {
+              "lo": 3,
+              "hi": 3.5,
+              "count": 12
+            },
+            {
+              "lo": 3.5,
+              "hi": 4,
+              "count": 10
+            },
+            {
+              "lo": 4,
+              "hi": 4.5,
+              "count": 9
+            },
+            {
+              "lo": 4.5,
+              "hi": 5,
+              "count": 1
+            },
+            {
+              "lo": 5,
+              "hi": 5.5,
+              "count": 3
+            },
+            {
+              "lo": 5.5,
+              "hi": 6,
+              "count": 0
+            },
+            {
+              "lo": 6,
+              "hi": 6.5,
+              "count": 0
+            },
+            {
+              "lo": 6.5,
+              "hi": 7,
+              "count": 0
+            },
+            {
+              "lo": 7,
+              "hi": 7.5,
+              "count": 0
+            },
+            {
+              "lo": 7.5,
+              "hi": 8,
+              "count": 0
+            },
+            {
+              "lo": 8,
+              "hi": 8.5,
+              "count": 0
+            },
+            {
+              "lo": 8.5,
+              "hi": 9,
+              "count": 0
+            }
+          ],
+          "byGroupBins": [
+            {
+              "n": 1,
+              "counts": [
+                0,
+                7,
+                8,
+                6,
+                2,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "n": 2,
+              "counts": [
+                34,
+                164,
+                81,
+                43,
+                28,
+                15,
+                10,
+                8,
+                9,
+                1,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "displaySummary": true,
+    "resetCamera": false,
+    "summary": {
+      "count": 423,
+      "mean": 1.3306457684402517,
+      "median": 1.04531782802,
+      "zeroCount": 3,
+      "groups": [
+        {
+          "n": 1,
+          "count": 27,
+          "mean": 1.647318354172926,
+          "median": 1.41393590647,
+          "zeroCount": 0
+        },
+        {
+          "n": 2,
+          "count": 396,
+          "mean": 1.309054455776661,
+          "median": 0.9975986121175,
+          "zeroCount": 3
+        }
+      ],
+      "histogram": [
+        {
+          "lo": 0,
+          "hi": 0.5,
+          "count": 34
+        },
+        {
+          "lo": 0.5,
+          "hi": 1,
+          "count": 171
+        },
+        {
+          "lo": 1,
+          "hi": 1.5,
+          "count": 89
+        },
+        {
+          "lo": 1.5,
+          "hi": 2,
+          "count": 49
+        },
+        {
+          "lo": 2,
+          "hi": 2.5,
+          "count": 30
+        },
+        {
+          "lo": 2.5,
+          "hi": 3,
+          "count": 15
+        },
+        {
+          "lo": 3,
+          "hi": 3.5,
+          "count": 12
+        },
+        {
+          "lo": 3.5,
+          "hi": 4,
+          "count": 10
+        },
+        {
+          "lo": 4,
+          "hi": 4.5,
+          "count": 9
+        },
+        {
+          "lo": 4.5,
+          "hi": 5,
+          "count": 1
+        },
+        {
+          "lo": 5,
+          "hi": 5.5,
+          "count": 3
+        },
+        {
+          "lo": 5.5,
+          "hi": 6,
+          "count": 0
+        },
+        {
+          "lo": 6,
+          "hi": 6.5,
+          "count": 0
+        },
+        {
+          "lo": 6.5,
+          "hi": 7,
+          "count": 0
+        },
+        {
+          "lo": 7,
+          "hi": 7.5,
+          "count": 0
+        },
+        {
+          "lo": 7.5,
+          "hi": 8,
+          "count": 0
+        },
+        {
+          "lo": 8,
+          "hi": 8.5,
+          "count": 0
+        },
+        {
+          "lo": 8.5,
+          "hi": 9,
+          "count": 0
+        }
+      ],
+      "byGroupBins": [
+        {
+          "n": 1,
+          "counts": [
+            0,
+            7,
+            8,
+            6,
+            2,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "n": 2,
+          "counts": [
+            34,
+            164,
+            81,
+            43,
+            28,
+            15,
+            10,
+            8,
+            9,
+            1,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 423,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 1, 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 26
+  },
+  {
+    "text": "只看双点且排除零值",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 393,
+      "view": "bar",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        },
+        {
+          "column": "fitness",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "column": "fitness",
+      "count": 393,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": 0.00109051724726,
+      "max": 5.3907325057,
+      "mean": 1.319047237881826,
+      "q1": 0.654597448438,
+      "median": 1.02134827595,
+      "q3": 1.71213096161,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 393,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 5.3907325057,
+          "mean": 1.319047237881826,
+          "q1": 0.654597448438,
+          "median": 1.02134827595,
+          "q3": 1.71213096161
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 393,
+      "view": "bar",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        },
+        {
+          "column": "fitness",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "column": "fitness",
+      "count": 393,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": 0.00109051724726,
+      "max": 5.3907325057,
+      "mean": 1.319047237881826,
+      "q1": 0.654597448438,
+      "median": 1.02134827595,
+      "q3": 1.71213096161,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 393,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 5.3907325057,
+          "mean": 1.319047237881826,
+          "q1": 0.654597448438,
+          "median": 1.02134827595,
+          "q3": 1.71213096161
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **393** 行。fitness 有 393 个有效数值，其中零值 0 个，非零 393 个。另有 0 个缺失项，0 个非数值项。均值 **1.31905**，中位数 **1.02135**。按 n\\_mutations 分为 1 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 3,
+        "summary": "命中 393 / 8733 行 · 均值 1.31905 · 柱状图",
+        "args": {
+          "column": "fitness",
+          "groupBy": "n_mutations",
+          "view": "bar",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            },
+            {
+              "column": "fitness",
+              "op": "ne",
+              "value": 0
+            }
+          ]
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 393,
+          "view": "bar",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            },
+            {
+              "column": "fitness",
+              "op": "ne",
+              "value": 0
+            }
+          ],
+          "column": "fitness",
+          "count": 393,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 5.3907325057,
+          "mean": 1.319047237881826,
+          "q1": 0.654597448438,
+          "median": 1.02134827595,
+          "q3": 1.71213096161,
+          "groupBy": "n_mutations",
+          "groups": [
+            {
+              "label": "2",
+              "count": 393,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00109051724726,
+              "max": 5.3907325057,
+              "mean": 1.319047237881826,
+              "q1": 0.654597448438,
+              "median": 1.02134827595,
+              "q3": 1.71213096161
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "n_mutations",
+        "view": "bar",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          },
+          {
+            "column": "fitness",
+            "op": "ne",
+            "value": 0
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 393,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        },
+        {
+          "label": "fitness ≠ 0",
+          "column": "fitness",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 18
+  },
+  {
+    "text": "恢复零值",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "bar",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "bar",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **396** 行。fitness 有 396 个有效数值，其中零值 3 个，非零 393 个。另有 0 个缺失项，0 个非数值项。均值 **1.30905**，中位数 **0.997599**。按 n\\_mutations 分为 1 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "命中 396 / 8733 行 · 均值 1.30905 · 柱状图",
+        "args": {
+          "column": "fitness",
+          "groupBy": "n_mutations",
+          "view": "bar",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ]
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 396,
+          "view": "bar",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "column": "fitness",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999,
+          "groupBy": "n_mutations",
+          "groups": [
+            {
+              "label": "2",
+              "count": 396,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 3,
+              "min": 0,
+              "max": 5.3907325057,
+              "mean": 1.3090544557766608,
+              "q1": 0.6475230106552501,
+              "median": 0.9975986121175,
+              "q3": 1.7090887506799999
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "n_mutations",
+        "view": "bar",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 6
+  },
+  {
+    "text": "双点突变中适应度最高的 Top 10 变体是哪些？",
+    "status": 200,
+    "rowsResult": {
+      "title": "fitness 最高 Top 10",
+      "subtitle": "n_mutations 属于 2 · 共命中 396 / 8,733 行",
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations"
+      ],
+      "rows": [
+        {
+          "variant": "VWGF",
+          "fitness": "5.3907325057",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "LYGV",
+          "fitness": "5.07529943739",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "VWGM",
+          "fitness": "5.00280845609",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "VHGM",
+          "fitness": "4.77448984763",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "IYGV",
+          "fitness": "4.38774529032",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "VWGC",
+          "fitness": "4.23915557841",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "VDAA",
+          "fitness": "4.15798312534",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "FYGV",
+          "fitness": "4.11276429473",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "CYGV",
+          "fitness": "4.07312564853",
+          "n_mutations": "2"
+        },
+        {
+          "variant": "LWGV",
+          "fitness": "4.04596052161",
+          "n_mutations": "2"
+        }
+      ],
+      "totalMatched": 396,
+      "truncated": true,
+      "highlightColumn": "fitness"
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "fitness 最高 Top 10（n_mutations 属于 2 · 共命中 396 / 8,733 行）。排名第 1 为 `VWGF`（fitness = **5.3907325057**），前几名依次为 `VWGF` (5.3907325057)、`LYGV` (5.07529943739)、`VWGM` (5.00280845609)。可在下方交互明细表中排序、筛选或导出 CSV。",
+    "trace": [
+      {
+        "id": "query_rows-1",
+        "name": "query_rows",
+        "tool": "query_rows",
+        "skill": "table-query",
+        "title": "排序与明细查询",
+        "status": "ok",
+        "durationMs": 13,
+        "summary": "返回 10 / 396 行（按 fitness 降序）",
+        "args": {
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "sortBy": "fitness",
+          "order": "desc",
+          "limit": 10
+        },
+        "output": {
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "rowCount": 8733,
+          "totalMatched": 396,
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "sortBy": "fitness",
+          "order": "desc",
+          "missingOnly": false,
+          "highlightColumn": "fitness",
+          "rows": [
+            {
+              "variant": "VWGF",
+              "fitness": "5.3907325057",
+              "n_mutations": "2",
+              "site_39": "V",
+              "site_40": "W",
+              "site_41": "G",
+              "site_54": "F"
+            },
+            {
+              "variant": "LYGV",
+              "fitness": "5.07529943739",
+              "n_mutations": "2",
+              "site_39": "L",
+              "site_40": "Y",
+              "site_41": "G",
+              "site_54": "V"
+            },
+            {
+              "variant": "VWGM",
+              "fitness": "5.00280845609",
+              "n_mutations": "2",
+              "site_39": "V",
+              "site_40": "W",
+              "site_41": "G",
+              "site_54": "M"
+            },
+            {
+              "variant": "VHGM",
+              "fitness": "4.77448984763",
+              "n_mutations": "2",
+              "site_39": "V",
+              "site_40": "H",
+              "site_41": "G",
+              "site_54": "M"
+            },
+            {
+              "variant": "IYGV",
+              "fitness": "4.38774529032",
+              "n_mutations": "2",
+              "site_39": "I",
+              "site_40": "Y",
+              "site_41": "G",
+              "site_54": "V"
+            },
+            {
+              "variant": "VWGC",
+              "fitness": "4.23915557841",
+              "n_mutations": "2",
+              "site_39": "V",
+              "site_40": "W",
+              "site_41": "G",
+              "site_54": "C"
+            },
+            {
+              "variant": "VDAA",
+              "fitness": "4.15798312534",
+              "n_mutations": "2",
+              "site_39": "V",
+              "site_40": "D",
+              "site_41": "A",
+              "site_54": "A"
+            },
+            {
+              "variant": "FYGV",
+              "fitness": "4.11276429473",
+              "n_mutations": "2",
+              "site_39": "F",
+              "site_40": "Y",
+              "site_41": "G",
+              "site_54": "V"
+            },
+            {
+              "variant": "CYGV",
+              "fitness": "4.07312564853",
+              "n_mutations": "2",
+              "site_39": "C",
+              "site_40": "Y",
+              "site_41": "G",
+              "site_54": "V"
+            },
+            {
+              "variant": "LWGV",
+              "fitness": "4.04596052161",
+              "n_mutations": "2",
+              "site_39": "L",
+              "site_40": "W",
+              "site_41": "G",
+              "site_54": "V"
+            }
+          ],
+          "truncated": true
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "n_mutations",
+        "view": "bar",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 18
+  },
+  {
+    "text": "按第 39 位和第 40 位画适应度热图",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "heatmap",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "x": "site_40",
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "site_39",
+      "groups": [
+        {
+          "label": "A",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.60037301911,
+          "max": 1.70408334252,
+          "mean": 0.98616123681325,
+          "q1": 0.64344325743775,
+          "median": 0.8200942928115,
+          "q3": 1.162812272187
+        },
+        {
+          "label": "C",
+          "count": 14,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.504541738831,
+          "max": 4.07312564853,
+          "mean": 1.4296806704257143,
+          "q1": 0.62241120501775,
+          "median": 1.0872264839349999,
+          "q3": 1.9402255998625002
+        },
+        {
+          "label": "E",
+          "count": 11,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.234168286052,
+          "max": 1.28148537925,
+          "mean": 0.6266729994752727,
+          "q1": 0.525038182132,
+          "median": 0.61891151802,
+          "q3": 0.6669001939085
+        },
+        {
+          "label": "F",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0880982147607,
+          "max": 4.11276429473,
+          "mean": 1.623231081479685,
+          "q1": 0.9999755734244999,
+          "median": 1.444333741495,
+          "q3": 1.7793313268
+        },
+        {
+          "label": "G",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00695642981754,
+          "max": 0.0165023997399,
+          "mean": 0.01172941477872,
+          "q1": 0.00934292229813,
+          "median": 0.011729414778719999,
+          "q3": 0.01411590725931
+        },
+        {
+          "label": "H",
+          "count": 8,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00475289019904,
+          "max": 2.48716449617,
+          "mean": 0.954951085392005,
+          "q1": 0.529103002359,
+          "median": 0.6874439311614999,
+          "q3": 1.3564191504899998
+        },
+        {
+          "label": "I",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 4.38774529032,
+          "mean": 1.5534992658198241,
+          "q1": 0.84012500453,
+          "median": 1.48927934476,
+          "q3": 2.05862070169
+        },
+        {
+          "label": "K",
+          "count": 12,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0218532665005,
+          "max": 2.45451415014,
+          "mean": 0.9146532975088749,
+          "q1": 0.6015704288115,
+          "median": 0.6999379626575,
+          "q3": 1.2767245936425
+        },
+        {
+          "label": "L",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0758102840967,
+          "max": 5.07529943739,
+          "mean": 1.626433491680828,
+          "q1": 0.717614780247,
+          "median": 1.21617148777,
+          "q3": 2.08802441202
+        },
+        {
+          "label": "M",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0940403230877,
+          "max": 2.7993624312,
+          "mean": 1.1330526675418349,
+          "q1": 0.6133358547835,
+          "median": 0.904918153477,
+          "q3": 1.358098234265
+        },
+        {
+          "label": "N",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00265584626755,
+          "max": 0.52996582317,
+          "mean": 0.15763754434206248,
+          "q1": 0.0137849722759375,
+          "median": 0.04896425396535,
+          "q3": 0.19281682603147499
+        },
+        {
+          "label": "Q",
+          "count": 6,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.510694049408,
+          "max": 1.93381019561,
+          "mean": 1.075320607921,
+          "q1": 0.687558518061,
+          "median": 1.054007874595,
+          "q3": 1.263998159225
+        },
+        {
+          "label": "R",
+          "count": 10,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.521429688086,
+          "max": 1.89300223243,
+          "mean": 0.9566201321474,
+          "q1": 0.60971162845975,
+          "median": 0.7320736061374999,
+          "q3": 1.2843239545825
+        },
+        {
+          "label": "S",
+          "count": 5,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 1.52173737853,
+          "mean": 0.795105818596652,
+          "q1": 0.674874047355,
+          "median": 0.880982147607,
+          "q3": 0.896845002244
+        },
+        {
+          "label": "T",
+          "count": 15,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 3.68614117634,
+          "mean": 1.4208516803167333,
+          "q1": 0.7894195342235,
+          "median": 1.10536905358,
+          "q3": 1.7130992416950002
+        },
+        {
+          "label": "V",
+          "count": 193,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.4037674200726398,
+          "q1": 0.702599929356,
+          "median": 1.08788143024,
+          "q3": 1.78465082405
+        },
+        {
+          "label": "W",
+          "count": 8,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00543166092894,
+          "max": 2.55275331409,
+          "mean": 0.9621040400836012,
+          "q1": 0.5122087463517175,
+          "median": 0.7644662827155,
+          "q3": 1.148779254195
+        },
+        {
+          "label": "Y",
+          "count": 14,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00447981676511,
+          "max": 2.40308762502,
+          "mean": 0.9791544514699364,
+          "q1": 0.69293599460525,
+          "median": 0.786234398023,
+          "q3": 1.0745357043600001
+        }
+      ],
+      "plot": {
+        "series": [],
+        "cells": [
+          {
+            "x": "F",
+            "y": "A",
+            "value": 0.982388582076,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "A",
+            "value": 0.60037301911,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "A",
+            "value": 0.657800003547,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "A",
+            "value": 1.70408334252,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "C",
+            "value": 1.24942493166,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "C",
+            "value": 0.58568086908,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "C",
+            "value": 0.591451390244,
+            "count": 2
+          },
+          {
+            "x": "F",
+            "y": "C",
+            "value": 2.9257530725,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "C",
+            "value": 2.1520900954,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "C",
+            "value": 1.17241099352,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "C",
+            "value": 0.504541738831,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "C",
+            "value": 0.663846926041,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "C",
+            "value": 0.73881540853,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "C",
+            "value": 1.00204197435,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "C",
+            "value": 1.30463211325,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "C",
+            "value": 2.46026283378,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "C",
+            "value": 4.07312564853,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "E",
+            "value": 0.517661610436,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "E",
+            "value": 0.532414753828,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "E",
+            "value": 0.623095926621,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "E",
+            "value": 1.28148537925,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "E",
+            "value": 0.507882443215,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "E",
+            "value": 0.61891151802,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "E",
+            "value": 0.710704461196,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "E",
+            "value": 0.234168286052,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "E",
+            "value": 0.534879653391,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "E",
+            "value": 0.620970055431,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "E",
+            "value": 0.711228906788,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "F",
+            "value": 1.91858334368,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "F",
+            "value": 1.15017113715,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "F",
+            "value": 1.07287337800574,
+            "count": 5
+          },
+          {
+            "x": "F",
+            "y": "F",
+            "value": 3.60057588419,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "F",
+            "value": 2.80379843854,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "F",
+            "value": 1.44659958181,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "F",
+            "value": 1.04661589712,
+            "count": 1
+          },
+          {
+            "x": "M",
+            "y": "F",
+            "value": 0.721343702065,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "F",
+            "value": 1.06941444029,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "F",
+            "value": 0.737284170642,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "F",
+            "value": 1.44206790118,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "F",
+            "value": 1.49008686249,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "F",
+            "value": 0.792733337608,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "F",
+            "value": 1.5873049328,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "F",
+            "value": 3.18091081527,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "F",
+            "value": 4.11276429473,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "G",
+            "value": 0.0165023997399,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "G",
+            "value": 0.00695642981754,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "H",
+            "value": 0.28508591812002,
+            "count": 2
+          },
+          {
+            "x": "F",
+            "y": "H",
+            "value": 1.34723972798,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "H",
+            "value": 0.809468916282,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "H",
+            "value": 0.537402860496,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "H",
+            "value": 0.504203427948,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "H",
+            "value": 1.38395741802,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "H",
+            "value": 2.48716449617,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "I",
+            "value": 2.5112156607,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "I",
+            "value": 1.57049240449,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "I",
+            "value": 0.8008096720766572,
+            "count": 7
+          },
+          {
+            "x": "E",
+            "y": "I",
+            "value": 0.505034033267,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "I",
+            "value": 3.16744549033,
+            "count": 1
+          },
+          {
+            "x": "G",
+            "y": "I",
+            "value": 0.539511406418,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "I",
+            "value": 2.86764802541,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "I",
+            "value": 1.64361643912,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "I",
+            "value": 1.36800429535,
+            "count": 1
+          },
+          {
+            "x": "L",
+            "y": "I",
+            "value": 0.546493281653,
+            "count": 1
+          },
+          {
+            "x": "M",
+            "y": "I",
+            "value": 0.817503972662,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "I",
+            "value": 2.28630706938,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "I",
+            "value": 0.877066671396,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "I",
+            "value": 1.74503648453,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "I",
+            "value": 2.05862070169,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "I",
+            "value": 0.941825576973,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "I",
+            "value": 1.67796893094,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "I",
+            "value": 3.72027820633,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "I",
+            "value": 4.38774529032,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "K",
+            "value": 0.549334336812,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "K",
+            "value": 0.653583336857,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "K",
+            "value": 0.0218532665005,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "K",
+            "value": 1.38415205758,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "K",
+            "value": 1.35925639455,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "K",
+            "value": 0.618982459478,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "K",
+            "value": 0.507561731132,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "K",
+            "value": 0.746292588458,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "K",
+            "value": 0.649118720431,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "K",
+            "value": 0.781976534828,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "K",
+            "value": 1.24921399334,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "K",
+            "value": 2.45451415014,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "L",
+            "value": 2.26023771846,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "L",
+            "value": 1.43427740068,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "L",
+            "value": 0.6848175501802833,
+            "count": 6
+          },
+          {
+            "x": "E",
+            "y": "L",
+            "value": 0.501986326558,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "L",
+            "value": 4.02906611368,
+            "count": 1
+          },
+          {
+            "x": "G",
+            "y": "L",
+            "value": 0.731433635403,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "L",
+            "value": 3.35696195393,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "L",
+            "value": 1.72909874212,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "L",
+            "value": 1.28272763285,
+            "count": 1
+          },
+          {
+            "x": "L",
+            "y": "L",
+            "value": 0.633003530646,
+            "count": 1
+          },
+          {
+            "x": "M",
+            "y": "L",
+            "value": 0.875806518132,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "L",
+            "value": 2.08802441202,
+            "count": 1
+          },
+          {
+            "x": "P",
+            "y": "L",
+            "value": 0.713918508231,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "L",
+            "value": 0.906208338219,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "L",
+            "value": 1.71966706936,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "L",
+            "value": 2.26769974438,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "L",
+            "value": 1.13793527399,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "L",
+            "value": 1.76261911328,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "L",
+            "value": 4.04596052161,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "L",
+            "value": 5.07529943739,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "M",
+            "value": 0.88327637195,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "M",
+            "value": 0.806701741377,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "M",
+            "value": 0.42722991831314,
+            "count": 5
+          },
+          {
+            "x": "F",
+            "y": "M",
+            "value": 2.26650809173,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "M",
+            "value": 2.03729459697,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "M",
+            "value": 1.33684363621,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "M",
+            "value": 0.926559935004,
+            "count": 1
+          },
+          {
+            "x": "M",
+            "y": "M",
+            "value": 0.557579632636,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "M",
+            "value": 1.42186202843,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "M",
+            "value": 0.61434491072,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "M",
+            "value": 1.31147946897,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "M",
+            "value": 1.31353644531,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "M",
+            "value": 0.610308686974,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "M",
+            "value": 1.28844389754,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "M",
+            "value": 2.35080188425,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "M",
+            "value": 2.7993624312,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "N",
+            "value": 0.0174946809454,
+            "count": 1
+          },
+          {
+            "x": "P",
+            "y": "N",
+            "value": 0.00265584626755,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "N",
+            "value": 0.0804338269853,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "N",
+            "value": 0.52996582317,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "Q",
+            "value": 1.07408531207,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "Q",
+            "value": 1.03393043712,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "Q",
+            "value": 0.510694049408,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "Q",
+            "value": 0.572101211708,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "Q",
+            "value": 1.32730244161,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "Q",
+            "value": 1.93381019561,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "R",
+            "value": 0.521429688086,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "R",
+            "value": 0.582457703468,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "R",
+            "value": 1.3816297533,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "R",
+            "value": 1.33155411166,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "R",
+            "value": 0.654597448438,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "R",
+            "value": 0.698994161965,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "R",
+            "value": 0.594749688467,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "R",
+            "value": 0.76515305031,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "R",
+            "value": 1.14263348335,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "R",
+            "value": 1.89300223243,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "S",
+            "value": 0.00109051724726,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "S",
+            "value": 0.880982147607,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "S",
+            "value": 0.674874047355,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "S",
+            "value": 0.896845002244,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "S",
+            "value": 1.52173737853,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "T",
+            "value": 1.10536905358,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "T",
+            "value": 0.902584774981,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "T",
+            "value": 0,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "T",
+            "value": 2.69569021061,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "T",
+            "value": 2.07365680943,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "T",
+            "value": 1.35254167396,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "T",
+            "value": 0.698034897031,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "T",
+            "value": 0.880804171416,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "T",
+            "value": 0.548166669622,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "T",
+            "value": 1.06507822212,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "T",
+            "value": 1.1665888776,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "T",
+            "value": 0.596956373201,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "T",
+            "value": 1.28403243234,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "T",
+            "value": 3.25712986252,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "T",
+            "value": 3.68614117634,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "V",
+            "value": 1.3249258507439092,
+            "count": 11
+          },
+          {
+            "x": "C",
+            "y": "V",
+            "value": 1.087472430207,
+            "count": 9
+          },
+          {
+            "x": "D",
+            "y": "V",
+            "value": 1.3254694332650845,
+            "count": 25
+          },
+          {
+            "x": "E",
+            "y": "V",
+            "value": 0.7869649355943333,
+            "count": 3
+          },
+          {
+            "x": "F",
+            "y": "V",
+            "value": 1.7085679747842222,
+            "count": 14
+          },
+          {
+            "x": "G",
+            "y": "V",
+            "value": 0.5066768999426285,
+            "count": 7
+          },
+          {
+            "x": "H",
+            "y": "V",
+            "value": 2.2516284912363638,
+            "count": 11
+          },
+          {
+            "x": "I",
+            "y": "V",
+            "value": 1.0572446004547,
+            "count": 10
+          },
+          {
+            "x": "K",
+            "y": "V",
+            "value": 1.18459239571175,
+            "count": 8
+          },
+          {
+            "x": "L",
+            "y": "V",
+            "value": 0.750649329047,
+            "count": 3
+          },
+          {
+            "x": "M",
+            "y": "V",
+            "value": 1.0677940838378,
+            "count": 5
+          },
+          {
+            "x": "N",
+            "y": "V",
+            "value": 1.427682210008,
+            "count": 10
+          },
+          {
+            "x": "P",
+            "y": "V",
+            "value": 1.255620361008,
+            "count": 2
+          },
+          {
+            "x": "Q",
+            "y": "V",
+            "value": 0.960718098384,
+            "count": 6
+          },
+          {
+            "x": "R",
+            "y": "V",
+            "value": 1.2629256801902908,
+            "count": 11
+          },
+          {
+            "x": "S",
+            "y": "V",
+            "value": 1.3006190720439166,
+            "count": 12
+          },
+          {
+            "x": "T",
+            "y": "V",
+            "value": 0.8141518621824285,
+            "count": 7
+          },
+          {
+            "x": "V",
+            "y": "V",
+            "value": 0.9892802490778899,
+            "count": 12
+          },
+          {
+            "x": "W",
+            "y": "V",
+            "value": 2.300159168477643,
+            "count": 14
+          },
+          {
+            "x": "Y",
+            "y": "V",
+            "value": 2.259130856684308,
+            "count": 13
+          },
+          {
+            "x": "D",
+            "y": "W",
+            "value": 0.9621040400836012,
+            "count": 8
+          },
+          {
+            "x": "A",
+            "y": "Y",
+            "value": 0.723732669989,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "Y",
+            "value": 0.686707698816,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "Y",
+            "value": 0.7389039627390275,
+            "count": 4
+          },
+          {
+            "x": "F",
+            "y": "Y",
+            "value": 1.41598662318,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "Y",
+            "value": 0.963043790503,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "Y",
+            "value": 0.699130330883,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "Y",
+            "value": 0.690871215846,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "Y",
+            "value": 0.552754330591,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "Y",
+            "value": 0.736482430275,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "Y",
+            "value": 1.88074975452,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "Y",
+            "value": 2.40308762502,
+            "count": 1
+          }
+        ]
+      }
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "heatmap",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "x": "site_40",
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "site_39",
+      "groups": [
+        {
+          "label": "A",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.60037301911,
+          "max": 1.70408334252,
+          "mean": 0.98616123681325,
+          "q1": 0.64344325743775,
+          "median": 0.8200942928115,
+          "q3": 1.162812272187
+        },
+        {
+          "label": "C",
+          "count": 14,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.504541738831,
+          "max": 4.07312564853,
+          "mean": 1.4296806704257143,
+          "q1": 0.62241120501775,
+          "median": 1.0872264839349999,
+          "q3": 1.9402255998625002
+        },
+        {
+          "label": "E",
+          "count": 11,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.234168286052,
+          "max": 1.28148537925,
+          "mean": 0.6266729994752727,
+          "q1": 0.525038182132,
+          "median": 0.61891151802,
+          "q3": 0.6669001939085
+        },
+        {
+          "label": "F",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0880982147607,
+          "max": 4.11276429473,
+          "mean": 1.623231081479685,
+          "q1": 0.9999755734244999,
+          "median": 1.444333741495,
+          "q3": 1.7793313268
+        },
+        {
+          "label": "G",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00695642981754,
+          "max": 0.0165023997399,
+          "mean": 0.01172941477872,
+          "q1": 0.00934292229813,
+          "median": 0.011729414778719999,
+          "q3": 0.01411590725931
+        },
+        {
+          "label": "H",
+          "count": 8,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00475289019904,
+          "max": 2.48716449617,
+          "mean": 0.954951085392005,
+          "q1": 0.529103002359,
+          "median": 0.6874439311614999,
+          "q3": 1.3564191504899998
+        },
+        {
+          "label": "I",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 4.38774529032,
+          "mean": 1.5534992658198241,
+          "q1": 0.84012500453,
+          "median": 1.48927934476,
+          "q3": 2.05862070169
+        },
+        {
+          "label": "K",
+          "count": 12,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0218532665005,
+          "max": 2.45451415014,
+          "mean": 0.9146532975088749,
+          "q1": 0.6015704288115,
+          "median": 0.6999379626575,
+          "q3": 1.2767245936425
+        },
+        {
+          "label": "L",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0758102840967,
+          "max": 5.07529943739,
+          "mean": 1.626433491680828,
+          "q1": 0.717614780247,
+          "median": 1.21617148777,
+          "q3": 2.08802441202
+        },
+        {
+          "label": "M",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0940403230877,
+          "max": 2.7993624312,
+          "mean": 1.1330526675418349,
+          "q1": 0.6133358547835,
+          "median": 0.904918153477,
+          "q3": 1.358098234265
+        },
+        {
+          "label": "N",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00265584626755,
+          "max": 0.52996582317,
+          "mean": 0.15763754434206248,
+          "q1": 0.0137849722759375,
+          "median": 0.04896425396535,
+          "q3": 0.19281682603147499
+        },
+        {
+          "label": "Q",
+          "count": 6,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.510694049408,
+          "max": 1.93381019561,
+          "mean": 1.075320607921,
+          "q1": 0.687558518061,
+          "median": 1.054007874595,
+          "q3": 1.263998159225
+        },
+        {
+          "label": "R",
+          "count": 10,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.521429688086,
+          "max": 1.89300223243,
+          "mean": 0.9566201321474,
+          "q1": 0.60971162845975,
+          "median": 0.7320736061374999,
+          "q3": 1.2843239545825
+        },
+        {
+          "label": "S",
+          "count": 5,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 1.52173737853,
+          "mean": 0.795105818596652,
+          "q1": 0.674874047355,
+          "median": 0.880982147607,
+          "q3": 0.896845002244
+        },
+        {
+          "label": "T",
+          "count": 15,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 3.68614117634,
+          "mean": 1.4208516803167333,
+          "q1": 0.7894195342235,
+          "median": 1.10536905358,
+          "q3": 1.7130992416950002
+        },
+        {
+          "label": "V",
+          "count": 193,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.4037674200726398,
+          "q1": 0.702599929356,
+          "median": 1.08788143024,
+          "q3": 1.78465082405
+        },
+        {
+          "label": "W",
+          "count": 8,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00543166092894,
+          "max": 2.55275331409,
+          "mean": 0.9621040400836012,
+          "q1": 0.5122087463517175,
+          "median": 0.7644662827155,
+          "q3": 1.148779254195
+        },
+        {
+          "label": "Y",
+          "count": 14,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00447981676511,
+          "max": 2.40308762502,
+          "mean": 0.9791544514699364,
+          "q1": 0.69293599460525,
+          "median": 0.786234398023,
+          "q3": 1.0745357043600001
+        }
+      ],
+      "plot": {
+        "series": [],
+        "cells": [
+          {
+            "x": "F",
+            "y": "A",
+            "value": 0.982388582076,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "A",
+            "value": 0.60037301911,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "A",
+            "value": 0.657800003547,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "A",
+            "value": 1.70408334252,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "C",
+            "value": 1.24942493166,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "C",
+            "value": 0.58568086908,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "C",
+            "value": 0.591451390244,
+            "count": 2
+          },
+          {
+            "x": "F",
+            "y": "C",
+            "value": 2.9257530725,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "C",
+            "value": 2.1520900954,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "C",
+            "value": 1.17241099352,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "C",
+            "value": 0.504541738831,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "C",
+            "value": 0.663846926041,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "C",
+            "value": 0.73881540853,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "C",
+            "value": 1.00204197435,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "C",
+            "value": 1.30463211325,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "C",
+            "value": 2.46026283378,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "C",
+            "value": 4.07312564853,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "E",
+            "value": 0.517661610436,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "E",
+            "value": 0.532414753828,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "E",
+            "value": 0.623095926621,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "E",
+            "value": 1.28148537925,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "E",
+            "value": 0.507882443215,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "E",
+            "value": 0.61891151802,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "E",
+            "value": 0.710704461196,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "E",
+            "value": 0.234168286052,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "E",
+            "value": 0.534879653391,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "E",
+            "value": 0.620970055431,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "E",
+            "value": 0.711228906788,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "F",
+            "value": 1.91858334368,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "F",
+            "value": 1.15017113715,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "F",
+            "value": 1.07287337800574,
+            "count": 5
+          },
+          {
+            "x": "F",
+            "y": "F",
+            "value": 3.60057588419,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "F",
+            "value": 2.80379843854,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "F",
+            "value": 1.44659958181,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "F",
+            "value": 1.04661589712,
+            "count": 1
+          },
+          {
+            "x": "M",
+            "y": "F",
+            "value": 0.721343702065,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "F",
+            "value": 1.06941444029,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "F",
+            "value": 0.737284170642,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "F",
+            "value": 1.44206790118,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "F",
+            "value": 1.49008686249,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "F",
+            "value": 0.792733337608,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "F",
+            "value": 1.5873049328,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "F",
+            "value": 3.18091081527,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "F",
+            "value": 4.11276429473,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "G",
+            "value": 0.0165023997399,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "G",
+            "value": 0.00695642981754,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "H",
+            "value": 0.28508591812002,
+            "count": 2
+          },
+          {
+            "x": "F",
+            "y": "H",
+            "value": 1.34723972798,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "H",
+            "value": 0.809468916282,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "H",
+            "value": 0.537402860496,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "H",
+            "value": 0.504203427948,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "H",
+            "value": 1.38395741802,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "H",
+            "value": 2.48716449617,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "I",
+            "value": 2.5112156607,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "I",
+            "value": 1.57049240449,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "I",
+            "value": 0.8008096720766572,
+            "count": 7
+          },
+          {
+            "x": "E",
+            "y": "I",
+            "value": 0.505034033267,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "I",
+            "value": 3.16744549033,
+            "count": 1
+          },
+          {
+            "x": "G",
+            "y": "I",
+            "value": 0.539511406418,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "I",
+            "value": 2.86764802541,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "I",
+            "value": 1.64361643912,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "I",
+            "value": 1.36800429535,
+            "count": 1
+          },
+          {
+            "x": "L",
+            "y": "I",
+            "value": 0.546493281653,
+            "count": 1
+          },
+          {
+            "x": "M",
+            "y": "I",
+            "value": 0.817503972662,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "I",
+            "value": 2.28630706938,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "I",
+            "value": 0.877066671396,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "I",
+            "value": 1.74503648453,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "I",
+            "value": 2.05862070169,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "I",
+            "value": 0.941825576973,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "I",
+            "value": 1.67796893094,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "I",
+            "value": 3.72027820633,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "I",
+            "value": 4.38774529032,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "K",
+            "value": 0.549334336812,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "K",
+            "value": 0.653583336857,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "K",
+            "value": 0.0218532665005,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "K",
+            "value": 1.38415205758,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "K",
+            "value": 1.35925639455,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "K",
+            "value": 0.618982459478,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "K",
+            "value": 0.507561731132,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "K",
+            "value": 0.746292588458,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "K",
+            "value": 0.649118720431,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "K",
+            "value": 0.781976534828,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "K",
+            "value": 1.24921399334,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "K",
+            "value": 2.45451415014,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "L",
+            "value": 2.26023771846,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "L",
+            "value": 1.43427740068,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "L",
+            "value": 0.6848175501802833,
+            "count": 6
+          },
+          {
+            "x": "E",
+            "y": "L",
+            "value": 0.501986326558,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "L",
+            "value": 4.02906611368,
+            "count": 1
+          },
+          {
+            "x": "G",
+            "y": "L",
+            "value": 0.731433635403,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "L",
+            "value": 3.35696195393,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "L",
+            "value": 1.72909874212,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "L",
+            "value": 1.28272763285,
+            "count": 1
+          },
+          {
+            "x": "L",
+            "y": "L",
+            "value": 0.633003530646,
+            "count": 1
+          },
+          {
+            "x": "M",
+            "y": "L",
+            "value": 0.875806518132,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "L",
+            "value": 2.08802441202,
+            "count": 1
+          },
+          {
+            "x": "P",
+            "y": "L",
+            "value": 0.713918508231,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "L",
+            "value": 0.906208338219,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "L",
+            "value": 1.71966706936,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "L",
+            "value": 2.26769974438,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "L",
+            "value": 1.13793527399,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "L",
+            "value": 1.76261911328,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "L",
+            "value": 4.04596052161,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "L",
+            "value": 5.07529943739,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "M",
+            "value": 0.88327637195,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "M",
+            "value": 0.806701741377,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "M",
+            "value": 0.42722991831314,
+            "count": 5
+          },
+          {
+            "x": "F",
+            "y": "M",
+            "value": 2.26650809173,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "M",
+            "value": 2.03729459697,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "M",
+            "value": 1.33684363621,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "M",
+            "value": 0.926559935004,
+            "count": 1
+          },
+          {
+            "x": "M",
+            "y": "M",
+            "value": 0.557579632636,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "M",
+            "value": 1.42186202843,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "M",
+            "value": 0.61434491072,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "M",
+            "value": 1.31147946897,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "M",
+            "value": 1.31353644531,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "M",
+            "value": 0.610308686974,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "M",
+            "value": 1.28844389754,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "M",
+            "value": 2.35080188425,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "M",
+            "value": 2.7993624312,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "N",
+            "value": 0.0174946809454,
+            "count": 1
+          },
+          {
+            "x": "P",
+            "y": "N",
+            "value": 0.00265584626755,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "N",
+            "value": 0.0804338269853,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "N",
+            "value": 0.52996582317,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "Q",
+            "value": 1.07408531207,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "Q",
+            "value": 1.03393043712,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "Q",
+            "value": 0.510694049408,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "Q",
+            "value": 0.572101211708,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "Q",
+            "value": 1.32730244161,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "Q",
+            "value": 1.93381019561,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "R",
+            "value": 0.521429688086,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "R",
+            "value": 0.582457703468,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "R",
+            "value": 1.3816297533,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "R",
+            "value": 1.33155411166,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "R",
+            "value": 0.654597448438,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "R",
+            "value": 0.698994161965,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "R",
+            "value": 0.594749688467,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "R",
+            "value": 0.76515305031,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "R",
+            "value": 1.14263348335,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "R",
+            "value": 1.89300223243,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "S",
+            "value": 0.00109051724726,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "S",
+            "value": 0.880982147607,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "S",
+            "value": 0.674874047355,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "S",
+            "value": 0.896845002244,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "S",
+            "value": 1.52173737853,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "T",
+            "value": 1.10536905358,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "T",
+            "value": 0.902584774981,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "T",
+            "value": 0,
+            "count": 1
+          },
+          {
+            "x": "F",
+            "y": "T",
+            "value": 2.69569021061,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "T",
+            "value": 2.07365680943,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "T",
+            "value": 1.35254167396,
+            "count": 1
+          },
+          {
+            "x": "K",
+            "y": "T",
+            "value": 0.698034897031,
+            "count": 1
+          },
+          {
+            "x": "N",
+            "y": "T",
+            "value": 0.880804171416,
+            "count": 1
+          },
+          {
+            "x": "Q",
+            "y": "T",
+            "value": 0.548166669622,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "T",
+            "value": 1.06507822212,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "T",
+            "value": 1.1665888776,
+            "count": 1
+          },
+          {
+            "x": "T",
+            "y": "T",
+            "value": 0.596956373201,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "T",
+            "value": 1.28403243234,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "T",
+            "value": 3.25712986252,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "T",
+            "value": 3.68614117634,
+            "count": 1
+          },
+          {
+            "x": "A",
+            "y": "V",
+            "value": 1.3249258507439092,
+            "count": 11
+          },
+          {
+            "x": "C",
+            "y": "V",
+            "value": 1.087472430207,
+            "count": 9
+          },
+          {
+            "x": "D",
+            "y": "V",
+            "value": 1.3254694332650845,
+            "count": 25
+          },
+          {
+            "x": "E",
+            "y": "V",
+            "value": 0.7869649355943333,
+            "count": 3
+          },
+          {
+            "x": "F",
+            "y": "V",
+            "value": 1.7085679747842222,
+            "count": 14
+          },
+          {
+            "x": "G",
+            "y": "V",
+            "value": 0.5066768999426285,
+            "count": 7
+          },
+          {
+            "x": "H",
+            "y": "V",
+            "value": 2.2516284912363638,
+            "count": 11
+          },
+          {
+            "x": "I",
+            "y": "V",
+            "value": 1.0572446004547,
+            "count": 10
+          },
+          {
+            "x": "K",
+            "y": "V",
+            "value": 1.18459239571175,
+            "count": 8
+          },
+          {
+            "x": "L",
+            "y": "V",
+            "value": 0.750649329047,
+            "count": 3
+          },
+          {
+            "x": "M",
+            "y": "V",
+            "value": 1.0677940838378,
+            "count": 5
+          },
+          {
+            "x": "N",
+            "y": "V",
+            "value": 1.427682210008,
+            "count": 10
+          },
+          {
+            "x": "P",
+            "y": "V",
+            "value": 1.255620361008,
+            "count": 2
+          },
+          {
+            "x": "Q",
+            "y": "V",
+            "value": 0.960718098384,
+            "count": 6
+          },
+          {
+            "x": "R",
+            "y": "V",
+            "value": 1.2629256801902908,
+            "count": 11
+          },
+          {
+            "x": "S",
+            "y": "V",
+            "value": 1.3006190720439166,
+            "count": 12
+          },
+          {
+            "x": "T",
+            "y": "V",
+            "value": 0.8141518621824285,
+            "count": 7
+          },
+          {
+            "x": "V",
+            "y": "V",
+            "value": 0.9892802490778899,
+            "count": 12
+          },
+          {
+            "x": "W",
+            "y": "V",
+            "value": 2.300159168477643,
+            "count": 14
+          },
+          {
+            "x": "Y",
+            "y": "V",
+            "value": 2.259130856684308,
+            "count": 13
+          },
+          {
+            "x": "D",
+            "y": "W",
+            "value": 0.9621040400836012,
+            "count": 8
+          },
+          {
+            "x": "A",
+            "y": "Y",
+            "value": 0.723732669989,
+            "count": 1
+          },
+          {
+            "x": "C",
+            "y": "Y",
+            "value": 0.686707698816,
+            "count": 1
+          },
+          {
+            "x": "D",
+            "y": "Y",
+            "value": 0.7389039627390275,
+            "count": 4
+          },
+          {
+            "x": "F",
+            "y": "Y",
+            "value": 1.41598662318,
+            "count": 1
+          },
+          {
+            "x": "H",
+            "y": "Y",
+            "value": 0.963043790503,
+            "count": 1
+          },
+          {
+            "x": "I",
+            "y": "Y",
+            "value": 0.699130330883,
+            "count": 1
+          },
+          {
+            "x": "R",
+            "y": "Y",
+            "value": 0.690871215846,
+            "count": 1
+          },
+          {
+            "x": "S",
+            "y": "Y",
+            "value": 0.552754330591,
+            "count": 1
+          },
+          {
+            "x": "V",
+            "y": "Y",
+            "value": 0.736482430275,
+            "count": 1
+          },
+          {
+            "x": "W",
+            "y": "Y",
+            "value": 1.88074975452,
+            "count": 1
+          },
+          {
+            "x": "Y",
+            "y": "Y",
+            "value": 2.40308762502,
+            "count": 1
+          }
+        ]
+      }
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **396** 行。fitness 有 396 个有效数值，其中零值 3 个，非零 393 个。另有 0 个缺失项，0 个非数值项。均值 **1.30905**，中位数 **0.997599**。按 site\\_39 分为 18 组。热图显示各组合的均值，共 192 个有值单元格。空白表示没有可统计的数值。分组均值不能单独证明上位效应。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "命中 396 / 8733 行 · 均值 1.30905 · 热图",
+        "args": {
+          "column": "fitness",
+          "groupBy": "site_39",
+          "view": "heatmap",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "x": "site_40"
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 396,
+          "view": "heatmap",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "x": "site_40",
+          "column": "fitness",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999,
+          "groupBy": "site_39",
+          "groups": [
+            {
+              "label": "A",
+              "count": 4,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.60037301911,
+              "max": 1.70408334252,
+              "mean": 0.98616123681325,
+              "q1": 0.64344325743775,
+              "median": 0.8200942928115,
+              "q3": 1.162812272187
+            },
+            {
+              "label": "C",
+              "count": 14,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.504541738831,
+              "max": 4.07312564853,
+              "mean": 1.4296806704257143,
+              "q1": 0.62241120501775,
+              "median": 1.0872264839349999,
+              "q3": 1.9402255998625002
+            },
+            {
+              "label": "E",
+              "count": 11,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.234168286052,
+              "max": 1.28148537925,
+              "mean": 0.6266729994752727,
+              "q1": 0.525038182132,
+              "median": 0.61891151802,
+              "q3": 0.6669001939085
+            },
+            {
+              "label": "F",
+              "count": 20,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0880982147607,
+              "max": 4.11276429473,
+              "mean": 1.623231081479685,
+              "q1": 0.9999755734244999,
+              "median": 1.444333741495,
+              "q3": 1.7793313268
+            },
+            {
+              "label": "G",
+              "count": 2,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00695642981754,
+              "max": 0.0165023997399,
+              "mean": 0.01172941477872,
+              "q1": 0.00934292229813,
+              "median": 0.011729414778719999,
+              "q3": 0.01411590725931
+            },
+            {
+              "label": "H",
+              "count": 8,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00475289019904,
+              "max": 2.48716449617,
+              "mean": 0.954951085392005,
+              "q1": 0.529103002359,
+              "median": 0.6874439311614999,
+              "q3": 1.3564191504899998
+            },
+            {
+              "label": "I",
+              "count": 25,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 1,
+              "min": 0,
+              "max": 4.38774529032,
+              "mean": 1.5534992658198241,
+              "q1": 0.84012500453,
+              "median": 1.48927934476,
+              "q3": 2.05862070169
+            },
+            {
+              "label": "K",
+              "count": 12,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0218532665005,
+              "max": 2.45451415014,
+              "mean": 0.9146532975088749,
+              "q1": 0.6015704288115,
+              "median": 0.6999379626575,
+              "q3": 1.2767245936425
+            },
+            {
+              "label": "L",
+              "count": 25,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0758102840967,
+              "max": 5.07529943739,
+              "mean": 1.626433491680828,
+              "q1": 0.717614780247,
+              "median": 1.21617148777,
+              "q3": 2.08802441202
+            },
+            {
+              "label": "M",
+              "count": 20,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0940403230877,
+              "max": 2.7993624312,
+              "mean": 1.1330526675418349,
+              "q1": 0.6133358547835,
+              "median": 0.904918153477,
+              "q3": 1.358098234265
+            },
+            {
+              "label": "N",
+              "count": 4,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00265584626755,
+              "max": 0.52996582317,
+              "mean": 0.15763754434206248,
+              "q1": 0.0137849722759375,
+              "median": 0.04896425396535,
+              "q3": 0.19281682603147499
+            },
+            {
+              "label": "Q",
+              "count": 6,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.510694049408,
+              "max": 1.93381019561,
+              "mean": 1.075320607921,
+              "q1": 0.687558518061,
+              "median": 1.054007874595,
+              "q3": 1.263998159225
+            },
+            {
+              "label": "R",
+              "count": 10,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.521429688086,
+              "max": 1.89300223243,
+              "mean": 0.9566201321474,
+              "q1": 0.60971162845975,
+              "median": 0.7320736061374999,
+              "q3": 1.2843239545825
+            },
+            {
+              "label": "S",
+              "count": 5,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00109051724726,
+              "max": 1.52173737853,
+              "mean": 0.795105818596652,
+              "q1": 0.674874047355,
+              "median": 0.880982147607,
+              "q3": 0.896845002244
+            },
+            {
+              "label": "T",
+              "count": 15,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 1,
+              "min": 0,
+              "max": 3.68614117634,
+              "mean": 1.4208516803167333,
+              "q1": 0.7894195342235,
+              "median": 1.10536905358,
+              "q3": 1.7130992416950002
+            },
+            {
+              "label": "V",
+              "count": 193,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 1,
+              "min": 0,
+              "max": 5.3907325057,
+              "mean": 1.4037674200726398,
+              "q1": 0.702599929356,
+              "median": 1.08788143024,
+              "q3": 1.78465082405
+            },
+            {
+              "label": "W",
+              "count": 8,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00543166092894,
+              "max": 2.55275331409,
+              "mean": 0.9621040400836012,
+              "q1": 0.5122087463517175,
+              "median": 0.7644662827155,
+              "q3": 1.148779254195
+            },
+            {
+              "label": "Y",
+              "count": 14,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00447981676511,
+              "max": 2.40308762502,
+              "mean": 0.9791544514699364,
+              "q1": 0.69293599460525,
+              "median": 0.786234398023,
+              "q3": 1.0745357043600001
+            }
+          ],
+          "plot": {
+            "series": [],
+            "cells": [
+              {
+                "x": "F",
+                "y": "A",
+                "value": 0.982388582076,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "A",
+                "value": 0.60037301911,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "A",
+                "value": 0.657800003547,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "A",
+                "value": 1.70408334252,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "C",
+                "value": 1.24942493166,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "C",
+                "value": 0.58568086908,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "C",
+                "value": 0.591451390244,
+                "count": 2
+              },
+              {
+                "x": "F",
+                "y": "C",
+                "value": 2.9257530725,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "C",
+                "value": 2.1520900954,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "C",
+                "value": 1.17241099352,
+                "count": 1
+              },
+              {
+                "x": "K",
+                "y": "C",
+                "value": 0.504541738831,
+                "count": 1
+              },
+              {
+                "x": "N",
+                "y": "C",
+                "value": 0.663846926041,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "C",
+                "value": 0.73881540853,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "C",
+                "value": 1.00204197435,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "C",
+                "value": 1.30463211325,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "C",
+                "value": 2.46026283378,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "C",
+                "value": 4.07312564853,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "E",
+                "value": 0.517661610436,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "E",
+                "value": 0.532414753828,
+                "count": 1
+              },
+              {
+                "x": "F",
+                "y": "E",
+                "value": 0.623095926621,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "E",
+                "value": 1.28148537925,
+                "count": 1
+              },
+              {
+                "x": "K",
+                "y": "E",
+                "value": 0.507882443215,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "E",
+                "value": 0.61891151802,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "E",
+                "value": 0.710704461196,
+                "count": 1
+              },
+              {
+                "x": "T",
+                "y": "E",
+                "value": 0.234168286052,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "E",
+                "value": 0.534879653391,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "E",
+                "value": 0.620970055431,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "E",
+                "value": 0.711228906788,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "F",
+                "value": 1.91858334368,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "F",
+                "value": 1.15017113715,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "F",
+                "value": 1.07287337800574,
+                "count": 5
+              },
+              {
+                "x": "F",
+                "y": "F",
+                "value": 3.60057588419,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "F",
+                "value": 2.80379843854,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "F",
+                "value": 1.44659958181,
+                "count": 1
+              },
+              {
+                "x": "K",
+                "y": "F",
+                "value": 1.04661589712,
+                "count": 1
+              },
+              {
+                "x": "M",
+                "y": "F",
+                "value": 0.721343702065,
+                "count": 1
+              },
+              {
+                "x": "N",
+                "y": "F",
+                "value": 1.06941444029,
+                "count": 1
+              },
+              {
+                "x": "Q",
+                "y": "F",
+                "value": 0.737284170642,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "F",
+                "value": 1.44206790118,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "F",
+                "value": 1.49008686249,
+                "count": 1
+              },
+              {
+                "x": "T",
+                "y": "F",
+                "value": 0.792733337608,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "F",
+                "value": 1.5873049328,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "F",
+                "value": 3.18091081527,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "F",
+                "value": 4.11276429473,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "G",
+                "value": 0.0165023997399,
+                "count": 1
+              },
+              {
+                "x": "N",
+                "y": "G",
+                "value": 0.00695642981754,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "H",
+                "value": 0.28508591812002,
+                "count": 2
+              },
+              {
+                "x": "F",
+                "y": "H",
+                "value": 1.34723972798,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "H",
+                "value": 0.809468916282,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "H",
+                "value": 0.537402860496,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "H",
+                "value": 0.504203427948,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "H",
+                "value": 1.38395741802,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "H",
+                "value": 2.48716449617,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "I",
+                "value": 2.5112156607,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "I",
+                "value": 1.57049240449,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "I",
+                "value": 0.8008096720766572,
+                "count": 7
+              },
+              {
+                "x": "E",
+                "y": "I",
+                "value": 0.505034033267,
+                "count": 1
+              },
+              {
+                "x": "F",
+                "y": "I",
+                "value": 3.16744549033,
+                "count": 1
+              },
+              {
+                "x": "G",
+                "y": "I",
+                "value": 0.539511406418,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "I",
+                "value": 2.86764802541,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "I",
+                "value": 1.64361643912,
+                "count": 1
+              },
+              {
+                "x": "K",
+                "y": "I",
+                "value": 1.36800429535,
+                "count": 1
+              },
+              {
+                "x": "L",
+                "y": "I",
+                "value": 0.546493281653,
+                "count": 1
+              },
+              {
+                "x": "M",
+                "y": "I",
+                "value": 0.817503972662,
+                "count": 1
+              },
+              {
+                "x": "N",
+                "y": "I",
+                "value": 2.28630706938,
+                "count": 1
+              },
+              {
+                "x": "Q",
+                "y": "I",
+                "value": 0.877066671396,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "I",
+                "value": 1.74503648453,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "I",
+                "value": 2.05862070169,
+                "count": 1
+              },
+              {
+                "x": "T",
+                "y": "I",
+                "value": 0.941825576973,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "I",
+                "value": 1.67796893094,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "I",
+                "value": 3.72027820633,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "I",
+                "value": 4.38774529032,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "K",
+                "value": 0.549334336812,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "K",
+                "value": 0.653583336857,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "K",
+                "value": 0.0218532665005,
+                "count": 1
+              },
+              {
+                "x": "F",
+                "y": "K",
+                "value": 1.38415205758,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "K",
+                "value": 1.35925639455,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "K",
+                "value": 0.618982459478,
+                "count": 1
+              },
+              {
+                "x": "K",
+                "y": "K",
+                "value": 0.507561731132,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "K",
+                "value": 0.746292588458,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "K",
+                "value": 0.649118720431,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "K",
+                "value": 0.781976534828,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "K",
+                "value": 1.24921399334,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "K",
+                "value": 2.45451415014,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "L",
+                "value": 2.26023771846,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "L",
+                "value": 1.43427740068,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "L",
+                "value": 0.6848175501802833,
+                "count": 6
+              },
+              {
+                "x": "E",
+                "y": "L",
+                "value": 0.501986326558,
+                "count": 1
+              },
+              {
+                "x": "F",
+                "y": "L",
+                "value": 4.02906611368,
+                "count": 1
+              },
+              {
+                "x": "G",
+                "y": "L",
+                "value": 0.731433635403,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "L",
+                "value": 3.35696195393,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "L",
+                "value": 1.72909874212,
+                "count": 1
+              },
+              {
+                "x": "K",
+                "y": "L",
+                "value": 1.28272763285,
+                "count": 1
+              },
+              {
+                "x": "L",
+                "y": "L",
+                "value": 0.633003530646,
+                "count": 1
+              },
+              {
+                "x": "M",
+                "y": "L",
+                "value": 0.875806518132,
+                "count": 1
+              },
+              {
+                "x": "N",
+                "y": "L",
+                "value": 2.08802441202,
+                "count": 1
+              },
+              {
+                "x": "P",
+                "y": "L",
+                "value": 0.713918508231,
+                "count": 1
+              },
+              {
+                "x": "Q",
+                "y": "L",
+                "value": 0.906208338219,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "L",
+                "value": 1.71966706936,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "L",
+                "value": 2.26769974438,
+                "count": 1
+              },
+              {
+                "x": "T",
+                "y": "L",
+                "value": 1.13793527399,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "L",
+                "value": 1.76261911328,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "L",
+                "value": 4.04596052161,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "L",
+                "value": 5.07529943739,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "M",
+                "value": 0.88327637195,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "M",
+                "value": 0.806701741377,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "M",
+                "value": 0.42722991831314,
+                "count": 5
+              },
+              {
+                "x": "F",
+                "y": "M",
+                "value": 2.26650809173,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "M",
+                "value": 2.03729459697,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "M",
+                "value": 1.33684363621,
+                "count": 1
+              },
+              {
+                "x": "K",
+                "y": "M",
+                "value": 0.926559935004,
+                "count": 1
+              },
+              {
+                "x": "M",
+                "y": "M",
+                "value": 0.557579632636,
+                "count": 1
+              },
+              {
+                "x": "N",
+                "y": "M",
+                "value": 1.42186202843,
+                "count": 1
+              },
+              {
+                "x": "Q",
+                "y": "M",
+                "value": 0.61434491072,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "M",
+                "value": 1.31147946897,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "M",
+                "value": 1.31353644531,
+                "count": 1
+              },
+              {
+                "x": "T",
+                "y": "M",
+                "value": 0.610308686974,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "M",
+                "value": 1.28844389754,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "M",
+                "value": 2.35080188425,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "M",
+                "value": 2.7993624312,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "N",
+                "value": 0.0174946809454,
+                "count": 1
+              },
+              {
+                "x": "P",
+                "y": "N",
+                "value": 0.00265584626755,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "N",
+                "value": 0.0804338269853,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "N",
+                "value": 0.52996582317,
+                "count": 1
+              },
+              {
+                "x": "F",
+                "y": "Q",
+                "value": 1.07408531207,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "Q",
+                "value": 1.03393043712,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "Q",
+                "value": 0.510694049408,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "Q",
+                "value": 0.572101211708,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "Q",
+                "value": 1.32730244161,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "Q",
+                "value": 1.93381019561,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "R",
+                "value": 0.521429688086,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "R",
+                "value": 0.582457703468,
+                "count": 1
+              },
+              {
+                "x": "F",
+                "y": "R",
+                "value": 1.3816297533,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "R",
+                "value": 1.33155411166,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "R",
+                "value": 0.654597448438,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "R",
+                "value": 0.698994161965,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "R",
+                "value": 0.594749688467,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "R",
+                "value": 0.76515305031,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "R",
+                "value": 1.14263348335,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "R",
+                "value": 1.89300223243,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "S",
+                "value": 0.00109051724726,
+                "count": 1
+              },
+              {
+                "x": "F",
+                "y": "S",
+                "value": 0.880982147607,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "S",
+                "value": 0.674874047355,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "S",
+                "value": 0.896845002244,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "S",
+                "value": 1.52173737853,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "T",
+                "value": 1.10536905358,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "T",
+                "value": 0.902584774981,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "T",
+                "value": 0,
+                "count": 1
+              },
+              {
+                "x": "F",
+                "y": "T",
+                "value": 2.69569021061,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "T",
+                "value": 2.07365680943,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "T",
+                "value": 1.35254167396,
+                "count": 1
+              },
+              {
+                "x": "K",
+                "y": "T",
+                "value": 0.698034897031,
+                "count": 1
+              },
+              {
+                "x": "N",
+                "y": "T",
+                "value": 0.880804171416,
+                "count": 1
+              },
+              {
+                "x": "Q",
+                "y": "T",
+                "value": 0.548166669622,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "T",
+                "value": 1.06507822212,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "T",
+                "value": 1.1665888776,
+                "count": 1
+              },
+              {
+                "x": "T",
+                "y": "T",
+                "value": 0.596956373201,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "T",
+                "value": 1.28403243234,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "T",
+                "value": 3.25712986252,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "T",
+                "value": 3.68614117634,
+                "count": 1
+              },
+              {
+                "x": "A",
+                "y": "V",
+                "value": 1.3249258507439092,
+                "count": 11
+              },
+              {
+                "x": "C",
+                "y": "V",
+                "value": 1.087472430207,
+                "count": 9
+              },
+              {
+                "x": "D",
+                "y": "V",
+                "value": 1.3254694332650845,
+                "count": 25
+              },
+              {
+                "x": "E",
+                "y": "V",
+                "value": 0.7869649355943333,
+                "count": 3
+              },
+              {
+                "x": "F",
+                "y": "V",
+                "value": 1.7085679747842222,
+                "count": 14
+              },
+              {
+                "x": "G",
+                "y": "V",
+                "value": 0.5066768999426285,
+                "count": 7
+              },
+              {
+                "x": "H",
+                "y": "V",
+                "value": 2.2516284912363638,
+                "count": 11
+              },
+              {
+                "x": "I",
+                "y": "V",
+                "value": 1.0572446004547,
+                "count": 10
+              },
+              {
+                "x": "K",
+                "y": "V",
+                "value": 1.18459239571175,
+                "count": 8
+              },
+              {
+                "x": "L",
+                "y": "V",
+                "value": 0.750649329047,
+                "count": 3
+              },
+              {
+                "x": "M",
+                "y": "V",
+                "value": 1.0677940838378,
+                "count": 5
+              },
+              {
+                "x": "N",
+                "y": "V",
+                "value": 1.427682210008,
+                "count": 10
+              },
+              {
+                "x": "P",
+                "y": "V",
+                "value": 1.255620361008,
+                "count": 2
+              },
+              {
+                "x": "Q",
+                "y": "V",
+                "value": 0.960718098384,
+                "count": 6
+              },
+              {
+                "x": "R",
+                "y": "V",
+                "value": 1.2629256801902908,
+                "count": 11
+              },
+              {
+                "x": "S",
+                "y": "V",
+                "value": 1.3006190720439166,
+                "count": 12
+              },
+              {
+                "x": "T",
+                "y": "V",
+                "value": 0.8141518621824285,
+                "count": 7
+              },
+              {
+                "x": "V",
+                "y": "V",
+                "value": 0.9892802490778899,
+                "count": 12
+              },
+              {
+                "x": "W",
+                "y": "V",
+                "value": 2.300159168477643,
+                "count": 14
+              },
+              {
+                "x": "Y",
+                "y": "V",
+                "value": 2.259130856684308,
+                "count": 13
+              },
+              {
+                "x": "D",
+                "y": "W",
+                "value": 0.9621040400836012,
+                "count": 8
+              },
+              {
+                "x": "A",
+                "y": "Y",
+                "value": 0.723732669989,
+                "count": 1
+              },
+              {
+                "x": "C",
+                "y": "Y",
+                "value": 0.686707698816,
+                "count": 1
+              },
+              {
+                "x": "D",
+                "y": "Y",
+                "value": 0.7389039627390275,
+                "count": 4
+              },
+              {
+                "x": "F",
+                "y": "Y",
+                "value": 1.41598662318,
+                "count": 1
+              },
+              {
+                "x": "H",
+                "y": "Y",
+                "value": 0.963043790503,
+                "count": 1
+              },
+              {
+                "x": "I",
+                "y": "Y",
+                "value": 0.699130330883,
+                "count": 1
+              },
+              {
+                "x": "R",
+                "y": "Y",
+                "value": 0.690871215846,
+                "count": 1
+              },
+              {
+                "x": "S",
+                "y": "Y",
+                "value": 0.552754330591,
+                "count": 1
+              },
+              {
+                "x": "V",
+                "y": "Y",
+                "value": 0.736482430275,
+                "count": 1
+              },
+              {
+                "x": "W",
+                "y": "Y",
+                "value": 1.88074975452,
+                "count": 1
+              },
+              {
+                "x": "Y",
+                "y": "Y",
+                "value": 2.40308762502,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "site_39",
+        "view": "heatmap",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ],
+        "x": "site_40"
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "site_39",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 5
+  },
+  {
+    "text": "查询课程原表是否收录 VDGV、IDHV、ADGV",
+    "status": 200,
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "在原表中匹配到 2 行。\n\n未收录的标识为 ADGV，不能记作零值。\n\n| variant | fitness | n\\_mutations |\n|---|---|---|\n| VDGV | 1.0 | 0 |\n| IDHV | 0.0 | 2 |",
+    "trace": [
+      {
+        "id": "lookup_rows-1",
+        "name": "lookup_rows",
+        "tool": "lookup_rows",
+        "skill": "table-lookup",
+        "title": "核对已有记录",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "命中 2 行 · 未收录 1 项",
+        "args": {
+          "idColumn": "variant",
+          "ids": [
+            "VDGV",
+            "IDHV",
+            "ADGV"
+          ]
+        },
+        "output": {
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations"
+          ],
+          "idColumn": "variant",
+          "matched": 2,
+          "rows": [
+            [
+              "VDGV",
+              "1.0",
+              "0"
+            ],
+            [
+              "IDHV",
+              "0.0",
+              "2"
+            ]
+          ],
+          "truncated": false,
+          "missing": [
+            "ADGV"
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "site_39",
+        "view": "heatmap",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ],
+        "x": "site_40"
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "site_39",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 4
+  },
+  {
+    "text": "按当前范围生成报告",
+    "status": 200,
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "已按当前范围生成报告，展开预览后即可保存。",
+    "trace": [
+      {
+        "id": "table_report-1",
+        "name": "table_report",
+        "tool": "table_report",
+        "skill": "table-report",
+        "title": "生成统计报告",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "已生成 Markdown 统计报告",
+        "args": {},
+        "output": {
+          "markdown": "# 表格分析报告\n\n数据文件 **gb1\\_course.csv**。来源为 Wu 等 (2016)，FLIP 课堂子集，https://doi.org/10.7554/eLife.16965。\n\n原表 8733 行，当前范围 396 行。筛选条件为 n\\_mutations 属于 2。\n\n统计列为 fitness，分组为 site\\_39。横轴为 site\\_40。\n\n| 分组或列 | 记录数 | 有效数值 | 缺失 | 非数值 | 零值 | 均值 | 中位数 | Q1 | Q3 |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| A | 4 | 4 | 0 | 0 | 0 | 0.986161 | 0.820094 | 0.643443 | 1.16281 |\n| C | 14 | 14 | 0 | 0 | 0 | 1.42968 | 1.08723 | 0.622411 | 1.94023 |\n| E | 11 | 11 | 0 | 0 | 0 | 0.626673 | 0.618912 | 0.525038 | 0.6669 |\n| F | 20 | 20 | 0 | 0 | 0 | 1.62323 | 1.44433 | 0.999976 | 1.77933 |\n| G | 2 | 2 | 0 | 0 | 0 | 0.0117294 | 0.0117294 | 0.00934292 | 0.0141159 |\n| H | 8 | 8 | 0 | 0 | 0 | 0.954951 | 0.687444 | 0.529103 | 1.35642 |\n| I | 25 | 25 | 0 | 0 | 1 | 1.5535 | 1.48928 | 0.840125 | 2.05862 |\n| K | 12 | 12 | 0 | 0 | 0 | 0.914653 | 0.699938 | 0.60157 | 1.27672 |\n| L | 25 | 25 | 0 | 0 | 0 | 1.62643 | 1.21617 | 0.717615 | 2.08802 |\n| M | 20 | 20 | 0 | 0 | 0 | 1.13305 | 0.904918 | 0.613336 | 1.3581 |\n| N | 4 | 4 | 0 | 0 | 0 | 0.157638 | 0.0489643 | 0.013785 | 0.192817 |\n| Q | 6 | 6 | 0 | 0 | 0 | 1.07532 | 1.05401 | 0.687559 | 1.264 |\n| R | 10 | 10 | 0 | 0 | 0 | 0.95662 | 0.732074 | 0.609712 | 1.28432 |\n| S | 5 | 5 | 0 | 0 | 0 | 0.795106 | 0.880982 | 0.674874 | 0.896845 |\n| T | 15 | 15 | 0 | 0 | 1 | 1.42085 | 1.10537 | 0.78942 | 1.7131 |\n| V | 193 | 193 | 0 | 0 | 1 | 1.40377 | 1.08788 | 0.7026 | 1.78465 |\n| W | 8 | 8 | 0 | 0 | 0 | 0.962104 | 0.764466 | 0.512209 | 1.14878 |\n| Y | 14 | 14 | 0 | 0 | 0 | 0.979154 | 0.786234 | 0.692936 | 1.07454 |\n\n按筛选后的有限数值计算，缺失及非数值不参与均值与分位数计算。四分位数采用线性插值。有效零值仅在指定条件时排除。各组差异不能单独证明因果关系。\n\n本案例的 fitness 是已发表的无量纲相对富集指标。未收录的记录保持未知。\n\n热图的每个格子展示对应两列类别的均值。空格表示无可统计数据。\n"
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "site_39",
+        "view": "heatmap",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ],
+        "x": "site_40"
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "site_39",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 4
+  },
+  {
+    "text": "在参考结构上只高亮第 39 和 54 位",
+    "status": 200,
+    "answer": "1PGA · A 链，标记 39、54 位。所有分组共用同一份参考坐标。",
+    "preview": false,
+    "partial": false,
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "site_39",
+        "view": "heatmap",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ],
+        "x": "site_40"
+      }
+    },
+    "trace": [
+      {
+        "id": "show_reference-1",
+        "name": "show_reference",
+        "tool": "show_reference",
+        "skill": "gb1-viewer",
+        "title": "标记参考结构",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "1PGA A 链 · 高亮 39,54",
+        "args": {
+          "sites": [
+            39,
+            54
+          ],
+          "resetCamera": false
+        },
+        "output": {
+          "source": "1PGA",
+          "chain": "A",
+          "sites": [
+            39,
+            54
+          ],
+          "resetCamera": false
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "displaySummary": false,
+    "resetCamera": false,
+    "summary": {
+      "count": 396,
+      "mean": 1.309054455776661,
+      "median": 0.9975986121175,
+      "zeroCount": 3,
+      "groups": [
+        {
+          "n": 2,
+          "count": 396,
+          "mean": 1.309054455776661,
+          "median": 0.9975986121175,
+          "zeroCount": 3
+        }
+      ],
+      "histogram": [
+        {
+          "lo": 0,
+          "hi": 0.5,
+          "count": 34
+        },
+        {
+          "lo": 0.5,
+          "hi": 1,
+          "count": 164
+        },
+        {
+          "lo": 1,
+          "hi": 1.5,
+          "count": 81
+        },
+        {
+          "lo": 1.5,
+          "hi": 2,
+          "count": 43
+        },
+        {
+          "lo": 2,
+          "hi": 2.5,
+          "count": 28
+        },
+        {
+          "lo": 2.5,
+          "hi": 3,
+          "count": 15
+        },
+        {
+          "lo": 3,
+          "hi": 3.5,
+          "count": 10
+        },
+        {
+          "lo": 3.5,
+          "hi": 4,
+          "count": 8
+        },
+        {
+          "lo": 4,
+          "hi": 4.5,
+          "count": 9
+        },
+        {
+          "lo": 4.5,
+          "hi": 5,
+          "count": 1
+        },
+        {
+          "lo": 5,
+          "hi": 5.5,
+          "count": 3
+        },
+        {
+          "lo": 5.5,
+          "hi": 6,
+          "count": 0
+        },
+        {
+          "lo": 6,
+          "hi": 6.5,
+          "count": 0
+        },
+        {
+          "lo": 6.5,
+          "hi": 7,
+          "count": 0
+        },
+        {
+          "lo": 7,
+          "hi": 7.5,
+          "count": 0
+        },
+        {
+          "lo": 7.5,
+          "hi": 8,
+          "count": 0
+        },
+        {
+          "lo": 8,
+          "hi": 8.5,
+          "count": 0
+        },
+        {
+          "lo": 8.5,
+          "hi": 9,
+          "count": 0
+        }
+      ]
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "site_39",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        54
+      ]
+    },
+    "elapsedMs": 4
+  },
+  {
+    "text": "高亮全部课程位点",
+    "status": 200,
+    "answer": "1PGA · A 链，标记 39、40、41、54 位。所有分组共用同一份参考坐标。",
+    "preview": false,
+    "partial": false,
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "site_39",
+        "view": "heatmap",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ],
+        "x": "site_40"
+      }
+    },
+    "trace": [
+      {
+        "id": "show_reference-1",
+        "name": "show_reference",
+        "tool": "show_reference",
+        "skill": "gb1-viewer",
+        "title": "标记参考结构",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "1PGA A 链 · 高亮 39,40,41,54",
+        "args": {
+          "sites": [
+            39,
+            40,
+            41,
+            54
+          ],
+          "resetCamera": false
+        },
+        "output": {
+          "source": "1PGA",
+          "chain": "A",
+          "sites": [
+            39,
+            40,
+            41,
+            54
+          ],
+          "resetCamera": false
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "displaySummary": false,
+    "resetCamera": false,
+    "summary": {
+      "count": 396,
+      "mean": 1.309054455776661,
+      "median": 0.9975986121175,
+      "zeroCount": 3,
+      "groups": [
+        {
+          "n": 2,
+          "count": 396,
+          "mean": 1.309054455776661,
+          "median": 0.9975986121175,
+          "zeroCount": 3
+        }
+      ],
+      "histogram": [
+        {
+          "lo": 0,
+          "hi": 0.5,
+          "count": 34
+        },
+        {
+          "lo": 0.5,
+          "hi": 1,
+          "count": 164
+        },
+        {
+          "lo": 1,
+          "hi": 1.5,
+          "count": 81
+        },
+        {
+          "lo": 1.5,
+          "hi": 2,
+          "count": 43
+        },
+        {
+          "lo": 2,
+          "hi": 2.5,
+          "count": 28
+        },
+        {
+          "lo": 2.5,
+          "hi": 3,
+          "count": 15
+        },
+        {
+          "lo": 3,
+          "hi": 3.5,
+          "count": 10
+        },
+        {
+          "lo": 3.5,
+          "hi": 4,
+          "count": 8
+        },
+        {
+          "lo": 4,
+          "hi": 4.5,
+          "count": 9
+        },
+        {
+          "lo": 4.5,
+          "hi": 5,
+          "count": 1
+        },
+        {
+          "lo": 5,
+          "hi": 5.5,
+          "count": 3
+        },
+        {
+          "lo": 5.5,
+          "hi": 6,
+          "count": 0
+        },
+        {
+          "lo": 6,
+          "hi": 6.5,
+          "count": 0
+        },
+        {
+          "lo": 6.5,
+          "hi": 7,
+          "count": 0
+        },
+        {
+          "lo": 7,
+          "hi": 7.5,
+          "count": 0
+        },
+        {
+          "lo": 7.5,
+          "hi": 8,
+          "count": 0
+        },
+        {
+          "lo": 8,
+          "hi": 8.5,
+          "count": 0
+        },
+        {
+          "lo": 8.5,
+          "hi": 9,
+          "count": 0
+        }
+      ]
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "site_39",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 3
+  },
+  {
+    "text": "标记 39、55 位并生成报告",
+    "status": 400,
+    "error": "示例视图仅标记 1PGA A 链的 39、40、41、54 位，已保留原视图。"
+  },
+  {
+    "text": "改成表格",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "table",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "site_39",
+      "groups": [
+        {
+          "label": "A",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.60037301911,
+          "max": 1.70408334252,
+          "mean": 0.98616123681325,
+          "q1": 0.64344325743775,
+          "median": 0.8200942928115,
+          "q3": 1.162812272187
+        },
+        {
+          "label": "C",
+          "count": 14,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.504541738831,
+          "max": 4.07312564853,
+          "mean": 1.4296806704257143,
+          "q1": 0.62241120501775,
+          "median": 1.0872264839349999,
+          "q3": 1.9402255998625002
+        },
+        {
+          "label": "E",
+          "count": 11,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.234168286052,
+          "max": 1.28148537925,
+          "mean": 0.6266729994752727,
+          "q1": 0.525038182132,
+          "median": 0.61891151802,
+          "q3": 0.6669001939085
+        },
+        {
+          "label": "F",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0880982147607,
+          "max": 4.11276429473,
+          "mean": 1.623231081479685,
+          "q1": 0.9999755734244999,
+          "median": 1.444333741495,
+          "q3": 1.7793313268
+        },
+        {
+          "label": "G",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00695642981754,
+          "max": 0.0165023997399,
+          "mean": 0.01172941477872,
+          "q1": 0.00934292229813,
+          "median": 0.011729414778719999,
+          "q3": 0.01411590725931
+        },
+        {
+          "label": "H",
+          "count": 8,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00475289019904,
+          "max": 2.48716449617,
+          "mean": 0.954951085392005,
+          "q1": 0.529103002359,
+          "median": 0.6874439311614999,
+          "q3": 1.3564191504899998
+        },
+        {
+          "label": "I",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 4.38774529032,
+          "mean": 1.5534992658198241,
+          "q1": 0.84012500453,
+          "median": 1.48927934476,
+          "q3": 2.05862070169
+        },
+        {
+          "label": "K",
+          "count": 12,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0218532665005,
+          "max": 2.45451415014,
+          "mean": 0.9146532975088749,
+          "q1": 0.6015704288115,
+          "median": 0.6999379626575,
+          "q3": 1.2767245936425
+        },
+        {
+          "label": "L",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0758102840967,
+          "max": 5.07529943739,
+          "mean": 1.626433491680828,
+          "q1": 0.717614780247,
+          "median": 1.21617148777,
+          "q3": 2.08802441202
+        },
+        {
+          "label": "M",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0940403230877,
+          "max": 2.7993624312,
+          "mean": 1.1330526675418349,
+          "q1": 0.6133358547835,
+          "median": 0.904918153477,
+          "q3": 1.358098234265
+        },
+        {
+          "label": "N",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00265584626755,
+          "max": 0.52996582317,
+          "mean": 0.15763754434206248,
+          "q1": 0.0137849722759375,
+          "median": 0.04896425396535,
+          "q3": 0.19281682603147499
+        },
+        {
+          "label": "Q",
+          "count": 6,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.510694049408,
+          "max": 1.93381019561,
+          "mean": 1.075320607921,
+          "q1": 0.687558518061,
+          "median": 1.054007874595,
+          "q3": 1.263998159225
+        },
+        {
+          "label": "R",
+          "count": 10,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.521429688086,
+          "max": 1.89300223243,
+          "mean": 0.9566201321474,
+          "q1": 0.60971162845975,
+          "median": 0.7320736061374999,
+          "q3": 1.2843239545825
+        },
+        {
+          "label": "S",
+          "count": 5,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 1.52173737853,
+          "mean": 0.795105818596652,
+          "q1": 0.674874047355,
+          "median": 0.880982147607,
+          "q3": 0.896845002244
+        },
+        {
+          "label": "T",
+          "count": 15,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 3.68614117634,
+          "mean": 1.4208516803167333,
+          "q1": 0.7894195342235,
+          "median": 1.10536905358,
+          "q3": 1.7130992416950002
+        },
+        {
+          "label": "V",
+          "count": 193,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.4037674200726398,
+          "q1": 0.702599929356,
+          "median": 1.08788143024,
+          "q3": 1.78465082405
+        },
+        {
+          "label": "W",
+          "count": 8,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00543166092894,
+          "max": 2.55275331409,
+          "mean": 0.9621040400836012,
+          "q1": 0.5122087463517175,
+          "median": 0.7644662827155,
+          "q3": 1.148779254195
+        },
+        {
+          "label": "Y",
+          "count": 14,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00447981676511,
+          "max": 2.40308762502,
+          "mean": 0.9791544514699364,
+          "q1": 0.69293599460525,
+          "median": 0.786234398023,
+          "q3": 1.0745357043600001
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "table",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "site_39",
+      "groups": [
+        {
+          "label": "A",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.60037301911,
+          "max": 1.70408334252,
+          "mean": 0.98616123681325,
+          "q1": 0.64344325743775,
+          "median": 0.8200942928115,
+          "q3": 1.162812272187
+        },
+        {
+          "label": "C",
+          "count": 14,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.504541738831,
+          "max": 4.07312564853,
+          "mean": 1.4296806704257143,
+          "q1": 0.62241120501775,
+          "median": 1.0872264839349999,
+          "q3": 1.9402255998625002
+        },
+        {
+          "label": "E",
+          "count": 11,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.234168286052,
+          "max": 1.28148537925,
+          "mean": 0.6266729994752727,
+          "q1": 0.525038182132,
+          "median": 0.61891151802,
+          "q3": 0.6669001939085
+        },
+        {
+          "label": "F",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0880982147607,
+          "max": 4.11276429473,
+          "mean": 1.623231081479685,
+          "q1": 0.9999755734244999,
+          "median": 1.444333741495,
+          "q3": 1.7793313268
+        },
+        {
+          "label": "G",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00695642981754,
+          "max": 0.0165023997399,
+          "mean": 0.01172941477872,
+          "q1": 0.00934292229813,
+          "median": 0.011729414778719999,
+          "q3": 0.01411590725931
+        },
+        {
+          "label": "H",
+          "count": 8,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00475289019904,
+          "max": 2.48716449617,
+          "mean": 0.954951085392005,
+          "q1": 0.529103002359,
+          "median": 0.6874439311614999,
+          "q3": 1.3564191504899998
+        },
+        {
+          "label": "I",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 4.38774529032,
+          "mean": 1.5534992658198241,
+          "q1": 0.84012500453,
+          "median": 1.48927934476,
+          "q3": 2.05862070169
+        },
+        {
+          "label": "K",
+          "count": 12,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0218532665005,
+          "max": 2.45451415014,
+          "mean": 0.9146532975088749,
+          "q1": 0.6015704288115,
+          "median": 0.6999379626575,
+          "q3": 1.2767245936425
+        },
+        {
+          "label": "L",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0758102840967,
+          "max": 5.07529943739,
+          "mean": 1.626433491680828,
+          "q1": 0.717614780247,
+          "median": 1.21617148777,
+          "q3": 2.08802441202
+        },
+        {
+          "label": "M",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0940403230877,
+          "max": 2.7993624312,
+          "mean": 1.1330526675418349,
+          "q1": 0.6133358547835,
+          "median": 0.904918153477,
+          "q3": 1.358098234265
+        },
+        {
+          "label": "N",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00265584626755,
+          "max": 0.52996582317,
+          "mean": 0.15763754434206248,
+          "q1": 0.0137849722759375,
+          "median": 0.04896425396535,
+          "q3": 0.19281682603147499
+        },
+        {
+          "label": "Q",
+          "count": 6,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.510694049408,
+          "max": 1.93381019561,
+          "mean": 1.075320607921,
+          "q1": 0.687558518061,
+          "median": 1.054007874595,
+          "q3": 1.263998159225
+        },
+        {
+          "label": "R",
+          "count": 10,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.521429688086,
+          "max": 1.89300223243,
+          "mean": 0.9566201321474,
+          "q1": 0.60971162845975,
+          "median": 0.7320736061374999,
+          "q3": 1.2843239545825
+        },
+        {
+          "label": "S",
+          "count": 5,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 1.52173737853,
+          "mean": 0.795105818596652,
+          "q1": 0.674874047355,
+          "median": 0.880982147607,
+          "q3": 0.896845002244
+        },
+        {
+          "label": "T",
+          "count": 15,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 3.68614117634,
+          "mean": 1.4208516803167333,
+          "q1": 0.7894195342235,
+          "median": 1.10536905358,
+          "q3": 1.7130992416950002
+        },
+        {
+          "label": "V",
+          "count": 193,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.4037674200726398,
+          "q1": 0.702599929356,
+          "median": 1.08788143024,
+          "q3": 1.78465082405
+        },
+        {
+          "label": "W",
+          "count": 8,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00543166092894,
+          "max": 2.55275331409,
+          "mean": 0.9621040400836012,
+          "q1": 0.5122087463517175,
+          "median": 0.7644662827155,
+          "q3": 1.148779254195
+        },
+        {
+          "label": "Y",
+          "count": 14,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00447981676511,
+          "max": 2.40308762502,
+          "mean": 0.9791544514699364,
+          "q1": 0.69293599460525,
+          "median": 0.786234398023,
+          "q3": 1.0745357043600001
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **396** 行。fitness 有 396 个有效数值，其中零值 3 个，非零 393 个。另有 0 个缺失项，0 个非数值项。均值 **1.30905**，中位数 **0.997599**。按 site\\_39 分为 18 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 2,
+        "summary": "命中 396 / 8733 行 · 均值 1.30905 · 统计表",
+        "args": {
+          "column": "fitness",
+          "groupBy": "site_39",
+          "view": "table",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ]
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 396,
+          "view": "table",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "column": "fitness",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999,
+          "groupBy": "site_39",
+          "groups": [
+            {
+              "label": "A",
+              "count": 4,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.60037301911,
+              "max": 1.70408334252,
+              "mean": 0.98616123681325,
+              "q1": 0.64344325743775,
+              "median": 0.8200942928115,
+              "q3": 1.162812272187
+            },
+            {
+              "label": "C",
+              "count": 14,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.504541738831,
+              "max": 4.07312564853,
+              "mean": 1.4296806704257143,
+              "q1": 0.62241120501775,
+              "median": 1.0872264839349999,
+              "q3": 1.9402255998625002
+            },
+            {
+              "label": "E",
+              "count": 11,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.234168286052,
+              "max": 1.28148537925,
+              "mean": 0.6266729994752727,
+              "q1": 0.525038182132,
+              "median": 0.61891151802,
+              "q3": 0.6669001939085
+            },
+            {
+              "label": "F",
+              "count": 20,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0880982147607,
+              "max": 4.11276429473,
+              "mean": 1.623231081479685,
+              "q1": 0.9999755734244999,
+              "median": 1.444333741495,
+              "q3": 1.7793313268
+            },
+            {
+              "label": "G",
+              "count": 2,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00695642981754,
+              "max": 0.0165023997399,
+              "mean": 0.01172941477872,
+              "q1": 0.00934292229813,
+              "median": 0.011729414778719999,
+              "q3": 0.01411590725931
+            },
+            {
+              "label": "H",
+              "count": 8,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00475289019904,
+              "max": 2.48716449617,
+              "mean": 0.954951085392005,
+              "q1": 0.529103002359,
+              "median": 0.6874439311614999,
+              "q3": 1.3564191504899998
+            },
+            {
+              "label": "I",
+              "count": 25,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 1,
+              "min": 0,
+              "max": 4.38774529032,
+              "mean": 1.5534992658198241,
+              "q1": 0.84012500453,
+              "median": 1.48927934476,
+              "q3": 2.05862070169
+            },
+            {
+              "label": "K",
+              "count": 12,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0218532665005,
+              "max": 2.45451415014,
+              "mean": 0.9146532975088749,
+              "q1": 0.6015704288115,
+              "median": 0.6999379626575,
+              "q3": 1.2767245936425
+            },
+            {
+              "label": "L",
+              "count": 25,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0758102840967,
+              "max": 5.07529943739,
+              "mean": 1.626433491680828,
+              "q1": 0.717614780247,
+              "median": 1.21617148777,
+              "q3": 2.08802441202
+            },
+            {
+              "label": "M",
+              "count": 20,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0940403230877,
+              "max": 2.7993624312,
+              "mean": 1.1330526675418349,
+              "q1": 0.6133358547835,
+              "median": 0.904918153477,
+              "q3": 1.358098234265
+            },
+            {
+              "label": "N",
+              "count": 4,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00265584626755,
+              "max": 0.52996582317,
+              "mean": 0.15763754434206248,
+              "q1": 0.0137849722759375,
+              "median": 0.04896425396535,
+              "q3": 0.19281682603147499
+            },
+            {
+              "label": "Q",
+              "count": 6,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.510694049408,
+              "max": 1.93381019561,
+              "mean": 1.075320607921,
+              "q1": 0.687558518061,
+              "median": 1.054007874595,
+              "q3": 1.263998159225
+            },
+            {
+              "label": "R",
+              "count": 10,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.521429688086,
+              "max": 1.89300223243,
+              "mean": 0.9566201321474,
+              "q1": 0.60971162845975,
+              "median": 0.7320736061374999,
+              "q3": 1.2843239545825
+            },
+            {
+              "label": "S",
+              "count": 5,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00109051724726,
+              "max": 1.52173737853,
+              "mean": 0.795105818596652,
+              "q1": 0.674874047355,
+              "median": 0.880982147607,
+              "q3": 0.896845002244
+            },
+            {
+              "label": "T",
+              "count": 15,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 1,
+              "min": 0,
+              "max": 3.68614117634,
+              "mean": 1.4208516803167333,
+              "q1": 0.7894195342235,
+              "median": 1.10536905358,
+              "q3": 1.7130992416950002
+            },
+            {
+              "label": "V",
+              "count": 193,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 1,
+              "min": 0,
+              "max": 5.3907325057,
+              "mean": 1.4037674200726398,
+              "q1": 0.702599929356,
+              "median": 1.08788143024,
+              "q3": 1.78465082405
+            },
+            {
+              "label": "W",
+              "count": 8,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00543166092894,
+              "max": 2.55275331409,
+              "mean": 0.9621040400836012,
+              "q1": 0.5122087463517175,
+              "median": 0.7644662827155,
+              "q3": 1.148779254195
+            },
+            {
+              "label": "Y",
+              "count": 14,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00447981676511,
+              "max": 2.40308762502,
+              "mean": 0.9791544514699364,
+              "q1": 0.69293599460525,
+              "median": 0.786234398023,
+              "q3": 1.0745357043600001
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "comparison",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "site_39",
+        "view": "table",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "site_39",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 4
+  }
+]

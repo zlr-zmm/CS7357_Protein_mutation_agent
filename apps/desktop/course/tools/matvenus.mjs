@@ -216,6 +216,7 @@ export function matvenusTurn(text, cli) {
           ? args.jobId.trim().toLowerCase()
           : fallbackJob;
       requireValue(jobPattern.test(targetId), '请提供有效的任务 UUID。');
+      requireValue(targetId === fallbackJob, '查询目标与本轮指定的任务编号不一致。');
       requireValue(cli, '未检测到兼容的 MatVenus CLI。' + installHint);
       const data = await cli.job(targetId);
       requireValue(

@@ -1,7 +1,8 @@
 ---
 name: table-query
-description: 按指定列排序返回 Top-K / Bottom-K 变体记录，或按条件/缺失状态查看具体行明细。
+description: 按列排序取前后若干行，或定位当前范围、原表中的缺失与非数值记录。
 ---
-使用 query_rows 对当前表格（含内置 GB1 课程表或用户上传的 CSV/TSV）按数值列排序（如 fitness 降序看 Top-K 高适应度突变、升序看最低值），或设 missingOnly=true 找出含缺失/非数值的具体行。
 
-支持 filters 筛选（如仅看双点突变 n_mutations in ["2"]、或第 39 位为 A 的记录 site_39 eq "A"）。limit 默认 15，最大 50。当用户问“哪些突变适应度最高/最低”“排名前 N 的变体”“哪些行有缺失值”时，直接调用 query_rows 获取真实记录，禁止编造变体名称或数值。返回明细用于展示与解释，不覆盖已设置的聚合图表视图（除非用户明确要求改变筛选范围）。
+用 query_rows。排名传 sortBy、order（最高 desc、最低 asc）和 limit（默认 15，最多 50）。按条件查询时传完整 filters。全表查询可用 resetScope=true。定位问题行用 missingOnly=true，默认检查全表，若指定当前范围，带上当前 filters。单列用 missingColumn。非数值识别依赖前 200 行，只查空值用 missing 条件。
+
+先交代 totalMatched，再列实际返回的记录。模型最多看到前 20 行，其余以本地明细为准。已有选区和临时预览不因排名而变。首次带条件的 GB1 排名建立的是完整匹配范围，前 K 行只用于展示。

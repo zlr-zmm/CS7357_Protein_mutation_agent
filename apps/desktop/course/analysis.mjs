@@ -249,6 +249,19 @@ function heatmap(groups, rows, xi, yi) {
   return { series: [], cells };
 }
 
+function selectRows({ columns, rows }, filters) {
+  check(Array.isArray(filters) && filters.length <= 8, '最多可同时设置 8 条筛选条件。');
+  const compiled = Array.from(filters, (f) => compileFilter(columns, f));
+  const selected = compiled.length
+    ? rows.filter((row) => compiled.every((f) => f.test(row)))
+    : rows;
+  return { selected, filters: compiled.map((f) => f.spec) };
+}
+
+export function matchingRows(table, filters) {
+  return selectRows(validate(table), filters).selected;
+}
+
 export function analyzeTable(table, query = {}) {
   const { columns, rows } = validate(table);
   check(query && typeof query === 'object' && !Array.isArray(query), '分析参数格式无效。');
@@ -257,19 +270,15 @@ export function analyzeTable(table, query = {}) {
     ['table', 'bar', 'histogram', 'scatter', 'line', 'box', 'heatmap'].includes(view),
     '不支持该图表类型。',
   );
-  check(Array.isArray(filters) && filters.length <= 8, '最多可同时设置 8 条筛选条件。');
   check(Number.isInteger(bins) && bins >= 1 && bins <= 60, '分箱数应为 1 至 60 的整数。');
-  const compiled = Array.from(filters, (f) => compileFilter(columns, f));
-  const selected = compiled.length
-    ? rows.filter((row) => compiled.every((f) => f.test(row)))
-    : rows;
+  const { selected, filters: applied } = selectRows(table, filters);
   check(selected.length, '没有符合筛选条件的记录。');
   const result = {
     rowCount: rows.length,
     columns,
     matched: selected.length,
     view,
-    filters: compiled.map((f) => f.spec),
+    filters: applied,
   };
   if (column === undefined) {
     check(
@@ -389,13 +398,10 @@ export function queryRows(table, query = {}) {
     missingOnly = false,
     missingColumn,
   } = query;
-  check(Array.isArray(filters) && filters.length <= 8, '最多可同时设置 8 条筛选条件。');
   check(['asc', 'desc'].includes(order), '排序方向只能为 asc 或 desc。');
   check(Number.isInteger(limit) && limit >= 1 && limit <= 50, '返回行数应为 1 至 50 的整数。');
-  const compiled = Array.from(filters, (f) => compileFilter(columns, f));
-  let selected = compiled.length
-    ? rows.filter((row) => compiled.every((f) => f.test(row)))
-    : [...rows];
+  const selection = selectRows(table, filters);
+  let selected = selection.selected;
 
   if (missingOnly) {
     if (missingColumn !== undefined) {
@@ -419,9 +425,11 @@ export function queryRows(table, query = {}) {
   let sortIndex;
   if (sortBy !== undefined) {
     sortIndex = indexOf(columns, sortBy);
-    const hasNumeric = selected.some((r) => numeric(r[sortIndex]) !== null);
+    const hasNumeric = rows.some((r) => numeric(r[sortIndex]) !== null);
+    if (hasNumeric && !missingOnly)
+      selected = selected.filter((r) => numeric(r[sortIndex]) !== null);
     const dir = order === 'asc' ? 1 : -1;
-    selected.sort((a, b) => {
+    selected = selected.toSorted((a, b) => {
       const ca = a[sortIndex];
       const cb = b[sortIndex];
       if (hasNumeric) {
@@ -461,7 +469,7 @@ export function queryRows(table, query = {}) {
     columns,
     rowCount: rows.length,
     totalMatched,
-    filters: compiled.map((f) => f.spec),
+    filters: selection.filters,
     ...(sortBy !== undefined ? { sortBy, order } : {}),
     missingOnly: Boolean(missingOnly),
     ...(missingColumn !== undefined ? { missingColumn } : {}),

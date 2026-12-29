@@ -34,6 +34,7 @@ export function isProviderModel(model) {
     return false;
   }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return false;
+  if (baseUrl.includes('?') || baseUrl.includes('#')) return false;
   return true;
 }
 
@@ -104,7 +105,7 @@ export function apiErrorHint(status, code, kind) {
   }
 }
 
-export function createProviderStore(configDir = null) {
+export function createProviderStore(configDir = null, { bindKeyToOrigin = false } = {}) {
   const filePath = configDir ? join(configDir, 'provider-config.json') : null;
   let cached = null;
   let loadedDisk = false;
@@ -145,6 +146,19 @@ export function createProviderStore(configDir = null) {
     return loadFromEnv();
   }
 
+  function keyFor(input, existing, baseUrl) {
+    if (typeof input.apiKey === 'string' && input.apiKey.trim()) return input.apiKey.trim();
+    if (bindKeyToOrigin && existing) {
+      if (typeof baseUrl !== 'string' || !URL.canParse(baseUrl)) {
+        throw new ProviderIssue('请填写有效的 Base URL。');
+      }
+      if (new URL(baseUrl).origin !== new URL(existing.baseUrl).origin) {
+        throw new ProviderIssue('模型服务地址已更换，请重新填写对应的 API Key。');
+      }
+    }
+    return existing?.apiKey ?? '';
+  }
+
   function save(input = {}) {
     if (!input || typeof input !== 'object') {
       throw new ProviderIssue('API 配置无效。');
@@ -153,10 +167,7 @@ export function createProviderStore(configDir = null) {
     const protocol = input.protocol ?? existing?.protocol;
     const baseUrl = input.baseUrl ?? existing?.baseUrl;
     const model = input.model ?? input.name ?? existing?.name;
-    const apiKey =
-      typeof input.apiKey === 'string' && input.apiKey.trim()
-        ? input.apiKey.trim()
-        : existing?.apiKey ?? '';
+    const apiKey = keyFor(input, existing, baseUrl);
     const label =
       typeof input.label === 'string'
         ? input.label.trim() || undefined
@@ -202,14 +213,16 @@ export function createProviderStore(configDir = null) {
   }
 
   function clear() {
-    cached = null;
-    loadedDisk = true;
-    cleared = true;
     if (filePath) {
       try {
         rmSync(filePath, { force: true });
-      } catch {}
+      } catch {
+        throw new ProviderIssue('无法清除本地配置，请检查目录权限。');
+      }
     }
+    cached = null;
+    loadedDisk = true;
+    cleared = true;
     return publicProviderInfo(null);
   }
 
@@ -228,8 +241,7 @@ export function createProviderStore(configDir = null) {
       (typeof (input.model ?? input.name) === 'string' && String(input.model ?? input.name).trim()) ||
       existing?.name ||
       '';
-    const apiKey =
-      (typeof input.apiKey === 'string' && input.apiKey.trim()) || existing?.apiKey || '';
+    const apiKey = keyFor(input, existing, baseUrl);
     const label = (typeof input.label === 'string' && input.label.trim()) || existing?.label || model;
     return makeProviderModel({ protocol, baseUrl, model, apiKey, label, source: existing?.source || 'memory' });
   }

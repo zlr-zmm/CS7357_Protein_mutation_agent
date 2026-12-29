@@ -58,6 +58,15 @@ const policy = [
 
 const CLI_CACHE_TTL_MS = 30_000;
 
+// Both shipped entry points bind saved credentials to their service origin.
+// Keep startServer's injectable store contract for existing embedders.
+export function startLocalServer({ configDir, ...options } = {}) {
+  return startServer({
+    ...options,
+    providerStore: createProviderStore(configDir, { bindKeyToOrigin: true }),
+  });
+}
+
 export async function startServer({
   port = 0,
   resolveModel,
@@ -349,7 +358,7 @@ export async function startServer({
       }
 
       if (providerTestRoute) {
-        const candidate = store.resolveCandidate(input) ?? activeModel('llm');
+        const candidate = Object.keys(input).length ? store.resolveCandidate(input) : activeModel('llm');
         const result = await testProvider(candidate);
         return send(200, {
           ...result,
@@ -605,7 +614,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const configDir =
     process.env.COURSE_CONFIG_DIR ||
     join(import.meta.dirname, '.tmp', 'config');
-  const server = await startServer({
+  const server = await startLocalServer({
     history: createHistory(historyDir),
     configDir,
   });

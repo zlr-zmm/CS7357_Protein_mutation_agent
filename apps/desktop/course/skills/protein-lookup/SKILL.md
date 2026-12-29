@@ -1,8 +1,8 @@
 ---
 name: protein-lookup
-description: 按蛋白名称、UniProt 登录号或 PDB 编号检索公开记录、物种、长度和实验结构。
+description: 按名称、UniProt 主登录号或 PDB 编号查公开条目、物种、序列长度或实验结构索引。
 ---
 
-用 lookup_protein 查询。中文名称转为英文检索词，保留用户指定的物种。歧义时按原顺序展示候选名称及编号，追问“下载第一个”时用对应的登录号调用 open_structure。对准确的 UniProt 登录号直接查库。entries 是按已报告分辨率排序的部分 PDB 交叉引用，resolution 单位为 Å。区分蛋白序列长度与结构坐标的覆盖范围。
+调用 lookup_protein。query 传原编号或包含物种的英文名称。名称检索最多 6 项，按返回顺序列出名称、物种、登录号与链接。多项匹配时先澄清，“第二个”对应 candidates[1]，不能自行改排。
 
-需要查看完整参考序列或直接用 ESMFold2 预测结构时，可按 UniProt 登录号查询并配合 matvenus_submit_esmfold 提交预测任务。
+区分 UniProt 序列长度与坐标覆盖。pdbCount 为关联总数，entries 至多 24 项，已知分辨率按 Å 升序排。PDB 编号返回条目信息，查看坐标用 open_structure。无序列原文时不补写，不发起预测。

@@ -172,9 +172,9 @@ else {
   app
     .whenReady()
     .then(async () => {
-      const { startServer } = await import('./server.mjs');
+      const { startLocalServer } = await import('./server.mjs');
       const { createHistory } = await import('./history.mjs');
-      server = await startServer({
+      server = await startLocalServer({
         history: createHistory(path.join(app.getPath('userData'), 'SavedChats')),
         configDir: app.getPath('userData'),
       });

@@ -1,5 +1,8 @@
 ---
 name: chart-analysis
-description: 将自然语言绘图请求转换为带筛选、分组及横轴的表格统计和图表。
+description: 为 analyze_table 选择视图和统计口径，区分汇总、分布、配对数据与热图。
 ---
-用 analyze_table 的 view 选择 table、bar、histogram、box、scatter、line 或 heatmap。分组比较用 bar 或 box，分布用 histogram；折线和散点需 x 与 column 两个数值列，热图以 groupBy 为行、x 为列、column 的均值着色。不确定列含义请先确认。图表随结果显示，勿虚构文件、图像链接或运行记录。零值照常保留。查看当前图表不应自行更改范围。
+
+通过 view 选图。table 列统计量，bar 比均值与中位数，box 用四分位数和中位数，须线取极值。histogram 共用分箱，bins 为 1 至 60，左闭右开，末箱包含右端。
+
+scatter 和 line 用 x、column 均有效的数值对，折线按 x 排序。样本量看 chart.totalPoints，超过 1000 对时图中抽样。heatmap 用 groupBy 作行、x 作列，格内为 column 的均值。空格无有效值，零是有效值。只有格数或箱数时不猜单格数值或峰形。

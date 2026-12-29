@@ -1,0 +1,1684 @@
+[
+  {
+    "text": "按类别分组统计读数，画柱状图",
+    "status": 200,
+    "filename": "demo.csv",
+    "table": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 6,
+      "view": "bar",
+      "filters": [],
+      "column": "读数",
+      "count": 5,
+      "missingCount": 1,
+      "nonNumeric": 0,
+      "zeroCount": 1,
+      "min": -2,
+      "max": 5,
+      "mean": 1.8,
+      "q1": 0,
+      "median": 2,
+      "q3": 4,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "甲",
+          "count": 3,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": -2,
+          "max": 5,
+          "mean": 1,
+          "q1": -1,
+          "median": 0,
+          "q3": 2.5
+        },
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 1,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 6,
+      "view": "bar",
+      "filters": [],
+      "column": "读数",
+      "count": 5,
+      "missingCount": 1,
+      "nonNumeric": 0,
+      "zeroCount": 1,
+      "min": -2,
+      "max": 5,
+      "mean": 1.8,
+      "q1": 0,
+      "median": 2,
+      "q3": 4,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "甲",
+          "count": 3,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": -2,
+          "max": 5,
+          "mean": 1,
+          "q1": -1,
+          "median": 0,
+          "q3": 2.5
+        },
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 1,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "demo.csv",
+    "answer": "当前结果共 **6** 行。读数 有 5 个有效数值，其中零值 1 个，非零 4 个。另有 1 个缺失项，0 个非数值项。均值 **1.8**，中位数 **2**。按 类别 分为 2 组。\n\n| 类别 | 记录数 | 有效数值 | 缺失 | 非数值 | 零值 | 均值 | 中位数 |\n|---|---:|---:|---:|---:|---:|---:|---:|\n| 甲 | 3 | 3 | 0 | 0 | 1 | 1 | 0 |\n| 乙 | 3 | 2 | 1 | 0 | 0 | 3 | 3 |",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "命中 6 / 6 行 · 均值 1.8 · 柱状图",
+        "args": {
+          "filters": [],
+          "groupBy": "类别",
+          "column": "读数",
+          "view": "bar"
+        },
+        "output": {
+          "rowCount": 6,
+          "columns": [
+            "编号",
+            "类别",
+            "时间",
+            "读数",
+            "批次"
+          ],
+          "matched": 6,
+          "view": "bar",
+          "filters": [],
+          "column": "读数",
+          "count": 5,
+          "missingCount": 1,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": -2,
+          "max": 5,
+          "mean": 1.8,
+          "q1": 0,
+          "median": 2,
+          "q3": 4,
+          "groupBy": "类别",
+          "groups": [
+            {
+              "label": "甲",
+              "count": 3,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 1,
+              "min": -2,
+              "max": 5,
+              "mean": 1,
+              "q1": -1,
+              "median": 0,
+              "q3": 2.5
+            },
+            {
+              "label": "乙",
+              "count": 2,
+              "missingCount": 1,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 2,
+              "max": 4,
+              "mean": 3,
+              "q1": 2.5,
+              "median": 3,
+              "q3": 3.5
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "bar"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 6,
+      "isPreview": false,
+      "filters": [],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "排除零值后，保持原分组，改成箱线图",
+    "status": 200,
+    "table": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 4,
+      "view": "box",
+      "filters": [
+        {
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "column": "读数",
+      "count": 4,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": -2,
+      "max": 5,
+      "mean": 2.25,
+      "q1": 1,
+      "median": 3,
+      "q3": 4.25,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        },
+        {
+          "label": "甲",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": -2,
+          "max": 5,
+          "mean": 1.5,
+          "q1": -0.25,
+          "median": 1.5,
+          "q3": 3.25
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 4,
+      "view": "box",
+      "filters": [
+        {
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "column": "读数",
+      "count": 4,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": -2,
+      "max": 5,
+      "mean": 2.25,
+      "q1": 1,
+      "median": 3,
+      "q3": 4.25,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        },
+        {
+          "label": "甲",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": -2,
+          "max": 5,
+          "mean": 1.5,
+          "q1": -0.25,
+          "median": 1.5,
+          "q3": 3.25
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "demo.csv",
+    "answer": "当前结果共 **4** 行。读数 有 4 个有效数值，其中零值 0 个，非零 4 个。另有 0 个缺失项，0 个非数值项。均值 **2.25**，中位数 **3**。按 类别 分为 2 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "命中 4 / 6 行 · 均值 2.25 · 箱线图",
+        "args": {
+          "filters": [
+            {
+              "column": "读数",
+              "op": "ne",
+              "value": 0
+            }
+          ],
+          "groupBy": "类别",
+          "column": "读数",
+          "view": "box"
+        },
+        "output": {
+          "rowCount": 6,
+          "columns": [
+            "编号",
+            "类别",
+            "时间",
+            "读数",
+            "批次"
+          ],
+          "matched": 4,
+          "view": "box",
+          "filters": [
+            {
+              "column": "读数",
+              "op": "ne",
+              "value": 0
+            }
+          ],
+          "column": "读数",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": -2,
+          "max": 5,
+          "mean": 2.25,
+          "q1": 1,
+          "median": 3,
+          "q3": 4.25,
+          "groupBy": "类别",
+          "groups": [
+            {
+              "label": "乙",
+              "count": 2,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 2,
+              "max": 4,
+              "mean": 3,
+              "q1": 2.5,
+              "median": 3,
+              "q3": 3.5
+            },
+            {
+              "label": "甲",
+              "count": 2,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": -2,
+              "max": 5,
+              "mean": 1.5,
+              "q1": -0.25,
+              "median": 1.5,
+              "q3": 3.25
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [
+          {
+            "column": "读数",
+            "op": "ne",
+            "value": 0
+          }
+        ],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "box"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 4,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "读数 ≠ 0",
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "只看类别为乙，保持当前范围不变，画读数直方图",
+    "status": 200,
+    "table": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 2,
+      "view": "histogram",
+      "filters": [
+        {
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        },
+        {
+          "column": "类别",
+          "op": "eq",
+          "value": "乙"
+        }
+      ],
+      "column": "读数",
+      "count": 2,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": 2,
+      "max": 4,
+      "mean": 3,
+      "q1": 2.5,
+      "median": 3,
+      "q3": 3.5,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        }
+      ],
+      "plot": {
+        "bins": [
+          {
+            "lo": 2,
+            "hi": 2.1666666666666665
+          },
+          {
+            "lo": 2.1666666666666665,
+            "hi": 2.3333333333333335
+          },
+          {
+            "lo": 2.3333333333333335,
+            "hi": 2.5
+          },
+          {
+            "lo": 2.5,
+            "hi": 2.6666666666666665
+          },
+          {
+            "lo": 2.6666666666666665,
+            "hi": 2.8333333333333335
+          },
+          {
+            "lo": 2.8333333333333335,
+            "hi": 3
+          },
+          {
+            "lo": 3,
+            "hi": 3.166666666666667
+          },
+          {
+            "lo": 3.166666666666667,
+            "hi": 3.333333333333333
+          },
+          {
+            "lo": 3.333333333333333,
+            "hi": 3.5
+          },
+          {
+            "lo": 3.5,
+            "hi": 3.666666666666667
+          },
+          {
+            "lo": 3.666666666666667,
+            "hi": 3.833333333333333
+          },
+          {
+            "lo": 3.833333333333333,
+            "hi": 4
+          }
+        ],
+        "series": [
+          {
+            "label": "乙",
+            "values": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "preview": true,
+    "sourceName": "demo.csv",
+    "answer": "当前结果共 **2** 行。读数 有 2 个有效数值，其中零值 0 个，非零 2 个。另有 0 个缺失项，0 个非数值项。均值 **3**，中位数 **3**。按 类别 分为 1 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "命中 2 / 6 行 · 均值 3 · 直方图",
+        "args": {
+          "filters": [
+            {
+              "column": "读数",
+              "op": "ne",
+              "value": 0
+            },
+            {
+              "column": "类别",
+              "op": "eq",
+              "value": "乙"
+            }
+          ],
+          "groupBy": "类别",
+          "column": "读数",
+          "view": "histogram"
+        },
+        "output": {
+          "rowCount": 6,
+          "columns": [
+            "编号",
+            "类别",
+            "时间",
+            "读数",
+            "批次"
+          ],
+          "matched": 2,
+          "view": "histogram",
+          "filters": [
+            {
+              "column": "读数",
+              "op": "ne",
+              "value": 0
+            },
+            {
+              "column": "类别",
+              "op": "eq",
+              "value": "乙"
+            }
+          ],
+          "column": "读数",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5,
+          "groupBy": "类别",
+          "groups": [
+            {
+              "label": "乙",
+              "count": 2,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 2,
+              "max": 4,
+              "mean": 3,
+              "q1": 2.5,
+              "median": 3,
+              "q3": 3.5
+            }
+          ],
+          "plot": {
+            "bins": [
+              {
+                "lo": 2,
+                "hi": 2.1666666666666665
+              },
+              {
+                "lo": 2.1666666666666665,
+                "hi": 2.3333333333333335
+              },
+              {
+                "lo": 2.3333333333333335,
+                "hi": 2.5
+              },
+              {
+                "lo": 2.5,
+                "hi": 2.6666666666666665
+              },
+              {
+                "lo": 2.6666666666666665,
+                "hi": 2.8333333333333335
+              },
+              {
+                "lo": 2.8333333333333335,
+                "hi": 3
+              },
+              {
+                "lo": 3,
+                "hi": 3.166666666666667
+              },
+              {
+                "lo": 3.166666666666667,
+                "hi": 3.333333333333333
+              },
+              {
+                "lo": 3.333333333333333,
+                "hi": 3.5
+              },
+              {
+                "lo": 3.5,
+                "hi": 3.666666666666667
+              },
+              {
+                "lo": 3.666666666666667,
+                "hi": 3.833333333333333
+              },
+              {
+                "lo": 3.833333333333333,
+                "hi": 4
+              }
+            ],
+            "series": [
+              {
+                "label": "乙",
+                "values": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [
+          {
+            "column": "读数",
+            "op": "ne",
+            "value": 0
+          }
+        ],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "box"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 2,
+      "isPreview": true,
+      "filters": [
+        {
+          "label": "读数 ≠ 0",
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        },
+        {
+          "label": "类别 = 乙",
+          "column": "类别",
+          "op": "eq",
+          "value": "乙"
+        }
+      ],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "notice": "本轮仅查看计算结果，之前的筛选和导出范围保持不变。",
+    "elapsedMs": 2
+  },
+  {
+    "text": "按当前范围生成报告",
+    "status": 200,
+    "preview": false,
+    "sourceName": "demo.csv",
+    "answer": "已按当前范围生成报告，展开预览后即可保存。",
+    "trace": [
+      {
+        "id": "table_report-1",
+        "name": "table_report",
+        "tool": "table_report",
+        "skill": "table-report",
+        "title": "生成统计报告",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "已生成 Markdown 统计报告",
+        "args": {},
+        "output": {
+          "markdown": "# 表格分析报告\n\n数据文件 **demo.csv**。数据来自本地上传。\n\n原表 6 行，当前范围 4 行。筛选条件为 读数 ≠ 0。\n\n统计列为 读数，分组为 类别。\n\n| 分组或列 | 记录数 | 有效数值 | 缺失 | 非数值 | 零值 | 均值 | 中位数 | Q1 | Q3 |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| 乙 | 2 | 2 | 0 | 0 | 0 | 3 | 3 | 2.5 | 3.5 |\n| 甲 | 2 | 2 | 0 | 0 | 0 | 1.5 | 1.5 | -0.25 | 3.25 |\n\n按筛选后的有限数值计算，缺失及非数值不参与均值与分位数计算。四分位数采用线性插值。有效零值仅在指定条件时排除。各组差异不能单独证明因果关系。\n"
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [
+          {
+            "column": "读数",
+            "op": "ne",
+            "value": 0
+          }
+        ],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "box"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 4,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "读数 ≠ 0",
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "elapsedMs": 1
+  },
+  {
+    "text": "查询编号 R01、R99",
+    "status": 200,
+    "preview": false,
+    "sourceName": "demo.csv",
+    "answer": "在原表中匹配到 1 行。\n\n未收录的标识为 R99，不能记作零值。\n\n| 编号 | 类别 | 时间 | 读数 | 批次 |\n|---|---|---|---|---|\n| R01 | 甲 | 1 | 0 | B1 |",
+    "trace": [
+      {
+        "id": "lookup_rows-1",
+        "name": "lookup_rows",
+        "tool": "lookup_rows",
+        "skill": "table-lookup",
+        "title": "核对已有记录",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "命中 1 行 · 未收录 1 项",
+        "args": {
+          "idColumn": "编号",
+          "ids": [
+            "R01",
+            "R99"
+          ]
+        },
+        "output": {
+          "columns": [
+            "编号",
+            "类别",
+            "时间",
+            "读数",
+            "批次"
+          ],
+          "idColumn": "编号",
+          "matched": 1,
+          "rows": [
+            [
+              "R01",
+              "甲",
+              "1",
+              "0",
+              "B1"
+            ]
+          ],
+          "truncated": false,
+          "missing": [
+            "R99"
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [
+          {
+            "column": "读数",
+            "op": "ne",
+            "value": 0
+          }
+        ],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "box"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 4,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "读数 ≠ 0",
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "elapsedMs": 1
+  },
+  {
+    "text": "只保留读数大于99并生成报告",
+    "status": 200,
+    "preview": false,
+    "sourceName": "demo.csv",
+    "answer": "没有符合筛选条件的记录。 已保留原分析范围。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "error",
+        "durationMs": 0,
+        "summary": "没有符合筛选条件的记录。 未改变原分析范围。",
+        "args": {
+          "filters": [
+            {
+              "column": "读数",
+              "op": "ne",
+              "value": 0
+            },
+            {
+              "column": "读数",
+              "op": "gt",
+              "value": 99
+            }
+          ],
+          "groupBy": "类别",
+          "column": "读数",
+          "view": "box"
+        },
+        "output": {
+          "error": "没有符合筛选条件的记录。 未改变原分析范围。"
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [
+          {
+            "column": "读数",
+            "op": "ne",
+            "value": 0
+          }
+        ],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "box"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 4,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "读数 ≠ 0",
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "改成表格",
+    "status": 200,
+    "table": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 4,
+      "view": "table",
+      "filters": [
+        {
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "column": "读数",
+      "count": 4,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": -2,
+      "max": 5,
+      "mean": 2.25,
+      "q1": 1,
+      "median": 3,
+      "q3": 4.25,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        },
+        {
+          "label": "甲",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": -2,
+          "max": 5,
+          "mean": 1.5,
+          "q1": -0.25,
+          "median": 1.5,
+          "q3": 3.25
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 4,
+      "view": "table",
+      "filters": [
+        {
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "column": "读数",
+      "count": 4,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": -2,
+      "max": 5,
+      "mean": 2.25,
+      "q1": 1,
+      "median": 3,
+      "q3": 4.25,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        },
+        {
+          "label": "甲",
+          "count": 2,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": -2,
+          "max": 5,
+          "mean": 1.5,
+          "q1": -0.25,
+          "median": 1.5,
+          "q3": 3.25
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "demo.csv",
+    "answer": "当前结果共 **4** 行。读数 有 4 个有效数值，其中零值 0 个，非零 4 个。另有 0 个缺失项，0 个非数值项。均值 **2.25**，中位数 **3**。按 类别 分为 2 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "命中 4 / 6 行 · 均值 2.25 · 统计表",
+        "args": {
+          "filters": [
+            {
+              "column": "读数",
+              "op": "ne",
+              "value": 0
+            }
+          ],
+          "groupBy": "类别",
+          "column": "读数",
+          "view": "table"
+        },
+        "output": {
+          "rowCount": 6,
+          "columns": [
+            "编号",
+            "类别",
+            "时间",
+            "读数",
+            "批次"
+          ],
+          "matched": 4,
+          "view": "table",
+          "filters": [
+            {
+              "column": "读数",
+              "op": "ne",
+              "value": 0
+            }
+          ],
+          "column": "读数",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": -2,
+          "max": 5,
+          "mean": 2.25,
+          "q1": 1,
+          "median": 3,
+          "q3": 4.25,
+          "groupBy": "类别",
+          "groups": [
+            {
+              "label": "乙",
+              "count": 2,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 2,
+              "max": 4,
+              "mean": 3,
+              "q1": 2.5,
+              "median": 3,
+              "q3": 3.5
+            },
+            {
+              "label": "甲",
+              "count": 2,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": -2,
+              "max": 5,
+              "mean": 1.5,
+              "q1": -0.25,
+              "median": 1.5,
+              "q3": 3.25
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [
+          {
+            "column": "读数",
+            "op": "ne",
+            "value": 0
+          }
+        ],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "table"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 4,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "读数 ≠ 0",
+          "column": "读数",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "取消筛选",
+    "status": 200,
+    "table": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 6,
+      "view": "table",
+      "filters": [],
+      "column": "读数",
+      "count": 5,
+      "missingCount": 1,
+      "nonNumeric": 0,
+      "zeroCount": 1,
+      "min": -2,
+      "max": 5,
+      "mean": 1.8,
+      "q1": 0,
+      "median": 2,
+      "q3": 4,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "甲",
+          "count": 3,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": -2,
+          "max": 5,
+          "mean": 1,
+          "q1": -1,
+          "median": 0,
+          "q3": 2.5
+        },
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 1,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 6,
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "matched": 6,
+      "view": "table",
+      "filters": [],
+      "column": "读数",
+      "count": 5,
+      "missingCount": 1,
+      "nonNumeric": 0,
+      "zeroCount": 1,
+      "min": -2,
+      "max": 5,
+      "mean": 1.8,
+      "q1": 0,
+      "median": 2,
+      "q3": 4,
+      "groupBy": "类别",
+      "groups": [
+        {
+          "label": "甲",
+          "count": 3,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": -2,
+          "max": 5,
+          "mean": 1,
+          "q1": -1,
+          "median": 0,
+          "q3": 2.5
+        },
+        {
+          "label": "乙",
+          "count": 2,
+          "missingCount": 1,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 2,
+          "max": 4,
+          "mean": 3,
+          "q1": 2.5,
+          "median": 3,
+          "q3": 3.5
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "demo.csv",
+    "answer": "当前结果共 **6** 行。读数 有 5 个有效数值，其中零值 1 个，非零 4 个。另有 1 个缺失项，0 个非数值项。均值 **1.8**，中位数 **2**。按 类别 分为 2 组。\n\n| 类别 | 记录数 | 有效数值 | 缺失 | 非数值 | 零值 | 均值 | 中位数 |\n|---|---:|---:|---:|---:|---:|---:|---:|\n| 甲 | 3 | 3 | 0 | 0 | 1 | 1 | 0 |\n| 乙 | 3 | 2 | 1 | 0 | 0 | 3 | 3 |",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "命中 6 / 6 行 · 均值 1.8 · 统计表",
+        "args": {
+          "filters": [],
+          "groupBy": "类别",
+          "column": "读数",
+          "view": "table"
+        },
+        "output": {
+          "rowCount": 6,
+          "columns": [
+            "编号",
+            "类别",
+            "时间",
+            "读数",
+            "批次"
+          ],
+          "matched": 6,
+          "view": "table",
+          "filters": [],
+          "column": "读数",
+          "count": 5,
+          "missingCount": 1,
+          "nonNumeric": 0,
+          "zeroCount": 1,
+          "min": -2,
+          "max": 5,
+          "mean": 1.8,
+          "q1": 0,
+          "median": 2,
+          "q3": 4,
+          "groupBy": "类别",
+          "groups": [
+            {
+              "label": "甲",
+              "count": 3,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 1,
+              "min": -2,
+              "max": 5,
+              "mean": 1,
+              "q1": -1,
+              "median": 0,
+              "q3": 2.5
+            },
+            {
+              "label": "乙",
+              "count": 2,
+              "missingCount": 1,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 2,
+              "max": 4,
+              "mean": 3,
+              "q1": 2.5,
+              "median": 3,
+              "q3": 3.5
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "table"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 6,
+      "isPreview": false,
+      "filters": [],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "哪些行有缺失值？",
+    "status": 200,
+    "rowsResult": {
+      "title": "缺失 / 非数值明细（共 1 行）",
+      "subtitle": "全表范围 · 共命中 1 / 6 行",
+      "columns": [
+        "编号",
+        "类别",
+        "时间",
+        "读数",
+        "批次"
+      ],
+      "rows": [
+        {
+          "编号": "R04",
+          "类别": "乙",
+          "时间": "2",
+          "读数": "NA",
+          "批次": "B2"
+        }
+      ],
+      "totalMatched": 1,
+      "truncated": false
+    },
+    "preview": false,
+    "sourceName": "demo.csv",
+    "answer": "缺失 / 非数值明细（共 1 行）（全表范围 · 共命中 1 / 6 行），涉及记录包括 `R04`。可在下方明细表中检索或导出 CSV。",
+    "trace": [
+      {
+        "id": "query_rows-1",
+        "name": "query_rows",
+        "tool": "query_rows",
+        "skill": "table-query",
+        "title": "排序与明细查询",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "检出 1 行含缺失/非数值",
+        "args": {
+          "filters": [],
+          "missingOnly": true,
+          "limit": 25
+        },
+        "output": {
+          "columns": [
+            "编号",
+            "类别",
+            "时间",
+            "读数",
+            "批次"
+          ],
+          "rowCount": 6,
+          "totalMatched": 1,
+          "filters": [],
+          "missingOnly": true,
+          "rows": [
+            {
+              "编号": "R04",
+              "类别": "乙",
+              "时间": "2",
+              "读数": "NA",
+              "批次": "B2"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [],
+        "groupBy": "类别",
+        "column": "读数",
+        "view": "table"
+      },
+      "research": {
+        "file": "demo.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "demo.csv",
+      "totalRows": 6,
+      "activeRows": 6,
+      "isPreview": false,
+      "filters": [],
+      "groupBy": "类别",
+      "valueCol": "读数"
+    },
+    "elapsedMs": 3
+  }
+]

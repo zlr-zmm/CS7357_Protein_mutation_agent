@@ -1,0 +1,2779 @@
+[
+  {
+    "text": "比较单点和双点突变的适应度分布",
+    "status": 200,
+    "answer": "所选范围共 423 条记录，包含 3 个零值。fitness 均值为 1.331，中位数为 1.045。\n1 点组  ·  n = 27，均值 1.647，中位数 1.414\n2 点组  ·  n = 396，均值 1.309，中位数 0.998",
+    "preview": false,
+    "partial": false,
+    "state": {
+      "groups": [
+        1,
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram"
+    },
+    "trace": [
+      {
+        "id": "summarize_data-1",
+        "name": "summarize_data",
+        "tool": "summarize_data",
+        "skill": "gb1-summary",
+        "title": "统计分组",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "423 条记录 · 均值 1.331 · 中位数 1.045",
+        "args": {
+          "groups": [
+            1,
+            2
+          ],
+          "view": "histogram"
+        },
+        "output": {
+          "count": 423,
+          "mean": 1.3306457684402517,
+          "median": 1.04531782802,
+          "zeroCount": 3,
+          "groups": [
+            {
+              "n": 1,
+              "count": 27,
+              "mean": 1.647318354172926,
+              "median": 1.41393590647,
+              "zeroCount": 0
+            },
+            {
+              "n": 2,
+              "count": 396,
+              "mean": 1.309054455776661,
+              "median": 0.9975986121175,
+              "zeroCount": 3
+            }
+          ],
+          "histogram": [
+            {
+              "lo": 0,
+              "hi": 0.5,
+              "count": 34
+            },
+            {
+              "lo": 0.5,
+              "hi": 1,
+              "count": 171
+            },
+            {
+              "lo": 1,
+              "hi": 1.5,
+              "count": 89
+            },
+            {
+              "lo": 1.5,
+              "hi": 2,
+              "count": 49
+            },
+            {
+              "lo": 2,
+              "hi": 2.5,
+              "count": 30
+            },
+            {
+              "lo": 2.5,
+              "hi": 3,
+              "count": 15
+            },
+            {
+              "lo": 3,
+              "hi": 3.5,
+              "count": 12
+            },
+            {
+              "lo": 3.5,
+              "hi": 4,
+              "count": 10
+            },
+            {
+              "lo": 4,
+              "hi": 4.5,
+              "count": 9
+            },
+            {
+              "lo": 4.5,
+              "hi": 5,
+              "count": 1
+            },
+            {
+              "lo": 5,
+              "hi": 5.5,
+              "count": 3
+            },
+            {
+              "lo": 5.5,
+              "hi": 6,
+              "count": 0
+            },
+            {
+              "lo": 6,
+              "hi": 6.5,
+              "count": 0
+            },
+            {
+              "lo": 6.5,
+              "hi": 7,
+              "count": 0
+            },
+            {
+              "lo": 7,
+              "hi": 7.5,
+              "count": 0
+            },
+            {
+              "lo": 7.5,
+              "hi": 8,
+              "count": 0
+            },
+            {
+              "lo": 8,
+              "hi": 8.5,
+              "count": 0
+            },
+            {
+              "lo": 8.5,
+              "hi": 9,
+              "count": 0
+            }
+          ],
+          "byGroupBins": [
+            {
+              "n": 1,
+              "counts": [
+                0,
+                7,
+                8,
+                6,
+                2,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "n": 2,
+              "counts": [
+                34,
+                164,
+                81,
+                43,
+                28,
+                15,
+                10,
+                8,
+                9,
+                1,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "displaySummary": true,
+    "resetCamera": false,
+    "summary": {
+      "count": 423,
+      "mean": 1.3306457684402517,
+      "median": 1.04531782802,
+      "zeroCount": 3,
+      "groups": [
+        {
+          "n": 1,
+          "count": 27,
+          "mean": 1.647318354172926,
+          "median": 1.41393590647,
+          "zeroCount": 0
+        },
+        {
+          "n": 2,
+          "count": 396,
+          "mean": 1.309054455776661,
+          "median": 0.9975986121175,
+          "zeroCount": 3
+        }
+      ],
+      "histogram": [
+        {
+          "lo": 0,
+          "hi": 0.5,
+          "count": 34
+        },
+        {
+          "lo": 0.5,
+          "hi": 1,
+          "count": 171
+        },
+        {
+          "lo": 1,
+          "hi": 1.5,
+          "count": 89
+        },
+        {
+          "lo": 1.5,
+          "hi": 2,
+          "count": 49
+        },
+        {
+          "lo": 2,
+          "hi": 2.5,
+          "count": 30
+        },
+        {
+          "lo": 2.5,
+          "hi": 3,
+          "count": 15
+        },
+        {
+          "lo": 3,
+          "hi": 3.5,
+          "count": 12
+        },
+        {
+          "lo": 3.5,
+          "hi": 4,
+          "count": 10
+        },
+        {
+          "lo": 4,
+          "hi": 4.5,
+          "count": 9
+        },
+        {
+          "lo": 4.5,
+          "hi": 5,
+          "count": 1
+        },
+        {
+          "lo": 5,
+          "hi": 5.5,
+          "count": 3
+        },
+        {
+          "lo": 5.5,
+          "hi": 6,
+          "count": 0
+        },
+        {
+          "lo": 6,
+          "hi": 6.5,
+          "count": 0
+        },
+        {
+          "lo": 6.5,
+          "hi": 7,
+          "count": 0
+        },
+        {
+          "lo": 7,
+          "hi": 7.5,
+          "count": 0
+        },
+        {
+          "lo": 7.5,
+          "hi": 8,
+          "count": 0
+        },
+        {
+          "lo": 8,
+          "hi": 8.5,
+          "count": 0
+        },
+        {
+          "lo": 8.5,
+          "hi": 9,
+          "count": 0
+        }
+      ],
+      "byGroupBins": [
+        {
+          "n": 1,
+          "counts": [
+            0,
+            7,
+            8,
+            6,
+            2,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "n": 2,
+          "counts": [
+            34,
+            164,
+            81,
+            43,
+            28,
+            15,
+            10,
+            8,
+            9,
+            1,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 423,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 1, 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "只看双点突变且排除零值，画箱线图",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 393,
+      "view": "box",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        },
+        {
+          "column": "fitness",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "column": "fitness",
+      "count": 393,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": 0.00109051724726,
+      "max": 5.3907325057,
+      "mean": 1.319047237881826,
+      "q1": 0.654597448438,
+      "median": 1.02134827595,
+      "q3": 1.71213096161,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 393,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 5.3907325057,
+          "mean": 1.319047237881826,
+          "q1": 0.654597448438,
+          "median": 1.02134827595,
+          "q3": 1.71213096161
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 393,
+      "view": "box",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        },
+        {
+          "column": "fitness",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "column": "fitness",
+      "count": 393,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": 0.00109051724726,
+      "max": 5.3907325057,
+      "mean": 1.319047237881826,
+      "q1": 0.654597448438,
+      "median": 1.02134827595,
+      "q3": 1.71213096161,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 393,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 5.3907325057,
+          "mean": 1.319047237881826,
+          "q1": 0.654597448438,
+          "median": 1.02134827595,
+          "q3": 1.71213096161
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **393** 行。fitness 有 393 个有效数值，其中零值 0 个，非零 393 个。另有 0 个缺失项，0 个非数值项。均值 **1.31905**，中位数 **1.02135**。按 n\\_mutations 分为 1 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "命中 393 / 8733 行 · 均值 1.31905 · 箱线图",
+        "args": {
+          "column": "fitness",
+          "groupBy": "n_mutations",
+          "view": "box",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            },
+            {
+              "column": "fitness",
+              "op": "ne",
+              "value": 0
+            }
+          ]
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 393,
+          "view": "box",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            },
+            {
+              "column": "fitness",
+              "op": "ne",
+              "value": 0
+            }
+          ],
+          "column": "fitness",
+          "count": 393,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00109051724726,
+          "max": 5.3907325057,
+          "mean": 1.319047237881826,
+          "q1": 0.654597448438,
+          "median": 1.02134827595,
+          "q3": 1.71213096161,
+          "groupBy": "n_mutations",
+          "groups": [
+            {
+              "label": "2",
+              "count": 393,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00109051724726,
+              "max": 5.3907325057,
+              "mean": 1.319047237881826,
+              "q1": 0.654597448438,
+              "median": 1.02134827595,
+              "q3": 1.71213096161
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "n_mutations",
+        "view": "box",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          },
+          {
+            "column": "fitness",
+            "op": "ne",
+            "value": 0
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 393,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        },
+        {
+          "label": "fitness ≠ 0",
+          "column": "fitness",
+          "op": "ne",
+          "value": 0
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 3
+  },
+  {
+    "text": "只看三点组，保持原范围不变",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 2490,
+      "view": "box",
+      "filters": [
+        {
+          "column": "fitness",
+          "op": "ne",
+          "value": 0
+        },
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "3"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 2490,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 0,
+      "min": 0.00042559524039,
+      "max": 6.27494649523,
+      "mean": 1.3057556219522233,
+      "q1": 0.58836827780875,
+      "median": 1.02524894002,
+      "q3": 1.8160823535300001,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "3",
+          "count": 2490,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00042559524039,
+          "max": 6.27494649523,
+          "mean": 1.3057556219522233,
+          "q1": 0.58836827780875,
+          "median": 1.02524894002,
+          "q3": 1.8160823535300001
+        }
+      ]
+    },
+    "preview": true,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **2490** 行。fitness 有 2490 个有效数值，其中零值 0 个，非零 2490 个。另有 0 个缺失项，0 个非数值项。均值 **1.30576**，中位数 **1.02525**。按 n\\_mutations 分为 1 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 3,
+        "summary": "命中 2490 / 8733 行 · 均值 1.30576 · 箱线图",
+        "args": {
+          "column": "fitness",
+          "groupBy": "n_mutations",
+          "view": "box",
+          "filters": [
+            {
+              "column": "fitness",
+              "op": "ne",
+              "value": 0
+            },
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "3"
+              ]
+            }
+          ]
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 2490,
+          "view": "box",
+          "filters": [
+            {
+              "column": "fitness",
+              "op": "ne",
+              "value": 0
+            },
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "3"
+              ]
+            }
+          ],
+          "column": "fitness",
+          "count": 2490,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00042559524039,
+          "max": 6.27494649523,
+          "mean": 1.3057556219522233,
+          "q1": 0.58836827780875,
+          "median": 1.02524894002,
+          "q3": 1.8160823535300001,
+          "groupBy": "n_mutations",
+          "groups": [
+            {
+              "label": "3",
+              "count": 2490,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00042559524039,
+              "max": 6.27494649523,
+              "mean": 1.3057556219522233,
+              "q1": 0.58836827780875,
+              "median": 1.02524894002,
+              "q3": 1.8160823535300001
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "n_mutations",
+        "view": "box",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          },
+          {
+            "column": "fitness",
+            "op": "ne",
+            "value": 0
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 2490,
+      "isPreview": true,
+      "filters": [
+        {
+          "label": "fitness ≠ 0",
+          "column": "fitness",
+          "op": "ne",
+          "value": 0
+        },
+        {
+          "label": "n_mutations 属于 3",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "3"
+          ]
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "notice": "本轮仅查看计算结果，之前的筛选和导出范围保持不变。",
+    "elapsedMs": 5
+  },
+  {
+    "text": "恢复零值，换成表格",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "table",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "table",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **396** 行。fitness 有 396 个有效数值，其中零值 3 个，非零 393 个。另有 0 个缺失项，0 个非数值项。均值 **1.30905**，中位数 **0.997599**。按 n\\_mutations 分为 1 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "命中 396 / 8733 行 · 均值 1.30905 · 统计表",
+        "args": {
+          "column": "fitness",
+          "groupBy": "n_mutations",
+          "view": "table",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ]
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 396,
+          "view": "table",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "column": "fitness",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999,
+          "groupBy": "n_mutations",
+          "groups": [
+            {
+              "label": "2",
+              "count": 396,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 3,
+              "min": 0,
+              "max": 5.3907325057,
+              "mean": 1.3090544557766608,
+              "q1": 0.6475230106552501,
+              "median": 0.9975986121175,
+              "q3": 1.7090887506799999
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "n_mutations",
+        "view": "table",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "按第 40 位不同残基分组统计，显示箱线图",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "box",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "site_40",
+      "groups": [
+        {
+          "label": "F",
+          "count": 28,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00297377940121,
+          "max": 4.03362409223,
+          "mean": 1.8462339514440396,
+          "q1": 0.94908508497,
+          "median": 1.40006934038,
+          "q3": 2.8976493092149997
+        },
+        {
+          "label": "H",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.60037301911,
+          "max": 4.77448984763,
+          "mean": 1.9245339767644,
+          "q1": 1.24635790146,
+          "median": 1.56704167512,
+          "q3": 2.7888749214
+        },
+        {
+          "label": "W",
+          "count": 28,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.547180758346,
+          "max": 5.3907325057,
+          "mean": 2.1563230226610357,
+          "q1": 1.083850693695,
+          "median": 1.90348842827,
+          "q3": 3.1999655770824997
+        },
+        {
+          "label": "Y",
+          "count": 28,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.522347225039,
+          "max": 5.07529943739,
+          "mean": 2.4693476273494284,
+          "q1": 1.4075993107575,
+          "median": 2.404542577475,
+          "q3": 3.627960551135
+        },
+        {
+          "label": "A",
+          "count": 21,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.517661610436,
+          "max": 2.80027310747,
+          "mean": 1.276878559216,
+          "q1": 0.583695990801,
+          "median": 1.10536905358,
+          "q3": 1.75153255202
+        },
+        {
+          "label": "C",
+          "count": 19,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.532414753828,
+          "max": 1.62583483553,
+          "mean": 0.9838065101363158,
+          "q1": 0.6701455178365,
+          "median": 0.858607997827,
+          "q3": 1.4433749439699999
+        },
+        {
+          "label": "D",
+          "count": 69,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 4.15798312534,
+          "mean": 0.9103520140815338,
+          "q1": 0.0758102840967,
+          "median": 0.835986365771,
+          "q3": 1.21617148777
+        },
+        {
+          "label": "I",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.537402860496,
+          "max": 1.95393139281,
+          "mean": 1.0881835085291,
+          "q1": 0.68799711027175,
+          "median": 0.9323233833010001,
+          "q3": 1.3760561509225
+        },
+        {
+          "label": "K",
+          "count": 16,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.504541738831,
+          "max": 1.85874448695,
+          "mean": 1.0199167335141874,
+          "q1": 0.6616976207275,
+          "median": 0.8863829046589999,
+          "q3": 1.3309143132624999
+        },
+        {
+          "label": "N",
+          "count": 17,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00695642981754,
+          "max": 2.83385557083,
+          "mean": 1.334943386910267,
+          "q1": 0.868053688418,
+          "median": 1.06941444029,
+          "q3": 1.77821080241
+        },
+        {
+          "label": "R",
+          "count": 22,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0706056460872,
+          "max": 2.37353698727,
+          "mean": 1.124992288548068,
+          "q1": 0.69290195237575,
+          "median": 0.9488318099365001,
+          "q3": 1.650267277315
+        },
+        {
+          "label": "S",
+          "count": 23,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.155692308532,
+          "max": 2.77022779271,
+          "mean": 1.2140880313234783,
+          "q1": 0.628687624346,
+          "median": 1.00204197435,
+          "q3": 1.71235146803
+        },
+        {
+          "label": "V",
+          "count": 24,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00405049263268,
+          "max": 1.97187732545,
+          "mean": 1.027965029897695,
+          "q1": 0.5952153179255,
+          "median": 0.96171321553,
+          "q3": 1.340656817875
+        },
+        {
+          "label": "T",
+          "count": 13,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.234168286052,
+          "max": 1.27713217063,
+          "mean": 0.770230043851923,
+          "q1": 0.596956373201,
+          "median": 0.636614818247,
+          "q3": 1.04531782802
+        },
+        {
+          "label": "M",
+          "count": 9,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.557579632636,
+          "max": 1.76140494147,
+          "mean": 0.9234671382982221,
+          "q1": 0.721343702065,
+          "median": 0.875806518132,
+          "q3": 0.93996734741
+        },
+        {
+          "label": "Q",
+          "count": 11,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.404014349663,
+          "max": 1.63600130081,
+          "mean": 0.8588526682639092,
+          "q1": 0.6043071612135,
+          "median": 0.877066671396,
+          "q3": 0.994490779897
+        },
+        {
+          "label": "E",
+          "count": 5,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.501986326558,
+          "max": 1.06686201292,
+          "mean": 0.6735830333216,
+          "q1": 0.505034033267,
+          "median": 0.608824456835,
+          "q3": 0.685208337028
+        },
+        {
+          "label": "G",
+          "count": 9,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0394513891016,
+          "max": 0.779673952424,
+          "mean": 0.5352981490466,
+          "q1": 0.534111113991,
+          "median": 0.676366939131,
+          "q3": 0.731433635403
+        },
+        {
+          "label": "L",
+          "count": 5,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.546493281653,
+          "max": 0.840960869751,
+          "mean": 0.6862889598880001,
+          "q1": 0.633003530646,
+          "median": 0.704785718086,
+          "q3": 0.706201399304
+        },
+        {
+          "label": "P",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00265584626755,
+          "max": 1.71213096161,
+          "mean": 0.8069537691286375,
+          "q1": 0.5361028427401375,
+          "median": 0.7565141343185,
+          "q3": 1.027365060707
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "box",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "site_40",
+      "groups": [
+        {
+          "label": "F",
+          "count": 28,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00297377940121,
+          "max": 4.03362409223,
+          "mean": 1.8462339514440396,
+          "q1": 0.94908508497,
+          "median": 1.40006934038,
+          "q3": 2.8976493092149997
+        },
+        {
+          "label": "H",
+          "count": 25,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.60037301911,
+          "max": 4.77448984763,
+          "mean": 1.9245339767644,
+          "q1": 1.24635790146,
+          "median": 1.56704167512,
+          "q3": 2.7888749214
+        },
+        {
+          "label": "W",
+          "count": 28,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.547180758346,
+          "max": 5.3907325057,
+          "mean": 2.1563230226610357,
+          "q1": 1.083850693695,
+          "median": 1.90348842827,
+          "q3": 3.1999655770824997
+        },
+        {
+          "label": "Y",
+          "count": 28,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.522347225039,
+          "max": 5.07529943739,
+          "mean": 2.4693476273494284,
+          "q1": 1.4075993107575,
+          "median": 2.404542577475,
+          "q3": 3.627960551135
+        },
+        {
+          "label": "A",
+          "count": 21,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.517661610436,
+          "max": 2.80027310747,
+          "mean": 1.276878559216,
+          "q1": 0.583695990801,
+          "median": 1.10536905358,
+          "q3": 1.75153255202
+        },
+        {
+          "label": "C",
+          "count": 19,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.532414753828,
+          "max": 1.62583483553,
+          "mean": 0.9838065101363158,
+          "q1": 0.6701455178365,
+          "median": 0.858607997827,
+          "q3": 1.4433749439699999
+        },
+        {
+          "label": "D",
+          "count": 69,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 4.15798312534,
+          "mean": 0.9103520140815338,
+          "q1": 0.0758102840967,
+          "median": 0.835986365771,
+          "q3": 1.21617148777
+        },
+        {
+          "label": "I",
+          "count": 20,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.537402860496,
+          "max": 1.95393139281,
+          "mean": 1.0881835085291,
+          "q1": 0.68799711027175,
+          "median": 0.9323233833010001,
+          "q3": 1.3760561509225
+        },
+        {
+          "label": "K",
+          "count": 16,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.504541738831,
+          "max": 1.85874448695,
+          "mean": 1.0199167335141874,
+          "q1": 0.6616976207275,
+          "median": 0.8863829046589999,
+          "q3": 1.3309143132624999
+        },
+        {
+          "label": "N",
+          "count": 17,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00695642981754,
+          "max": 2.83385557083,
+          "mean": 1.334943386910267,
+          "q1": 0.868053688418,
+          "median": 1.06941444029,
+          "q3": 1.77821080241
+        },
+        {
+          "label": "R",
+          "count": 22,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0706056460872,
+          "max": 2.37353698727,
+          "mean": 1.124992288548068,
+          "q1": 0.69290195237575,
+          "median": 0.9488318099365001,
+          "q3": 1.650267277315
+        },
+        {
+          "label": "S",
+          "count": 23,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.155692308532,
+          "max": 2.77022779271,
+          "mean": 1.2140880313234783,
+          "q1": 0.628687624346,
+          "median": 1.00204197435,
+          "q3": 1.71235146803
+        },
+        {
+          "label": "V",
+          "count": 24,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00405049263268,
+          "max": 1.97187732545,
+          "mean": 1.027965029897695,
+          "q1": 0.5952153179255,
+          "median": 0.96171321553,
+          "q3": 1.340656817875
+        },
+        {
+          "label": "T",
+          "count": 13,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.234168286052,
+          "max": 1.27713217063,
+          "mean": 0.770230043851923,
+          "q1": 0.596956373201,
+          "median": 0.636614818247,
+          "q3": 1.04531782802
+        },
+        {
+          "label": "M",
+          "count": 9,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.557579632636,
+          "max": 1.76140494147,
+          "mean": 0.9234671382982221,
+          "q1": 0.721343702065,
+          "median": 0.875806518132,
+          "q3": 0.93996734741
+        },
+        {
+          "label": "Q",
+          "count": 11,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.404014349663,
+          "max": 1.63600130081,
+          "mean": 0.8588526682639092,
+          "q1": 0.6043071612135,
+          "median": 0.877066671396,
+          "q3": 0.994490779897
+        },
+        {
+          "label": "E",
+          "count": 5,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.501986326558,
+          "max": 1.06686201292,
+          "mean": 0.6735830333216,
+          "q1": 0.505034033267,
+          "median": 0.608824456835,
+          "q3": 0.685208337028
+        },
+        {
+          "label": "G",
+          "count": 9,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.0394513891016,
+          "max": 0.779673952424,
+          "mean": 0.5352981490466,
+          "q1": 0.534111113991,
+          "median": 0.676366939131,
+          "q3": 0.731433635403
+        },
+        {
+          "label": "L",
+          "count": 5,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.546493281653,
+          "max": 0.840960869751,
+          "mean": 0.6862889598880001,
+          "q1": 0.633003530646,
+          "median": 0.704785718086,
+          "q3": 0.706201399304
+        },
+        {
+          "label": "P",
+          "count": 4,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.00265584626755,
+          "max": 1.71213096161,
+          "mean": 0.8069537691286375,
+          "q1": 0.5361028427401375,
+          "median": 0.7565141343185,
+          "q3": 1.027365060707
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **396** 行。fitness 有 396 个有效数值，其中零值 3 个，非零 393 个。另有 0 个缺失项，0 个非数值项。均值 **1.30905**，中位数 **0.997599**。按 site\\_40 分为 20 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "命中 396 / 8733 行 · 均值 1.30905 · 箱线图",
+        "args": {
+          "column": "fitness",
+          "groupBy": "site_40",
+          "view": "box",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ]
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 396,
+          "view": "box",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "column": "fitness",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999,
+          "groupBy": "site_40",
+          "groups": [
+            {
+              "label": "F",
+              "count": 28,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00297377940121,
+              "max": 4.03362409223,
+              "mean": 1.8462339514440396,
+              "q1": 0.94908508497,
+              "median": 1.40006934038,
+              "q3": 2.8976493092149997
+            },
+            {
+              "label": "H",
+              "count": 25,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.60037301911,
+              "max": 4.77448984763,
+              "mean": 1.9245339767644,
+              "q1": 1.24635790146,
+              "median": 1.56704167512,
+              "q3": 2.7888749214
+            },
+            {
+              "label": "W",
+              "count": 28,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.547180758346,
+              "max": 5.3907325057,
+              "mean": 2.1563230226610357,
+              "q1": 1.083850693695,
+              "median": 1.90348842827,
+              "q3": 3.1999655770824997
+            },
+            {
+              "label": "Y",
+              "count": 28,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.522347225039,
+              "max": 5.07529943739,
+              "mean": 2.4693476273494284,
+              "q1": 1.4075993107575,
+              "median": 2.404542577475,
+              "q3": 3.627960551135
+            },
+            {
+              "label": "A",
+              "count": 21,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.517661610436,
+              "max": 2.80027310747,
+              "mean": 1.276878559216,
+              "q1": 0.583695990801,
+              "median": 1.10536905358,
+              "q3": 1.75153255202
+            },
+            {
+              "label": "C",
+              "count": 19,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.532414753828,
+              "max": 1.62583483553,
+              "mean": 0.9838065101363158,
+              "q1": 0.6701455178365,
+              "median": 0.858607997827,
+              "q3": 1.4433749439699999
+            },
+            {
+              "label": "D",
+              "count": 69,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 3,
+              "min": 0,
+              "max": 4.15798312534,
+              "mean": 0.9103520140815338,
+              "q1": 0.0758102840967,
+              "median": 0.835986365771,
+              "q3": 1.21617148777
+            },
+            {
+              "label": "I",
+              "count": 20,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.537402860496,
+              "max": 1.95393139281,
+              "mean": 1.0881835085291,
+              "q1": 0.68799711027175,
+              "median": 0.9323233833010001,
+              "q3": 1.3760561509225
+            },
+            {
+              "label": "K",
+              "count": 16,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.504541738831,
+              "max": 1.85874448695,
+              "mean": 1.0199167335141874,
+              "q1": 0.6616976207275,
+              "median": 0.8863829046589999,
+              "q3": 1.3309143132624999
+            },
+            {
+              "label": "N",
+              "count": 17,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00695642981754,
+              "max": 2.83385557083,
+              "mean": 1.334943386910267,
+              "q1": 0.868053688418,
+              "median": 1.06941444029,
+              "q3": 1.77821080241
+            },
+            {
+              "label": "R",
+              "count": 22,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0706056460872,
+              "max": 2.37353698727,
+              "mean": 1.124992288548068,
+              "q1": 0.69290195237575,
+              "median": 0.9488318099365001,
+              "q3": 1.650267277315
+            },
+            {
+              "label": "S",
+              "count": 23,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.155692308532,
+              "max": 2.77022779271,
+              "mean": 1.2140880313234783,
+              "q1": 0.628687624346,
+              "median": 1.00204197435,
+              "q3": 1.71235146803
+            },
+            {
+              "label": "V",
+              "count": 24,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00405049263268,
+              "max": 1.97187732545,
+              "mean": 1.027965029897695,
+              "q1": 0.5952153179255,
+              "median": 0.96171321553,
+              "q3": 1.340656817875
+            },
+            {
+              "label": "T",
+              "count": 13,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.234168286052,
+              "max": 1.27713217063,
+              "mean": 0.770230043851923,
+              "q1": 0.596956373201,
+              "median": 0.636614818247,
+              "q3": 1.04531782802
+            },
+            {
+              "label": "M",
+              "count": 9,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.557579632636,
+              "max": 1.76140494147,
+              "mean": 0.9234671382982221,
+              "q1": 0.721343702065,
+              "median": 0.875806518132,
+              "q3": 0.93996734741
+            },
+            {
+              "label": "Q",
+              "count": 11,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.404014349663,
+              "max": 1.63600130081,
+              "mean": 0.8588526682639092,
+              "q1": 0.6043071612135,
+              "median": 0.877066671396,
+              "q3": 0.994490779897
+            },
+            {
+              "label": "E",
+              "count": 5,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.501986326558,
+              "max": 1.06686201292,
+              "mean": 0.6735830333216,
+              "q1": 0.505034033267,
+              "median": 0.608824456835,
+              "q3": 0.685208337028
+            },
+            {
+              "label": "G",
+              "count": 9,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.0394513891016,
+              "max": 0.779673952424,
+              "mean": 0.5352981490466,
+              "q1": 0.534111113991,
+              "median": 0.676366939131,
+              "q3": 0.731433635403
+            },
+            {
+              "label": "L",
+              "count": 5,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.546493281653,
+              "max": 0.840960869751,
+              "mean": 0.6862889598880001,
+              "q1": 0.633003530646,
+              "median": 0.704785718086,
+              "q3": 0.706201399304
+            },
+            {
+              "label": "P",
+              "count": 4,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.00265584626755,
+              "max": 1.71213096161,
+              "mean": 0.8069537691286375,
+              "q1": 0.5361028427401375,
+              "median": 0.7565141343185,
+              "q3": 1.027365060707
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "site_40",
+        "view": "box",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "site_40",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "课程表是否收录 VDGV 和 ADGV？",
+    "status": 200,
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "在原表中匹配到 1 行。\n\n未收录的标识为 ADGV，不能记作零值。\n\n| variant | fitness | n\\_mutations |\n|---|---|---|\n| VDGV | 1.0 | 0 |",
+    "trace": [
+      {
+        "id": "lookup_rows-1",
+        "name": "lookup_rows",
+        "tool": "lookup_rows",
+        "skill": "table-lookup",
+        "title": "核对已有记录",
+        "status": "ok",
+        "durationMs": 0,
+        "summary": "命中 1 行 · 未收录 1 项",
+        "args": {
+          "idColumn": "variant",
+          "ids": [
+            "VDGV",
+            "ADGV"
+          ]
+        },
+        "output": {
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations"
+          ],
+          "idColumn": "variant",
+          "matched": 1,
+          "rows": [
+            [
+              "VDGV",
+              "1.0",
+              "0"
+            ]
+          ],
+          "truncated": false,
+          "missing": [
+            "ADGV"
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        2
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "column": "fitness",
+        "groupBy": "site_40",
+        "view": "box",
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    "scope": {
+      "dataset": "GB1 内置 (gb1_course.csv)",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "site_40",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 2
+  },
+  {
+    "text": "按 n_mutations 分组统计 fitness",
+    "status": 200,
+    "filename": "gb1_course.csv",
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 8733,
+      "view": "table",
+      "filters": [],
+      "column": "fitness",
+      "count": 8733,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 574,
+      "min": 0,
+      "max": 8.76196565571,
+      "mean": 1.1155379152311058,
+      "q1": 0.00751599638422,
+      "median": 0.784853487248,
+      "q3": 1.65126749862,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "0",
+          "count": 1,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 1,
+          "max": 1,
+          "mean": 1,
+          "q1": 1,
+          "median": 1,
+          "q3": 1
+        },
+        {
+          "label": "1",
+          "count": 27,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.585648853727,
+          "max": 3.90146075608,
+          "mean": 1.647318354172926,
+          "q1": 1.0004170303865,
+          "median": 1.41393590647,
+          "q3": 1.892927524955
+        },
+        {
+          "label": "2",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999
+        },
+        {
+          "label": "3",
+          "count": 2566,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 76,
+          "min": 0,
+          "max": 6.27494649523,
+          "mean": 1.2670816440611987,
+          "q1": 0.56575488391925,
+          "median": 0.9931474380975001,
+          "q3": 1.784695745455
+        },
+        {
+          "label": "4",
+          "count": 5743,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 495,
+          "min": 0,
+          "max": 8.76196565571,
+          "mean": 1.0320038229151982,
+          "q1": 0.00402325515708,
+          "median": 0.657719744883,
+          "q3": 1.56676497758
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 8733,
+      "view": "table",
+      "filters": [],
+      "column": "fitness",
+      "count": 8733,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 574,
+      "min": 0,
+      "max": 8.76196565571,
+      "mean": 1.1155379152311058,
+      "q1": 0.00751599638422,
+      "median": 0.784853487248,
+      "q3": 1.65126749862,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "0",
+          "count": 1,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 1,
+          "max": 1,
+          "mean": 1,
+          "q1": 1,
+          "median": 1,
+          "q3": 1
+        },
+        {
+          "label": "1",
+          "count": 27,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 0,
+          "min": 0.585648853727,
+          "max": 3.90146075608,
+          "mean": 1.647318354172926,
+          "q1": 1.0004170303865,
+          "median": 1.41393590647,
+          "q3": 1.892927524955
+        },
+        {
+          "label": "2",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999
+        },
+        {
+          "label": "3",
+          "count": 2566,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 76,
+          "min": 0,
+          "max": 6.27494649523,
+          "mean": 1.2670816440611987,
+          "q1": 0.56575488391925,
+          "median": 0.9931474380975001,
+          "q3": 1.784695745455
+        },
+        {
+          "label": "4",
+          "count": 5743,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 495,
+          "min": 0,
+          "max": 8.76196565571,
+          "mean": 1.0320038229151982,
+          "q1": 0.00402325515708,
+          "median": 0.657719744883,
+          "q3": 1.56676497758
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **8733** 行。fitness 有 8733 个有效数值，其中零值 574 个，非零 8159 个。另有 0 个缺失项，0 个非数值项。均值 **1.11554**，中位数 **0.784853**。按 n\\_mutations 分为 5 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 6,
+        "summary": "命中 8733 / 8733 行 · 均值 1.11554 · 统计表",
+        "args": {
+          "filters": [],
+          "groupBy": "n_mutations",
+          "column": "fitness",
+          "view": "table"
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 8733,
+          "view": "table",
+          "filters": [],
+          "column": "fitness",
+          "count": 8733,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 574,
+          "min": 0,
+          "max": 8.76196565571,
+          "mean": 1.1155379152311058,
+          "q1": 0.00751599638422,
+          "median": 0.784853487248,
+          "q3": 1.65126749862,
+          "groupBy": "n_mutations",
+          "groups": [
+            {
+              "label": "0",
+              "count": 1,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 1,
+              "max": 1,
+              "mean": 1,
+              "q1": 1,
+              "median": 1,
+              "q3": 1
+            },
+            {
+              "label": "1",
+              "count": 27,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 0,
+              "min": 0.585648853727,
+              "max": 3.90146075608,
+              "mean": 1.647318354172926,
+              "q1": 1.0004170303865,
+              "median": 1.41393590647,
+              "q3": 1.892927524955
+            },
+            {
+              "label": "2",
+              "count": 396,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 3,
+              "min": 0,
+              "max": 5.3907325057,
+              "mean": 1.3090544557766608,
+              "q1": 0.6475230106552501,
+              "median": 0.9975986121175,
+              "q3": 1.7090887506799999
+            },
+            {
+              "label": "3",
+              "count": 2566,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 76,
+              "min": 0,
+              "max": 6.27494649523,
+              "mean": 1.2670816440611987,
+              "q1": 0.56575488391925,
+              "median": 0.9931474380975001,
+              "q3": 1.784695745455
+            },
+            {
+              "label": "4",
+              "count": 5743,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 495,
+              "min": 0,
+              "max": 8.76196565571,
+              "mean": 1.0320038229151982,
+              "q1": 0.00402325515708,
+              "median": 0.657719744883,
+              "q3": 1.56676497758
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [],
+        "groupBy": "n_mutations",
+        "column": "fitness",
+        "view": "table"
+      },
+      "research": {
+        "file": "gb1_course.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "gb1_course.csv",
+      "totalRows": 8733,
+      "activeRows": 8733,
+      "isPreview": false,
+      "filters": [],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 10
+  },
+  {
+    "text": "只看双点突变",
+    "status": 200,
+    "table": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "table",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999
+        }
+      ]
+    },
+    "activeTable": {
+      "rowCount": 8733,
+      "columns": [
+        "variant",
+        "fitness",
+        "n_mutations",
+        "site_39",
+        "site_40",
+        "site_41",
+        "site_54"
+      ],
+      "matched": 396,
+      "view": "table",
+      "filters": [
+        {
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "column": "fitness",
+      "count": 396,
+      "missingCount": 0,
+      "nonNumeric": 0,
+      "zeroCount": 3,
+      "min": 0,
+      "max": 5.3907325057,
+      "mean": 1.3090544557766608,
+      "q1": 0.6475230106552501,
+      "median": 0.9975986121175,
+      "q3": 1.7090887506799999,
+      "groupBy": "n_mutations",
+      "groups": [
+        {
+          "label": "2",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999
+        }
+      ]
+    },
+    "preview": false,
+    "sourceName": "gb1_course.csv",
+    "answer": "当前结果共 **396** 行。fitness 有 396 个有效数值，其中零值 3 个，非零 393 个。另有 0 个缺失项，0 个非数值项。均值 **1.30905**，中位数 **0.997599**。按 n\\_mutations 分为 1 组。",
+    "trace": [
+      {
+        "id": "analyze_table-1",
+        "name": "analyze_table",
+        "tool": "analyze_table",
+        "skill": "table-analysis",
+        "title": "分析表格",
+        "status": "ok",
+        "durationMs": 1,
+        "summary": "命中 396 / 8733 行 · 均值 1.30905 · 统计表",
+        "args": {
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "groupBy": "n_mutations",
+          "column": "fitness",
+          "view": "table"
+        },
+        "output": {
+          "rowCount": 8733,
+          "columns": [
+            "variant",
+            "fitness",
+            "n_mutations",
+            "site_39",
+            "site_40",
+            "site_41",
+            "site_54"
+          ],
+          "matched": 396,
+          "view": "table",
+          "filters": [
+            {
+              "column": "n_mutations",
+              "op": "in",
+              "value": [
+                "2"
+              ]
+            }
+          ],
+          "column": "fitness",
+          "count": 396,
+          "missingCount": 0,
+          "nonNumeric": 0,
+          "zeroCount": 3,
+          "min": 0,
+          "max": 5.3907325057,
+          "mean": 1.3090544557766608,
+          "q1": 0.6475230106552501,
+          "median": 0.9975986121175,
+          "q3": 1.7090887506799999,
+          "groupBy": "n_mutations",
+          "groups": [
+            {
+              "label": "2",
+              "count": 396,
+              "missingCount": 0,
+              "nonNumeric": 0,
+              "zeroCount": 3,
+              "min": 0,
+              "max": 5.3907325057,
+              "mean": 1.3090544557766608,
+              "q1": 0.6475230106552501,
+              "median": 0.9975986121175,
+              "q3": 1.7090887506799999
+            }
+          ]
+        }
+      }
+    ],
+    "mode": "本地规则",
+    "state": {
+      "groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ],
+      "view": "histogram",
+      "analysis": {
+        "filters": [
+          {
+            "column": "n_mutations",
+            "op": "in",
+            "value": [
+              "2"
+            ]
+          }
+        ],
+        "groupBy": "n_mutations",
+        "column": "fitness",
+        "view": "table"
+      },
+      "research": {
+        "file": "gb1_course.csv",
+        "chain": "",
+        "sites": [],
+        "candidates": []
+      }
+    },
+    "scope": {
+      "dataset": "gb1_course.csv",
+      "totalRows": 8733,
+      "activeRows": 396,
+      "isPreview": false,
+      "filters": [
+        {
+          "label": "n_mutations 属于 2",
+          "column": "n_mutations",
+          "op": "in",
+          "value": [
+            "2"
+          ]
+        }
+      ],
+      "groupBy": "n_mutations",
+      "valueCol": "fitness",
+      "sites": [
+        39,
+        40,
+        41,
+        54
+      ]
+    },
+    "elapsedMs": 3
+  }
+]

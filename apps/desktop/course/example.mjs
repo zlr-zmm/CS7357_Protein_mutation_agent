@@ -122,12 +122,18 @@ function parseSelection(text, allowed) {
   return values;
 }
 
+export function wantsReport(text) {
+  const prompt = text.replace(/\s+/g, '');
+  if (/(?:不要|不用|无需|别|不必|不)(?:生成|导出|写|下载|输出)?(?:分析|统计)?(?:报告|摘要|小结|report)/i.test(prompt))
+    return false;
+  // “报告均值” asks for a number. “生成报告” asks for a document.
+  return /(?:生成|导出|下载|撰写|写|保存|输出|整理).{0,12}(?:报告|摘要|小结|report)|分析报告|统计报告|报告(?:文件|文档|[，。？！,.?!]|$)|摘要|小结|\breport\b/i.test(prompt);
+}
+
 export function route(text, state) {
   const prompt = normalizeCommand(text);
   const audit = /质量|核[查对验]|缺失|重复|检查|来源|数据集|完整性|审计|多少行|audit/.test(prompt);
-  const report =
-    /报告|导出|摘要|小结|report/.test(prompt) &&
-    !/(?:不要|不用|无需|别)(?:生成|导出|写)?报告/.test(prompt);
+  const report = wantsReport(prompt) || /^导出$/.test(prompt);
   let { groups, view, sites } = state;
   let summary = false,
     structure = false,
@@ -198,7 +204,12 @@ export function route(text, state) {
   }
   const plan = [];
   if (audit) plan.push({ name: 'audit_data', args: {} });
-  if (summary) plan.push({ name: 'summarize_data', args: { groups, view } });
+  if (summary) {
+    const numbersOnly =
+      /多少|几条|几个|样本量|均值|中位数|平均值/.test(prompt) &&
+      !report && !/比较|对比|分布|画|图表|表格|显示|只看|再加|去掉|恢复|切换|换成|筛选/.test(prompt);
+    plan.push({ name: 'summarize_data', args: { groups, view: numbersOnly ? 'text' : view } });
+  }
   if (structure) plan.push({ name: 'show_reference', args: { sites, resetCamera } });
   if (report) plan.push({ name: 'make_report', args: {} });
   return plan;
