@@ -23,9 +23,9 @@ const emit = defineEmits<{
         <Icon name="database" size="sm" />
         <strong>{{ scope.dataset }}</strong>
       </span>
-      <span class="scope-count" :class="{ filtered: scope.activeRows < scope.totalRows }">
+      <span class="scope-count" :class="{ filtered: scope.activeRows !== scope.totalRows }">
         {{
-          scope.activeRows < scope.totalRows
+          scope.multiple ? `当前 ${numberText(scope.activeRows)} 行` : scope.activeRows !== scope.totalRows
             ? `当前 ${numberText(scope.activeRows)} / ${numberText(scope.totalRows)} 行`
             : `全表 ${numberText(scope.totalRows)} 行`
         }}

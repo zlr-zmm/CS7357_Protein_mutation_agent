@@ -28,6 +28,7 @@ type Data = Record<string, unknown>;
 type CourseTool = ToolDescription & {
   title?: string;
   oncePerTurn?: boolean;
+  finalAnswer?: (output: Data) => string | undefined;
   summarize?: (args: Data, output: Data) => string;
   execute: (args: Data) => Promise<Data>;
 };
@@ -291,6 +292,8 @@ export async function runTurn({
   }));
   const reads = new Map<string, Promise<Data>>();
   let progress = true;
+  let singleTool = false;
+  let computedAnswer: string | undefined;
   const lastToolOutputs = new Map<string, { args: Data; output: Data; durationMs: number }>();
   const executor = new ToolExecutor(
     tools.map(({ execute, oncePerTurn, name }, index) => ({
@@ -305,6 +308,7 @@ export async function runTurn({
           if (key) reads.set(key, pending);
         }
         const value = await pending;
+        if (singleTool && !value.error) computedAnswer = tools[index]?.finalAnswer?.(value);
         const durationMs = Math.round(performance.now() - start);
         lastToolOutputs.set(name + ':' + JSON.stringify(args), { args, output: value, durationMs });
         const output = JSON.stringify(value);
@@ -323,12 +327,15 @@ export async function runTurn({
     input: { messages, profile: { systemPrompt: system, tools: descriptions } },
     hook: {
       'tool.batch-starting': ({ toolCalls }) => {
+        singleTool = toolCalls.length === 1;
+        computedAnswer = undefined;
         calls += toolCalls.length;
         progress = toolCalls.length === 0;
         if (toolCalls.some((call) => !names.has(call.name))) failure = 'denied';
         if (failure) return { blocked: { reason: 'tool_denied' } };
       },
       'step.continuing': () => {
+        if (!failure && computedAnswer) return { type: 'done', cause: { reason: 'computed_answer' } };
         if (!progress) failure ??= 'repeated';
         if (failure) return { type: 'blocked', cause: { reason: 'tool_failed' } };
       },
@@ -477,7 +484,7 @@ export async function runTurn({
       }
     }
     const textOnly = rawParts.join('\n\n');
-    const answer = visibleParts.join('\n\n');
+    const answer = computedAnswer || visibleParts.join('\n\n');
     if (!answer.trim()) throw new TurnIssue('empty', usage);
     const reported = totals(usage);
     const structuredThink = model
@@ -497,7 +504,7 @@ export async function runTurn({
       streamedThinking
     ).trim();
     const thought =
-      answer !== textOnly ||
+      (!computedAnswer && answer !== textOnly) ||
       Boolean(combinedThinking) ||
       Boolean(
         model &&

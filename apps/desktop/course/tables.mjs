@@ -30,7 +30,11 @@ const rankingIntent =
 const missingRowsIntent =
   /(?:哪些|哪几|列出|找出|显示|查看).{0,12}(?:行|记录|样本|条目)?.{0,8}(?:缺失|为空|NA|空值|非数值)|(?:缺失|空值|非数值)(?:的)?(?:行|记录|数据|样本)(?:是哪些|有哪些|列表)/i;
 const exampleId = new RegExp('\\b[ACDEFGHIKLMNPQRSTVWY]{' + sample.positions.length + '}\\b', 'g');
+export const countOnly = (text) =>
+  /(?:多少|几)\s*(?:条|行|个)(?:记录|数据|样本|变体|突变体)?[？?。！!\s]*$/.test(text) &&
+  !/比较|对比|分别|各有|均值|中位|分布|画|图表|表格|只看|仅看|筛选|只保留|再加|排除|去掉|恢复|切换|换成|生成|导出|缺失|非数值|零值|列出|按.*分组/.test(text);
 export const preserveScope = (text) =>
+  countOnly(text) ||
   /(?:临时|只|仅|仅作|仅做)预览/.test(text) ||
   /(?:不(?:用|要|必)?|无需|别)(?:去|实际|再)?(?:修改|变更|改动?|改变|切换|更新|调整)(?:当前|原有|现有|原来)?(?:的)?(?:选择|条件|筛选|范围|视图)|保持.*(?:范围|条件).*不变/.test(
     text,
@@ -43,11 +47,21 @@ const chartIntent = /图表|可视化|绘图|画图|画一|画个|画出|作图|
 const conceptualOnly =
   /(?:什么是|啥是|解释一下|原理|含义|定义|概念|what\s+is|explain\s+what)/i;
 
+// Fold only comparison syntax, never the original chat, file contents or identifiers.
+function comparisonText(text) {
+  return text
+    .replace(/[＝＜＞！]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/(适应度|fitness)\s*(?:为|是)(?=\s*[-+０-９0-9.零])/gi, '$1=')
+    .replace(/(等于|[=≠])\s*零(?:值)?(?=$|[\s,，。？?]|的|并|且)/g, (_, op) => op + '0')
+    .replace(/([=<>≥≤≠]|于|超过)\s*([＋－０-９．0-9.+-]+)/g, (_, op, n) => op + n.normalize('NFKC'));
+}
+
 export function targetsCourseTable(text) {
-  return siteRequest.test(text) || (lookupIntent.test(text) && Boolean(text.match(exampleId)));
+  return siteRequest.test(comparisonText(text)) || (lookupIntent.test(text) && Boolean(text.match(exampleId)));
 }
 
 export function needsTable(text, state) {
+  text = comparisonText(text);
   if (
     conceptualOnly.test(text) &&
     !/(?:画|图|统计|筛选|只看|排除|最高|最低|排名|top|有哪些列|多少行|表头|报告|核[查对验]|查表)/i.test(text)
@@ -59,6 +73,7 @@ export function needsTable(text, state) {
     targetsCourseTable(text) ||
     rankingIntent.test(text) ||
     missingRowsIntent.test(text) ||
+    text.search(operator) !== -1 ||
     /箱[线形]|折线|散点|热[力度]?图|[><=≤≥≠]|大于|小于|非零|表头|有哪些列|多少行.*列|n_mutations|按突变数|按.*分组|分位数|画.*图|恢复全表|全表概览/i.test(
       text,
     ) ||
@@ -356,6 +371,7 @@ function asResult(o, isSample = false) {
       (isSample ? '零值是有效实测记录，不计作缺失。' : '') +
       '核查不改变当前筛选。'
     );
+  if (o.countOnly) return '共 ' + o.matched + ' 条记录。';
   if (!o.column) {
     const rawCols = isSample ? o.columns.filter((c) => !c.startsWith('site_')) : o.columns;
     const virtualCols = isSample ? o.columns.filter((c) => c.startsWith('site_')) : [];
@@ -482,8 +498,10 @@ const numericOps = {
   小于: 'lt',
   低于: 'lt',
 };
-const operator =
-  /(大于等于|小于等于|不低于|不高于|不等于|大于|超过|高于|小于|低于|等于|>=|<=|!=|==|[≥≤≠=<>])\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi;
+const operator = new RegExp(
+  '(' + Object.keys(numericOps).sort((a, b) => b.length - a.length).join('|') +
+  String.raw`)\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)`, 'gi',
+);
 
 function unique(values) {
   return [...new Set(values)];
@@ -794,8 +812,11 @@ function parse(text, table, old, isSample) {
       query.column;
     if (!column) fail('请指定比较条件使用的列名。');
     const op = numericOps[match[1]];
-    query.filters = query.filters.filter((f) => f.column !== column || f.op !== op);
-    query.filters.push({ column, op, value: Number(match[2]) });
+    const value = Number(match[2]);
+    // Changing "= 0" to "!= 0" (or back) replaces the prior zero selection.
+    query.filters = query.filters.filter((f) => f.column !== column || (f.op !== op &&
+      !(value === 0 && Number(f.value) === 0 && ['eq', 'ne'].includes(op) && ['eq', 'ne'].includes(f.op))));
+    query.filters.push({ column, op, value });
   }
 
   for (const column of columns) {
@@ -901,6 +922,7 @@ function detailQuery(input, request, query) {
 }
 
 export function makeTableTurn({ file, text, state, skills, trace, mode, useModel = false }) {
+  text = comparisonText(text);
   const source = file ?? exampleFile();
   const isSample = isCourseTable(file);
   const table = analysisSource(file, isSample);
@@ -935,6 +957,8 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
   }
 
   const peek = preserveScope(text);
+  const counting = request.name === 'analyze_table' && countOnly(text);
+  const hasComparison = text.search(operator) !== -1;
   const output = {};
   let query = old;
   let changed = false;
@@ -1040,7 +1064,8 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
             const parsed = request.name === 'analyze_table' && !request.advisoryOnly ? request.args : {};
             args = { ...parsed, ...input };
             // Never turn a count question or an empty retry into a different population.
-            if (!Object.hasOwn(args, 'filters') || describeOnly ||
+            if (!Object.hasOwn(args, 'filters') || describeOnly || counting ||
+                (hasComparison && parsed.filters?.length) ||
                 ((request.report || zeroFilter.test(text)) && args.filters?.length === 0)) {
               args.filters = parsed.filters ?? query.filters ?? [];
             }
@@ -1049,7 +1074,11 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
           }
           if (!args.column && (args.groupBy || (args.view && args.view !== 'table')))
             throw Error('请明确要统计的数值列。可用列为 ' + table.columns.join('、') + '。');
-          result = analyzeTable(table, args);
+          // A count is defined even when no row matches or the prior chart cannot be drawn.
+          result = counting
+            ? { countOnly: true, matched: matchingRows(table, args.filters ?? []).length,
+                rowCount: table.rows.length, filters: args.filters ?? [] }
+            : analyzeTable(table, args);
           problem = undefined;
           output.table = result;
           if (!peek) {
@@ -1058,9 +1087,17 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
           }
         }
       } catch (error) {
-        if (name === 'table_report') reportProblem = error.message;
-        else if (!useModel || name === 'analyze_table') problem = error.message;
-        result = { error: error.message + ' 未改变原分析范围。' };
+        if (error.code === 'EMPTY_SELECTION' && name === 'analyze_table' &&
+            !useModel && !peek && !request.report && args.filters?.length) {
+          // A valid empty selection has a scope but no chart or descriptive statistics.
+          result = { matched: 0, rowCount: table.rows.length, filters: args.filters, countOnly: true };
+          query = args;
+          changed = true;
+        } else {
+          if (name === 'table_report') reportProblem = error.message;
+          else if (!useModel || name === 'analyze_table') problem = error.message;
+          result = { error: error.message + ' 未改变原分析范围。' };
+        }
       }
       const durationMs = Math.max(0, Math.round(performance.now() - start));
       const entry = {
@@ -1142,6 +1179,9 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
     if (problem) return problem + ' 已保留原分析范围。';
     const lastCall = trace.at(-1);
     const t = output.table;
+    if (changed && !t && lastCall?.output?.countOnly && lastCall.output.matched === 0)
+      return '没有符合筛选条件的记录。当前选区为 0 行，可修改条件或重置筛选。';
+    if (t?.countOnly) return asResult(t, isSample);
     const needsCounts =
       t?.column &&
       (primaryAnalyzeRecord?.skippedRepeats ||
@@ -1192,10 +1232,11 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
     output,
     isSample,
     stateAfter,
+    hasComparison,
     finalizeAnswer,
     response: () => trace.map((c) => asResult(c.output, isSample)).join('\n\n'),
     finish: () => ({
-      ...(problem ? {} : output),
+      ...(problem || counting ? {} : output),
       ...(changed && !problem ? { activeTable: output.table } : {}),
       preview: Boolean(peek),
       sourceName: source.filename,

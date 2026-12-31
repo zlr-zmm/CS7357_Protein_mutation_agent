@@ -1,23 +1,40 @@
-# Protein code 0.2.8
+# Protein code 0.3.2
 
-基于 Kimi Code 的课程独立入口。使用内置示例和复算脚本无需模型权重、账号或 GPU。另行提供的 Apple Silicon 应用为本机临时签名，未经 Apple 公证，请核对版本 0.2.8。
+基于 Kimi Code 的课程独立入口。使用内置示例和复算脚本无需模型权重、账号或 GPU。另行提供的 Apple Silicon 应用为本机临时签名，未经 Apple 公证，请核对版本 0.3.2。
 
 本项目对应两项课程工程方向：
 
 - **方向二 · 蛋白质突变数据分析 Agent**　用自然语言调用本地工具，核查表格、筛选记录、Top-K 变体排名、分组统计、生成报告。展开回复下方的工具记录，可核对参数和实际返回值。
 - **方向三 · 蛋白质适应度交互探索平台**　在同一对话里追加条件、切换图表、临时查看子集，并将图片和统计表导出。通用分析接受自带的 CSV / TSV（自动识别 UTF-8 / UTF-16 / GB18030）与 FASTA。GB1 是内置教学案例。
 
-## 0.2.8 的分析范围与工具选择
+## 多表和本地工作区
 
-- 比较内置 GB1 单点和双点突变时，模型只收到分组统计、核查、参考结构、报告和列分析五个工具。普通附件默认不启用联网检索。查询独立蛋白条目时不插入课程数据说明。
-- “单点突变有多少条？”只返回计数，后续报告保留此前选择。“只看单点”才会切换分组。连续分析时，“恢复零值”撤销零值条件，保留所属分组和其他筛选。负数和零都可参与统计。
-- “报告样本量和均值”直接回答数字。“生成报告”生成可另存的 Markdown 文档。新的筛选若没有匹配行，不能用旧选区生成报告。临时预览后仍按已确认范围生成。
-- 排名中的前 K 行用于展示。要单独保存这些行，请从明细面板导出 CSV。按编号查询在原表进行，保留前导零，查无此项时不赋零。
-- [工具选择测试](tests/skill-routing.test.mjs) 用模拟模型传输检查实际请求及回执，[多轮筛选测试](tests/scope-decisions.test.mjs) 覆盖模型漏传参数、空范围、错误恢复及报告范围。
+首页不再显示示例卡片。多选、拖入或粘贴最多 8 份不同文件名的 CSV、TSV，每份最大 4 MiB。联合分析需选择在线模型，描述连接键、如何处理未匹配行以及希望生成的结果即可。单表仍可离线使用。
+
+工作区在添加表格和每轮分析结束后自动保存。重启恢复最近更新的工作区，也可从侧栏重新打开。点击「复用工作区」会在新对话沿用原表、当前范围和已保存的中间表，原对话保留历史产物。变更附件组合会重置选区和中间表。要保留原分析进度，请先复用工作区。
+
+Python 通过 tables 按文件名读取各原表，df 为当前范围，previous 为最后展示表。需要复用的中间表用 remember('名称', frame) 保存，后续通过 frames['名称'] 取用，最多 16 张。恢复列和值，不恢复 Python 进程、任意变量、特殊索引或对象类型。重要索引请先转成列。
+
+## 计算环境
+
+- Python 读表保留极小数，超过 JavaScript 安全整数范围的整型编号以文本跨轮传递。仍采用浮点计算，超高精度十进制测量值需另作处理。
+- Python 仅预载 Pandas 和 NumPy，按脚本依赖加载绘图、统计及 Excel 库。Excel 支持 openpyxl 3.1.5 和 XlsxWriter。图像默认使用紧边界保存。
+- 没有表格或文件时，直接传给 finish 的常量文本交回模型结合计算输出作答。已计算完成但模型超时的请求保留输出。工作区会预热独立的下一个运行环境。
+- 单独筛选无匹配时可以进入 0 行选区。临时查询以及筛选并生成报告的组合请求仍保留原有保护，失败时不覆盖现有选区。
+
+## 0.3.2 自主编程分析
+
+桌面版选择在线模型后，通过 Kimi Code 工具循环调用 run_python。模型能检查列、写代码、读取执行错误并重试。可在折叠的执行记录中查看脚本和标准输出。普通聊天不强制计算。离线模式保留原有表格工具，在线分析失败不会自动切到离线模式。
+
+- 装有 CC Switch 的 Mac 可以手选「DeepSeek Flash · Qoder CN」。仅选中并发送请求时读取对应本地代理的令牌，限定 127.0.0.1:18789，不保存令牌副本。其他模型仍在设置中自行配置。
+- 计算环境内置 Python 3.12、Pandas、NumPy、SciPy、Matplotlib、XlsxWriter。每次运行使用独立的 Worker，限制 30 秒。本地运行不需要另外安装 Python。Pyodide 版本为 [0.27.7](https://github.com/pyodide/pyodide/tree/0.27.7)，随附 MPL 2.0 许可。
+- raw 为当前文件全表，df 为当前选区，previous 为上次显示的数据表。preview 不修改范围，replace 要求 select 明确更新选区。display 发布可下载的 CSV，chart 发布交互式散点或折线图。PNG 直接预览，Excel、PDF、Markdown 等可下载。接口详见 [Python 分析技能](skills/python-analysis/SKILL.md)。
+- 在线模型能收到列名、脚本、标准输出与报错，可能含行数据。敏感表格请用离线模式。自动保存的本地工作区包括 CSV / TSV 原表、计算快照、图表和生成文件。压缩保存，未加密，文件权限为 0600。工作区序列化上限 192 MiB，运行时缓存上限 128 MiB 或 256 项。若提示保存失败，请立即下载重要文件。
+- 从源码运行网页开发版还需先安装 Playwright Chromium。直接嵌入后端时需传入 runtime 才能启用 Python，未传的兼容接口沿用原工具集合。
 
 ## 运行模式与模型 API 配置（自行填写 API）
 
-点击输入框左下角显示当前模式名称的按钮打开「运行模式与模型 API 设置」，支持三种模式：
+点击输入框左下角显示当前模式名称的按钮打开「运行模式与模型 API 设置」，可选择以下模式：
 
 | 模式 | 适用范围 |
 | --- | --- |
@@ -154,7 +171,7 @@ R06,乙,3,4,B1
 
 ## 本机保存和恢复
 
-对话支持在侧栏与右上角「导出」中保存、原地更新、重命名和删除，默认保存在 `~/Library/Application Support/Protein code/SavedChats/`（单份上限 8 MiB）。快照可回看问答、统计结果、Top-K 排名和图表，但不保存原始附件文件。
+对话支持在侧栏与右上角「导出」中保存、原地更新、重命名和删除，默认保存在 `~/Library/Application Support/Protein code/SavedChats/`（单份上限 8 MiB）。分析工作区另存为同目录的 .workspace 文件。删除对应本地记录时同时移除工作区。旧记录中从未保存的附件仍需重新添加。
 
 本地结构文件支持 PDB、CIF、mmCIF（最大 24 MiB）；CSV、TSV、FASTA、TXT、Markdown、JSON 最大 4 MiB（表格最多 10 万行、128 列、50 万单元格）。
 
@@ -171,7 +188,7 @@ R06,乙,3,4,B1
 ```sh
 pnpm --filter kimi-code-app... install --frozen-lockfile --ignore-scripts
 cd apps/desktop
-(cd course && npm ci)
+(cd course && npm ci && npm run prepare:python)
 pnpm run build:course
 pnpm run start:course
 ```
@@ -212,7 +229,7 @@ python3 tests/reproduce.py evidence/session.json
 
 ```sh
 APP="dist/Protein code.app/Contents/MacOS/Protein code"
-# 也可换为单独提供的 0.2.8 版应用内可执行文件的实际路径
+# 也可换为单独提供的 0.3.2 版应用内可执行文件的实际路径
 CHECK_DIR="$(mktemp -d)"
 EVIDENCE_DIR="$CHECK_DIR" node tests/integrated-smoke.mjs "$APP"
 python3 tests/verify-figures.py "$CHECK_DIR"
@@ -234,6 +251,7 @@ python3 tests/verify-counts.py "$CHECK_DIR"
 
 ```sh
 OUTPUT_DIR="$(mktemp -d)"
+npm run prepare:python
 node package-mac.mjs "$OUTPUT_DIR"
 node tests/smoke.mjs "$OUTPUT_DIR/Protein code.app/Contents/MacOS/Protein code"
 ```
@@ -241,7 +259,7 @@ node tests/smoke.mjs "$OUTPUT_DIR/Protein code.app/Contents/MacOS/Protein code"
 
 ## 维护、数据与许可
 
-- 20 个 Skill 中，19 个对应可执行工具，`chart-analysis` 为 `analyze_table` 补充绘图口径。修改后先运行 `node --test tests/skills.test.mjs tests/skill-routing.test.mjs tests/scope-decisions.test.mjs`，再运行全套检查。工具集合和协议由 `agent.mjs`、`tools/index.mjs`、`tables.mjs` 决定。提示词约束不能替代执行端的校验。
+- 21 个 Skill 中，20 个对应可执行工具，`chart-analysis` 为 `analyze_table` 补充绘图口径。修改后先运行 `node --test tests/skills.test.mjs tests/skill-routing.test.mjs tests/scope-decisions.test.mjs`，再运行全套检查。工具集合和协议由 `agent.mjs`、`tools/index.mjs`、`tables.mjs` 决定。提示词约束不能替代执行端的校验。
 - 内嵌服务请用 `startLocalServer`。它限制保存的密钥只能在同源复用。低层 `startServer` 支持自定义配置存储，为兼容原有嵌入接口，调用方需要自行设置凭据策略。不要将回环服务代理到公网。不要提交个人配置、日志、未脱敏的会话或真实密钥。
 - 基于 [Kimi Code](https://github.com/MoonshotAI/kimi-code) 的源码沿用 [MIT 许可](../../../LICENSE)。课程表见 [数据来源及 FLIP 许可](data/README.md)，参考坐标见 [1PGA](public/structure/README.md)。依赖、模型及外部平台各自适用其许可和服务条款。合成测试表见 [fixtures](tests/fixtures/)。
 - 本次开发与审阅使用 Codex 和 Gemini。运行时模型记录可在 [evidence/gemini](evidence/gemini/) 查看。离线规则只执行本地工具。明确区分实验标签、工具输出、模型解释和未收录数据。

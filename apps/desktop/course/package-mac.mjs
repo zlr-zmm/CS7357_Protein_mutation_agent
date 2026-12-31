@@ -25,6 +25,8 @@ const resources = join(contents, 'Resources');
 const app = join(resources, 'app');
 const files = [
   'desktop.cjs',
+  'runtime',
+  'dist/python',
   'provider.mjs',
   'dist/ui',
   'server.mjs',

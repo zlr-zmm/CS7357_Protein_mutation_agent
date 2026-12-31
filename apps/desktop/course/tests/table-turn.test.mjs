@@ -200,3 +200,15 @@ test('筛选编号时精确匹配前导零，附件无需遵循课程示例格�
   assert.equal((await send('只看 id=1')).table.mean, 7);
   assert.equal((await send('取消筛选')).table.matched, 3);
 });
+
+test('独立筛选可以切换到空选区，且后续报告不能采用上个选区',async()=>{
+  const send=conversation();
+  await send('按类别统计数值，只看数值大于0',csv);
+  const empty=await send('只保留数值大于99');
+  assert.equal(empty.scope.activeRows,0);
+  assert.match(empty.answer,/0 行/);
+  const report=await send('按当前范围生成报告');
+  assert.ok(!report.trace.some(c=>c.output.markdown));
+  assert.equal(report.scope.activeRows,0);
+  assert.equal((await send('取消筛选')).scope.activeRows,8);
+});

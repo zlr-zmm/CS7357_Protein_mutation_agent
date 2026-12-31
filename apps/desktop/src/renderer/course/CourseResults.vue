@@ -410,7 +410,7 @@ function saveCsv() {
         <span class="foot-note">
           {{
             showTable
-              ? 'GB1 内置教学案例分组统计（默认保留有效零值）'
+              ? '分组统计（默认保留有效零值）'
               : hasEmptyTail && !fullRange
                 ? `已自动隐藏右侧空区间（>${bins[visibleEndIndex]?.hi}），点击上方可切换 0–9 全量区间`
                 : '悬停柱体查看详细统计值'

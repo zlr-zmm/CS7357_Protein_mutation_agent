@@ -8,6 +8,7 @@ import Icon from '../ui/components/ui/Icon.vue';
 import IconButton from '../ui/components/ui/IconButton.vue';
 import Spinner from '../ui/components/ui/Spinner.vue';
 import { isImeKeyEvent } from '../ui/composables/imeComposition';
+import AnalysisResults from './AnalysisResults.vue';
 import CourseResults from './CourseResults.vue';
 import ResearchResults from './ResearchResults.vue';
 import DataFigure from './DataFigure.vue';
@@ -103,7 +104,7 @@ const activeController = ref<AbortController | null>(null);
 const activeRequestId = ref<string>('');
 const runningChat = ref<Chat | null>(null);
 const uploading = ref(false);
-const busy = computed(() => Boolean(activeController.value) || uploading.value);
+const busy = computed(() => Boolean(activeController.value) || uploading.value || working.value);
 const isCurrentRunning = computed(() => Boolean(runningChat.value && runningChat.value === current.value));
 
 const liveElapsedMs = ref(0);
@@ -344,45 +345,6 @@ const activeScope = computed<ScopeInfo | undefined>(() => {
 });
 
 const isGb1Context = computed(() => !current.value?.attachment);
-
-const starterPrompts = [
-  {
-    icon: 'chart-bar',
-    tag: 'GB1 分布',
-    title: '比较单点和双点突变的适应度分布',
-    prompt: '比较单点和双点突变的适应度分布',
-  },
-  {
-    icon: 'trending-up',
-    tag: 'Top 变体',
-    title: '找出双点突变中适应度最高的 Top 10 变体',
-    prompt: '帮我看看哪些双点突变适应度最高？',
-  },
-  {
-    icon: 'microscope',
-    tag: '3D 结构',
-    title: '查看 GB1 (1PGA) 三维结构并标记 39/40/41/54 位',
-    prompt: '在参考结构上高亮 39、40、41 和 54 位',
-  },
-  {
-    icon: 'histogram',
-    tag: '关联探索',
-    title: '画散点图查看突变数与适应度关系',
-    prompt: '画个散点图看看突变数和适应度关系',
-  },
-  {
-    icon: 'globe',
-    tag: '公开查库',
-    title: '检索 UniProt P04040 过氧化氢酶并预览结构',
-    prompt: '介绍一下 P04040',
-  },
-  {
-    icon: 'attachment',
-    tag: '自带数据',
-    title: '上传 CSV / TSV / PDB / CIF / FASTA 文件',
-    action: 'upload' as const,
-  },
-];
 
 function adjustTextareaHeight() {
   const el = composerRef.value;
@@ -654,18 +616,24 @@ async function refreshCli(force = false) {
   }
 }
 
-async function storeChat(silent = false) {
-  const chat = current.value;
-  if (!chat || !chat.turns.length || working.value) return;
+function workspaceKeys(chat: Chat) {
+  if (chat.attachment && !['csv','tsv'].includes(chat.attachment.format)) return undefined;
+  if (chat.attachment || chat.state.notebook || chat.turns.some(t => t.artifacts?.length))
+    return (chat.attachments ?? []).map(f => f.key);
+}
+
+async function storeChat(silent = false, chat = current.value) {
+  if (!chat || (!chat.turns.length && !workspaceKeys(chat)) || working.value) return;
   working.value = true;
   try {
     const { savedId, name, state, turns, summary, table, scope, attachment, requiresAttachment } = chat;
     const item = await saveHistory({
       id: savedId,
-      name: name || '未命名对话',
-      title: name || '未命名对话',
+      workspaceKeys: workspaceKeys(chat),
+      name: name || attachment?.filename || '未命名对话',
+      title: name || attachment?.filename || '未命名对话',
       state,
-      turns,
+      turns: turns.map(({liveSteps,liveStatus,thinking,...turn}) => ({...turn,streaming:false})),
       summary,
       table,
       scope,
@@ -765,50 +733,59 @@ function hotkey(e: KeyboardEvent) {
   }
 }
 
-function setAttachment(chat: Chat, file?: Attachment) {
-  chat.attachment = file;
-  if (!file) {
-    chat.state = structuredClone(toRaw(workspace.value!.state));
-    chat.table = undefined;
-    chat.summary = undefined;
-    chat.scope = undefined;
-    chat.requiresAttachment = false;
-  } else {
-    if (!chat.requiresAttachment) {
-      chat.state = structuredClone(toRaw(workspace.value!.state));
-      chat.table = undefined;
-      chat.summary = undefined;
-      chat.scope = undefined;
-    }
-    chat.requiresAttachment = false;
-  }
+function reuseWorkspace() {
+  const from = current.value;
+  if (!from || busy.value) return;
+  const {state, scope, table, summary, attachment, attachments} = structuredClone(toRaw(from));
+  chats.value.unshift({state,scope,table,summary,attachment,attachments,turns:[],draft:'',name:'',dirty:true});
+  index.value = 0;
+  if (isNarrow.value) collapsed.value = true;
+  nextTick(() => composerRef.value?.focus());
+}
+
+async function setFiles(chat: Chat, items: Attachment[]) {
+  chat.attachments = items;
+  chat.attachment = items[0];
+  chat.state = structuredClone(toRaw(workspace.value!.state));
+  chat.table = undefined;
+  chat.summary = undefined;
+  chat.scope = undefined;
+  chat.requiresAttachment = false;
+  chat.dirty = true;
   clearToast();
+  if (workspace.value?.hasHistory && (workspaceKeys(chat) || chat.savedId)) {
+    if (!items.length && !chat.turns.length && chat.savedId) {
+      const item = saved.value.find(s => s.id === chat.savedId);
+      if (item) await removeSaved(item);
+    } else await storeChat(true,chat);
+  }
 }
 
 async function attach(files?: FileList | File[] | null) {
   const chat = current.value;
-  const list = files ? Array.from(files) : [];
-  const file = list[0];
-  if (!chat || busy.value || !file) return;
-  const multiple = list.length > 1;
+  const list = Array.from(files ?? []);
+  if (!chat || busy.value || !list.length) return;
   if (picker.value) picker.value.value = '';
-  if (multiple || file.size > 24 * 1024 * 1024) {
-    showToast(multiple ? '一次请选择一个文件。' : '文件过大，结构文件上限为 24 MiB。');
-    return;
-  }
+  const previous = chat.attachments ?? [];
+  const allTables = list.every(f => /\.(csv|tsv)$/i.test(f.name));
+  if (!allTables && list.length > 1) return showToast('多选仅支持 CSV 和 TSV 表格。');
+  const items = allTables ? previous.filter(f => ['csv','tsv'].includes(f.format)) : [];
+  const names = [...items.map(f => f.filename), ...list.map(f => f.name)];
+  if (names.length > 8 || new Set(names).size !== names.length)
+    return showToast('最多添加 8 张表，请使用不同文件名。');
   uploading.value = true;
   try {
-    const response = await fetch('/api/files', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/octet-stream',
-        'X-File-Name': encodeURIComponent(file.name),
-      },
-      body: file,
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error);
-    setAttachment(chat, { ...data, size: file.size });
+    for (const file of list) {
+      const response = await fetch('/api/files', {
+        method: 'POST',
+        headers: {'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(file.name)},
+        body: file,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      items.push({...data, size:file.size});
+    }
+    await setFiles(chat,items);
     nextTick(() => composerRef.value?.focus());
   } catch (e) {
     showToast(e instanceof Error ? e.message : '文件读取失败。');
@@ -848,16 +825,6 @@ function stopActiveTurn() {
   if (!controller) return;
   controller.abort();
   void abortAsk(reqId || undefined);
-}
-
-function handleStarterClick(item: (typeof starterPrompts)[number]) {
-  if ('action' in item && item.action === 'upload') {
-    picker.value?.click();
-    return;
-  }
-  if ('prompt' in item && item.prompt) {
-    void ask(item.prompt);
-  }
 }
 
 function handleScopeRemove(filterIndex: number) {
@@ -994,6 +961,11 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
 
   const effectiveChoice: ModelChoice = local ? 'offline' : choice.value;
   const useModel = !local && ['llm', 'custom', 'pro', 'flash'].includes(effectiveChoice);
+  if (!useModel && !scopeAction && (chat.attachments?.length ?? 0) > 1) {
+    chat.draft = trimmed;
+    showToast('联合分析需要使用在线模型，请在左下角选择模型后发送。');
+    return;
+  }
   const requestId = uuid();
 
   const turn: Turn = {
@@ -1026,6 +998,7 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
     text: trimmed,
     state: chat.state,
     attachment: chat.attachment?.key,
+    attachments: chat.attachments?.map(f => f.key),
     history: useModel ? history : [],
     useModel,
     choice: local ? ('offline' as ModelChoice) : effectiveChoice,
@@ -1045,6 +1018,18 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
           },
           onStatus(status) {
             row.liveStatus = status;
+          },
+          onArtifacts(items) {
+            const results = [...(row.artifacts ?? [])];
+            for (const item of items) {
+              const index = results.findIndex(
+                (a) => a.name === item.name && a.type === item.type && (a.type === 'file' || a.type === 'image')
+              );
+              if (index < 0) results.push(item);
+              else results[index] = item;
+            }
+            row.artifacts = results;
+            scrollToBottom();
           },
           onToolStart(ev) {
             row.liveStatus = {
@@ -1094,6 +1079,10 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
     Object.assign(row, result);
     if (!row.thinking && streamedThinking) row.thinking = streamedThinking;
     chat.state = result.state;
+    if (result.state.notebook || (!result.preview && result.scope?.activeRows === 0)) {
+      chat.table = undefined;
+      chat.summary = undefined;
+    }
     if (result.scope && !result.preview) {
       chat.scope = result.scope;
     }
@@ -1110,9 +1099,7 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
     }
     delete row.activeTable;
     chat.dirty = true;
-    if (chat.savedId && workspace.value?.hasHistory) {
-      void storeChat(true);
-    }
+
   } catch (err) {
     const apiErr = err instanceof ApiError ? err : undefined;
     const isAborted =
@@ -1140,6 +1127,10 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
     stopElapsedTimer();
     activeController.value = null;
     activeRequestId.value = '';
+    if (workspace.value?.hasHistory && (chat.savedId || workspaceKeys(chat))) {
+      chat.dirty = true;
+      await storeChat(true,chat);
+    }
     runningChat.value = null;
     scrollToBottom();
   }
@@ -1248,11 +1239,13 @@ onMounted(async () => {
     const res = await fetch('/api/workspace');
     if (!res.ok) throw new Error();
     workspace.value = await res.json();
-    const configuredLlm = workspace.value?.models?.find((m) => m.kind === 'llm' && m.available);
+    const configuredLlm = workspace.value?.models?.find((m) => m.kind === 'llm' && m.id !== 'flash' && m.available);
     choice.value = workspace.value?.provider?.configured || configuredLlm ? (configuredLlm?.id || 'llm') : 'offline';
     newChat();
     if (workspace.value?.hasHistory) {
       saved.value = await listHistory().catch(() => [] as Saved[]);
+      const latest = saved.value.find(item => item.hasWorkspace);
+      if (latest) await loadChat(latest.id);
     }
   } catch {
     showToast('未能载入本地数据，请检查安装包。');
@@ -1312,7 +1305,7 @@ onUnmounted(() => {
             <div class="session-info">
               <span class="session-name">{{ chat.name || '新对话' }}</span>
               <span v-if="chat.turns.length || chat.attachment" class="session-sub">
-                {{ chat.attachment?.filename || 'GB1' }} · {{ chat.turns.length }} 轮
+                <template v-if="chat.attachment">{{ chat.attachment.filename }} · </template>{{ chat.turns.length }} 轮
                 <template v-if="chat.savedId && !chat.dirty"> · 已保存</template>
               </span>
             </div>
@@ -1389,12 +1382,14 @@ onUnmounted(() => {
         </IconButton>
         <h1 v-if="!first" :title="smartTitle">{{ smartTitle }}</h1>
         <div class="title-actions">
+          <button v-if="current.attachment || current.state.notebook" type="button" class="title-pill-btn"
+            :disabled="busy" @click="reuseWorkspace" title="保留数据和当前选区，开启独立对话">复用工作区</button>
           <button
             v-if="!first && workspace?.hasHistory"
             type="button"
             class="title-pill-btn"
             :class="{ saved: current.savedId && !current.dirty }"
-            :disabled="working"
+            :disabled="busy"
             @click="storeChat(false)"
           >
             <Icon :name="current.savedId && !current.dirty ? 'check' : 'bookmark'" size="sm" />
@@ -1579,6 +1574,7 @@ onUnmounted(() => {
           <ResearchResults v-if="row.structure" :structure="row.structure" class="card-breakout" />
           <DataFigure v-if="row.table" :table="row.table" class="card-breakout" />
 
+          <AnalysisResults v-if="row.artifacts?.length" :items="row.artifacts" />
           <template v-if="row.summary && row.state">
             <CourseResults
               v-if="row.displaySummary"
@@ -1654,9 +1650,6 @@ onUnmounted(() => {
             <img :src="mark" width="48" height="48" alt="" />
             <h2>Protein code</h2>
           </div>
-          <p class="hero-sub">
-            蛋白质突变数据分析与三维结构交互工作台 · 内置 GB1 8,733 条实测记录与 1PGA 晶体结构
-          </p>
           <div class="hero-status">
             <button type="button" class="status-pill" @click="openMenu('model')">
               <span
@@ -1681,10 +1674,6 @@ onUnmounted(() => {
               <Icon name="key" size="sm" />
               <span>配置模型 API</span>
             </button>
-            <span class="status-pill static">
-              <Icon name="database" size="sm" />
-              <span>{{ current.attachment ? current.attachment.filename : 'GB1 示例数据就绪' }}</span>
-            </span>
           </div>
         </div>
 
@@ -1705,33 +1694,33 @@ onUnmounted(() => {
         <div class="inputbox">
           <input
             ref="picker"
-            type="file"
+            type="file" multiple
             hidden
             accept=".pdb,.cif,.mmcif,.csv,.tsv,.txt,.md,.json,.fasta,.fa"
             @change="attach(picker?.files)"
           />
 
-          <div v-if="current.attachment" class="attachment">
-            <span class="attach-chip">
+          <div v-if="current.attachment" class="attachment" style="justify-content: flex-start">
+            <span v-for="file in current.attachments" :key="file.key" class="attach-chip">
               <Icon name="file-text" size="sm" />
-              <span class="attach-name">{{ current.attachment.filename }}</span>
+              <span class="attach-name">{{ file.filename }}</span>
               <IconButton
                 size="xs"
                 label="移除附件"
                 :disabled="busy"
-                @click="setAttachment(current)"
+                @click="setFiles(current, current.attachments!.filter(f => f.key !== file.key))"
               >
                 <Icon name="close" size="sm" />
               </IconButton>
             </span>
 
-            <div class="attach-privacy">
+            <div class="attach-privacy" style="margin-left:auto">
               <template v-if="['offline', 'web'].includes(choice)">
                 <Icon name="shield-check" size="sm" />
-                <small>仅本机处理</small>
+                <small>{{ (current.attachments?.length ?? 0) > 1 ? '联合分析请选择在线模型' : '仅本机处理' }}</small>
               </template>
               <template v-else>
-                <small>模型仅接收摘要与列名</small>
+                <small>模型可见列名、代码及运行输出</small>
                 <button
                   type="button"
                   class="attach-mini-btn"
@@ -1755,7 +1744,7 @@ onUnmounted(() => {
             maxlength="8000"
             aria-label="发送消息给 Protein code"
             :placeholder="
-              current.attachment
+              (current.attachments?.length ?? 0) > 1 ? '描述你想如何关联、比较或汇总这些表格…' : current.attachment
                 ? `针对 ${current.attachment.filename} 提问，例如“按类别分组统计并画箱线图”…`
                 : '输入突变分析、图表绘制、3D 结构标记或 UniProt / PDB 查询…'
             "
@@ -1808,25 +1797,8 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div v-if="first" class="starters">
-          <button
-            v-for="(item, idx) in starterPrompts"
-            :key="idx"
-            type="button"
-            class="starter-card"
-            :disabled="busy"
-            @click="handleStarterClick(item)"
-          >
-            <div class="starter-top">
-              <Icon :name="item.icon" size="sm" />
-              <span class="starter-tag">{{ item.tag }}</span>
-            </div>
-            <span class="starter-title">{{ item.title }}</span>
-          </button>
-        </div>
-
         <p v-if="first" class="drop-hint">
-          拖拽 CSV / TSV / PDB / CIF / FASTA 文件到窗口任意位置即可分析 · Enter 发送 · Shift+Enter 换行
+          可同时添加多张 CSV / TSV 表格，分析工作区自动保存在本机
         </p>
       </div>
     </main>
@@ -2069,7 +2041,7 @@ onUnmounted(() => {
           <button
             v-if="courseActive || current?.table"
             class="option"
-            @click="ask('按当前范围生成报告', true)"
+            @click="ask('按当前范围生成报告')"
           >
             <Icon name="file-text" />生成 Markdown 报告
           </button>
@@ -2092,7 +2064,7 @@ onUnmounted(() => {
             <Icon name="message" />{{ saving || '在本机保存此对话' }}
           </button>
           <p>
-            本机保存的对话可在侧栏随时恢复、重命名或删除。首次保存后，后续追问会自动同步更新。
+            本机保存的对话可在侧栏随时恢复、重命名或删除。分析工作区包含原表与结果文件，保存在本机，删除相应记录时一并移除。
           </p>
         </template>
         </div>

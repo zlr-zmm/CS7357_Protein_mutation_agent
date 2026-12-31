@@ -1,3 +1,5 @@
+import { gzip, gunzip } from 'node:zlib';
+import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { lstat, mkdir, open, readdir, rename, unlink, writeFile } from 'node:fs/promises';
@@ -5,6 +7,9 @@ import { join, resolve } from 'node:path';
 
 export class HistoryIssue extends Error {}
 
+const maxWorkspace = 192 * 1024 ** 2;
+const compress = promisify(gzip);
+const expand = promisify(gunzip);
 const limit = 8 * 1024 ** 2;
 const kind = 'protein-code.chat/1';
 const validId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
@@ -35,11 +40,11 @@ function checkedStringify(value, filter) {
   }
 }
 
-function screenCredentials(key, value) {
+export function screenCredentials(key, value) {
   requireValid(
     !(sensitiveKey.test(key.replace(/[_-]/g, '')) && value) &&
       !(typeof value === 'string' && credential.test(value)),
-    '对话中可能含有凭据，请移除后再保存。',
+    '对话中可能含有凭据，请移除后再保存。'
   );
   return value;
 }
@@ -47,6 +52,7 @@ function screenCredentials(key, value) {
 function makeFieldCleaner(sanitizePaths, keepPublicRows = false) {
   return function cleanField(key, value) {
     screenCredentials(key, value);
+    if (key === 'artifacts' || key === 'notebook') return undefined;
     if (key === '__proto__') return undefined;
     if (key === 'rows' && keepPublicRows && Array.isArray(value) && value.every((r) => object(r))) {
       return value;
@@ -64,7 +70,10 @@ function cleanSnapshot(input, { sanitizePaths = false } = {}) {
   requireValid(object(input) && object(input.state) && typeof (input.name ?? input.title) === 'string');
   const name = (input.name ?? input.title).trim();
   requireValid(name.length && name.length <= 1000, '请提供 1 至 1000 字的对话标题。');
-  requireValid(Array.isArray(input.turns) && input.turns.length, '没有可保存的对话。');
+  requireValid(
+    Array.isArray(input.turns) && (input.turns.length || input.hasWorkspace === true),
+    '没有可保存的对话。'
+  );
   const { summary, table } = input;
   const requiresAttachment = Boolean(
     input.requiresAttachment ||
@@ -76,21 +85,23 @@ function cleanSnapshot(input, { sanitizePaths = false } = {}) {
           turn?.attachment ||
           turn?.state?.research?.file ||
           turn?.before?.research?.file ||
-          (Array.isArray(turn?.trace) && turn.trace.some((entry) => entry?.tool === 'read_file')),
-      ),
+          (Array.isArray(turn?.trace) && turn.trace.some((entry) => entry?.tool === 'read_file'))
+      )
   );
   const turns = input.turns.map((turn) => {
     requireValid(
       object(turn) &&
         typeof turn.text === 'string' &&
         (turn.answer === undefined || typeof turn.answer === 'string') &&
-        (turn.trace === undefined || Array.isArray(turn.trace)),
+        (turn.trace === undefined || Array.isArray(turn.trace))
     );
     const trace = turn.trace ?? [];
     requireValid(trace.every((entry) => object(entry) && typeof entry.tool === 'string'));
     if (
       requiresAttachment &&
-      trace.some((entry) => entry.tool === 'read_file' || entry.tool === 'lookup_rows')
+      trace.some(
+        (entry) => entry.tool === 'read_file' || entry.tool === 'lookup_rows' || entry.tool === 'run_python'
+      )
     ) {
       return {
         ...turn,
@@ -107,9 +118,7 @@ function cleanSnapshot(input, { sanitizePaths = false } = {}) {
     if (state.research?.file) delete state.research;
   }
   const cleanField = makeFieldCleaner(sanitizePaths, !requiresAttachment);
-  return JSON.parse(
-    checkedStringify({ name, turns, state, summary, table, requiresAttachment }, cleanField),
-  );
+  return JSON.parse(checkedStringify({ name, turns, state, summary, table, requiresAttachment }, cleanField));
 }
 
 function metadata({ id, name, time }) {
@@ -123,7 +132,9 @@ function richMetadata(entry) {
     entry.dataset ||
     turns.findLast((t) => typeof t?.sourceName === 'string' && t.sourceName)?.sourceName ||
     (turns.some((t) =>
-      t?.trace?.some((c) => ['summarize_data', 'audit_data', 'show_reference', 'make_report'].includes(c.tool)),
+      t?.trace?.some((c) =>
+        ['summarize_data', 'audit_data', 'show_reference', 'make_report'].includes(c.tool)
+      )
     )
       ? 'GB1 内置'
       : undefined);
@@ -135,6 +146,7 @@ function richMetadata(entry) {
     time: entry.time,
     updatedAt: entry.time,
     messageCount: turns.length,
+    ...(entry.hasWorkspace ? { hasWorkspace: true } : {}),
     ...(dataset ? { dataset } : {}),
     ...(model ? { model } : {}),
   };
@@ -145,25 +157,45 @@ export function createHistory(directory) {
   const root = resolve(directory);
   const filename = (id) => join(root, id + '.json');
 
+  const dataPath = (id, token) => {
+    requireValid(validId.test(id) && validId.test(token));
+    return join(root, id + '.' + token + '.workspace');
+  };
+  async function readData(id, token) {
+    const handle = await open(
+      dataPath(id, token),
+      constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
+    );
+    try {
+      const info = await handle.stat();
+      requireValid(
+        info.isFile() &&
+          info.nlink === 1 &&
+          info.size <= maxWorkspace &&
+          (info.mode & 0o077) === 0 &&
+          (!process.getuid || info.uid === process.getuid())
+      );
+      const bytes = await expand(await handle.readFile(), { maxOutputLength: maxWorkspace });
+      return JSON.parse(bytes.toString('utf8'), screenCredentials);
+    } finally {
+      await handle.close();
+    }
+  }
+
   async function ready(create) {
     if (create) await mkdir(root, { recursive: true, mode: 0o700 });
     requireValid((await lstat(root)).isDirectory(), '本地对话目录不可用。');
   }
 
   async function read(id) {
-    const handle = await open(
-      filename(id),
-      constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
-    );
+    const handle = await open(filename(id), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {
       const info = await handle.stat();
-      requireValid(
-        info.isFile() && info.nlink === 1 && info.size <= limit && (info.mode & 0o077) === 0,
-      );
+      requireValid(info.isFile() && info.nlink === 1 && info.size <= limit && (info.mode & 0o077) === 0);
       if (process.getuid) requireValid(info.uid === process.getuid());
       const entry = JSON.parse(await handle.readFile('utf8'));
       requireValid(
-        entry.kind === kind && entry.id === id && new Date(entry.time).toISOString() === entry.time,
+        entry.kind === kind && entry.id === id && new Date(entry.time).toISOString() === entry.time
       );
       const snapshot = cleanSnapshot(entry);
       return { metadata: metadata(entry), rich: richMetadata(entry), snapshot, entry };
@@ -197,15 +229,16 @@ export function createHistory(directory) {
         throw new HistoryIssue('无法保存本地对话，请检查存储空间和目录权限。');
       }
     },
-    async saveOrUpdate(snapshot, { sanitizePaths = true } = {}) {
+    async saveOrUpdate(snapshot, { sanitizePaths = true, archive } = {}) {
       requireValid(object(snapshot));
       checkedStringify(snapshot, screenCredentials);
       const requestedId = typeof snapshot.id === 'string' && snapshot.id.trim() ? snapshot.id.trim() : null;
-      let existing = false;
+      let existing = false,
+        oldToken;
       if (requestedId) {
         requireValid(validId.test(requestedId), '对话编号无效。');
         try {
-          await read(requestedId);
+          oldToken = (await read(requestedId)).entry.tokenId;
           existing = true;
         } catch {
           existing = false;
@@ -213,13 +246,29 @@ export function createHistory(directory) {
       }
       const id = existing ? requestedId : randomUUID();
       const time = new Date().toISOString();
-      const cleaned = cleanSnapshot(snapshot, { sanitizePaths });
+      const cleaned = cleanSnapshot({ ...snapshot, hasWorkspace: Boolean(archive) }, { sanitizePaths });
       const entry = { kind, id, time, ...cleaned };
+      if (archive) {
+        entry.hasWorkspace = true;
+        entry.tokenId = randomUUID();
+      }
       const text = checkedStringify(entry);
       try {
+        if (archive) {
+          await ready(true);
+          const bytes = Buffer.from(JSON.stringify(archive, screenCredentials));
+          requireValid(bytes.length <= maxWorkspace, '工作区超过 192 MiB，请拆分会话。');
+          await writeFile(dataPath(id, entry.tokenId), await compress(bytes), {
+            flag: 'wx',
+            mode: 0o600,
+            flush: true,
+          });
+        }
         await atomicWrite(id, text, { overwrite: existing });
+        if (oldToken) await unlink(dataPath(id, oldToken)).catch(() => {});
         return richMetadata(entry);
       } catch (err) {
+        if (entry.tokenId) await unlink(dataPath(id, entry.tokenId)).catch(() => {});
         if (err instanceof HistoryIssue) throw err;
         throw new HistoryIssue('无法保存本地对话，请检查存储空间和目录权限。');
       }
@@ -264,18 +313,23 @@ export function createHistory(directory) {
         throw new HistoryIssue('无法读取本地对话目录。');
       }
     },
-    async load(id) {
+    async load(id, restore) {
       requireValid(typeof id === 'string' && validId.test(id), '对话编号无效。');
       try {
         await ready(false);
-        return (await read(id)).snapshot;
+        const { entry, snapshot } = await read(id);
+        if (restore && entry.hasWorkspace) return await restore(snapshot, await readData(id, entry.tokenId));
+        return snapshot;
       } catch {
         throw new HistoryIssue('无法打开本地对话，记录可能已移动或损坏。');
       }
     },
     async rename(id, rawTitle) {
       requireValid(typeof id === 'string' && validId.test(id), '对话编号无效。');
-      requireValid(typeof rawTitle === 'string' && rawTitle.trim().length > 0 && rawTitle.trim().length <= 1000, '请提供 1 至 1000 字的对话标题。');
+      requireValid(
+        typeof rawTitle === 'string' && rawTitle.trim().length > 0 && rawTitle.trim().length <= 1000,
+        '请提供 1 至 1000 字的对话标题。'
+      );
       const title = rawTitle.trim();
       screenCredentials('name', title);
       requireValid(!localPath.test(title), '标题中请勿包含本地文件路径。');
@@ -301,6 +355,8 @@ export function createHistory(directory) {
         throw new HistoryIssue('未找到该本地对话。');
       }
       requireValid(info.isFile() && !info.isSymbolicLink(), '无法删除非普通文件记录。');
+      const { entry } = await read(id);
+      if (entry.tokenId) await unlink(dataPath(id, entry.tokenId));
       await unlink(target);
       return { ok: true, id };
     },

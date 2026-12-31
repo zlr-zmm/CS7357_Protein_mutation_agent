@@ -174,7 +174,11 @@ else {
     .then(async () => {
       const { startLocalServer } = await import('./server.mjs');
       const { createHistory } = await import('./history.mjs');
+      const { localFlash } = await import('./runtime/qoder.mjs');
+      const { createRuntime } = await import('./runtime/electron.mjs');
       server = await startLocalServer({
+        runtime: createRuntime(),
+        flash: localFlash(app.getPath('home')),
         history: createHistory(path.join(app.getPath('userData'), 'SavedChats')),
         configDir: app.getPath('userData'),
       });

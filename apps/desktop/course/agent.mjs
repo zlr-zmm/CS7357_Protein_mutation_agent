@@ -1,3 +1,4 @@
+import { analyzeChat } from './runtime/analysis.mjs';
 import { fileURLToPath } from 'node:url';
 import manifest from './package.json' with { type: 'json' };
 import { readSkill, runTurn, TurnIssue } from './dist/engine.mjs';
@@ -7,6 +8,7 @@ import { analyzeTable } from './analysis.mjs';
 import {
   analysisSource,
   buildScope,
+  countOnly,
   exampleFile,
   isCourseTable,
   makeTableTurn,
@@ -26,6 +28,7 @@ import {
 
 const localFiles = createFiles();
 const description = {
+  run_python: ['python-analysis','运行 Python'],
   audit_data: ['gb1-audit', '核对全表'],
   summarize_data: ['gb1-summary', '统计分组'],
   show_reference: ['gb1-viewer', '标记参考结构'],
@@ -141,17 +144,10 @@ function offlineKnowledgeReply(text, file) {
       `我是 **${manifest.productName}**，面向蛋白质突变分析与结构探索的本地工作台（当前为离线规则模式，所有统计均在本机精确复算）。`,
       '',
       '### 内置与本地能力',
-      '- **内置 GB1 突变数据集**：共 **8,733 条**实测适应度记录（Wu et al. 2016 FLIP 子集），包含 `variant`、`fitness`、`n_mutations` 以及按位点拆分的 `site_39`、`site_40`、`site_41`、`site_54`，配套参考结构 **1PGA（A 链）**。',
       '- **自定义表格分析**：拖拽或点击回形针上传 CSV / TSV（自动识别 UTF-8 / UTF-16 / GB18030）、FASTA、PDB / mmCIF 或文本文件。',
       '- **排序与六种图表**：支持 Top-K 变体排名、缺失行检出、柱状图、箱线图、直方图、散点图、折线图、位点热图以及可核验 Markdown 报告导出。',
       '',
-      '### 可以直接试试这些问题',
-      '- `比较单点和双点突变的适应度分布`',
-      '- `双点突变中适应度最高的 Top 10 变体是哪些？`',
-      '- `画个散点图看看突变数和适应度关系`',
-      '- `按第 39 位和第 40 位画热图`',
-      '- `在参考结构上高亮 39、40、41、54 位`',
-      '',
+      '使用在线模型时，可以同时附加多张 CSV 或 TSV，按共同字段关联、汇总或对照。',
       '如需开放式科学问答、UniProt/AlphaFold 检索或文献查询，可点击左下角模型按钮配置 **在线大模型 API** 或切换到 **联网工具**。',
     ].join('\n');
   }
@@ -419,13 +415,14 @@ export async function ask(
     useModel = false,
     history = [],
     attachment,
+    attachments,
     choice,
     requestId,
     allowWebWithFile = false,
     scopeAction,
   },
   model,
-  { files = localFiles, read, cli, stream = false, signal, retries, includeThinking = false, onEvent } = {},
+  { files = localFiles, workspace, read, cli, stream = false, signal, retries, includeThinking = false, onEvent } = {},
 ) {
   const startedAt = performance.now();
   if (!scopeAction) {
@@ -455,9 +452,76 @@ export async function ask(
   const activeFile = attachment ?? state.research?.file;
   const file = activeFile ? files.get(activeFile) : undefined;
 
+  const keys = attachments ?? (file?.table ? [activeFile] : []);
+  if (!Array.isArray(keys) || keys.length > 8 || (keys.length && keys[0] !== activeFile))
+    fail('请按顺序选择最多 8 张表。');
+  const sources = keys.map(key => files.get(key));
+  if (keys.length > 1 && (sources.some(f => !f.table) || new Set(sources.map(f => f.filename)).size !== keys.length))
+    fail('联合分析需要文件名不同的 CSV 或 TSV。');
+  if (keys.length > 1 && !scopeAction && (!useModel || !workspace))
+    fail('联合分析需要选择支持 Python 的在线模型。');
+
+  if (scopeAction && state.notebook && workspace) {
+    const table = file ?? exampleFile();
+    const next = { ...state };
+    const prior = workspace.get(state.notebook);
+    delete next.notebook;
+    if (prior?.frames && Object.keys(prior.frames).length && prior.scopeKey === (keys.join(':') || 'sample')) {
+      next.notebook = workspace.save({scopeKey:prior.scopeKey,frames:prior.frames,previous:prior.previous});
+    }
+    delete next.analysis;
+    return {answer:'已恢复全表。',state:next,trace:[],mode:'本地工作区',
+      scope:{dataset:table.filename,totalRows:table.table.rows.length,activeRows:table.table.rows.length,filters:[],isPreview:false},
+      elapsedMs:Math.round(performance.now()-startedAt)};
+  }
   if (scopeAction) {
     const handled = handleScopeAction({ scopeAction, state, file, startedAt });
     if (handled) return handled;
+  }
+
+  const trace = [];
+  const web = choice === 'web' || useModel;
+  const research = researchTurn({
+    files,
+    read,
+    cli,
+    state: state.research,
+    attachment,
+    text,
+    online: web,
+    allowWebWithFile: Boolean(allowWebWithFile && useModel),
+    requestId,
+    signal,
+    skills,
+    trace,
+  });
+
+  // The desktop model gets data and capabilities, never a query parsed from chat.
+  if (useModel && workspace) {
+    const source = file ?? (example() ? exampleFile() : undefined);
+    const tools = [...research.tools];
+    let reference;
+    if (!file && source) {
+      tools.push({
+        name:'show_reference',title:skills.show_reference.title,description:skills.show_reference.description,
+        parameters:{type:'object',properties:fields.show_reference,required:Object.keys(fields.show_reference),additionalProperties:false},
+        async execute(args){
+          reference=checked({...state,sites:args.sites});
+          const output={source:sample.pdb,chain:sample.chain,sites:reference.sites,resetCamera:args.resetCamera};
+          trace.push({tool:'show_reference',title:skills.show_reference.title,args,output,status:'ok'});
+          return output;
+        },
+      });
+    }
+    const system = modelInstructions(tools, research.context, !file && !!source);
+    const reply = await analyzeChat({ workspace, source, sources, research, tools, system, trace,
+      state, text, history, model, signal, stream, retries, onEvent, startedAt });
+    if(reference){
+      reply.state.sites=reference.sites;
+      reply.summary=example().summarize(reference.groups);
+      reply.displaySummary=false;
+    }
+    return reply;
   }
 
   const changedFile = attachment && attachment !== state.research?.file;
@@ -476,23 +540,6 @@ export async function ask(
     !/(?:画|图|统计|筛选|只看|排除|最高|最低|排名|top|有哪些列|多少行|表头|报告|核[查对验]|查表|高亮|标记|结构上|单点|双点|三点|四点)/i.test(
       text,
     );
-
-  const trace = [];
-  const web = choice === 'web' || useModel;
-  const research = researchTurn({
-    files,
-    read,
-    cli,
-    state: state.research,
-    attachment,
-    text,
-    online: web,
-    allowWebWithFile: Boolean(allowWebWithFile && useModel),
-    requestId,
-    signal,
-    skills,
-    trace,
-  });
 
   if (!file?.table && !web && wantsEsmfoldSubmit(text)) {
     return {
@@ -733,9 +780,8 @@ export async function ask(
   const explicitTableCommand =
     table &&
     !conceptualPrompt &&
-    /(?:画|图|统计|筛选|只看|排除|恢复|取消|核[查对验]|查询|查表|报告|最高|最低|排名|top|哪些行|表头|有哪些列)/i.test(
-      text,
-    );
+    (countOnly(text) || table.hasComparison ||
+      /(?:画|图|统计|筛选|只看|排除|恢复|取消|核[查对验]|查询|查表|报告|最高|最低|排名|top|哪些行|表头|有哪些列)/i.test(text));
   if (
     useModel &&
     (direct || explicitTableCommand || explicitGroupCommand) &&
@@ -817,10 +863,12 @@ export async function ask(
   const finalSummary =
     stats?.output ?? (caseTurn ? example().summarize(next.groups, next.analysis?.filters) : undefined);
   const computedScope = caseTurn
-    ? buildScope({ summary: finalSummary, state: finalState, isSample: true, preview })
+    ? buildScope({ summary: preview ? example().summarize(finalState.groups) : finalSummary,
+        state: finalState, isSample: true, preview })
     : undefined;
   return {
-    answer: [result.answer, explanation].filter(Boolean).join('\n\n'),
+    answer: stats && countOnly(text) ? '共 ' + stats.output.count + ' 条记录。'
+      : [result.answer, explanation].filter(Boolean).join('\n\n'),
     preview,
     notice: [result.notice, submitNotice].filter(Boolean).join(' ') || undefined,
     partial: Boolean(result.partial || submitUncertain),
@@ -831,7 +879,7 @@ export async function ask(
     ...research.output,
     trace,
     mode,
-    displaySummary,
+    displaySummary: displaySummary && !(countOnly(text) && stats?.output.groups.length === 1),
     resetCamera,
     summary: finalSummary,
     ...(computedScope ? { scope: computedScope } : {}),

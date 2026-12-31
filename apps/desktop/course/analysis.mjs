@@ -272,7 +272,9 @@ export function analyzeTable(table, query = {}) {
   );
   check(Number.isInteger(bins) && bins >= 1 && bins <= 60, '分箱数应为 1 至 60 的整数。');
   const { selected, filters: applied } = selectRows(table, filters);
-  check(selected.length, '没有符合筛选条件的记录。');
+  if (!selected.length) {
+    throw Object.assign(new Error('没有符合筛选条件的记录。'), { code: 'EMPTY_SELECTION' });
+  }
   const result = {
     rowCount: rows.length,
     columns,

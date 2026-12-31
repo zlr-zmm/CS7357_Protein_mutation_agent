@@ -1,4 +1,5 @@
 import type {
+  Artifact,
   AskRequestPayload,
   Chat,
   EsmfoldSubmitRequest,
@@ -11,6 +12,7 @@ import type {
 } from './types';
 
 export type StreamCallbacks = {
+  onArtifacts?: (items: Artifact[]) => void;
   onMeta?: (data: { requestId?: string; mode?: string }) => void;
   onStatus?: (data: LiveStatus) => void;
   onToolStart?: (data: { id?: string; name?: string; title?: string; args?: unknown }) => void;
@@ -150,6 +152,9 @@ export async function askStream(
       case 'status':
         callbacks.onStatus?.(parsed as LiveStatus);
         break;
+      case 'artifacts':
+        if (Array.isArray(parsed.items)) callbacks.onArtifacts?.(parsed.items as Artifact[]);
+        break;
       case 'tool_start':
         callbacks.onToolStart?.(
           parsed as { id?: string; name?: string; title?: string; args?: unknown },
@@ -251,6 +256,7 @@ export function normalizeSaved(item: Partial<Saved> & { id: string }): Saved {
     title: name,
     time,
     updatedAt: time,
+    hasWorkspace: item.hasWorkspace,
     messageCount: item.messageCount,
     dataset: item.dataset,
     model: item.model,
@@ -280,6 +286,7 @@ export async function saveHistory(payload: {
   scope?: unknown;
   dataset?: string;
   model?: string;
+  workspaceKeys?: string[];
   requiresAttachment: boolean;
 }): Promise<Saved> {
   try {

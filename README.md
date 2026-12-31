@@ -1,6 +1,6 @@
 # CS7357_Protein_mutation_agent
 
-SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码 —— **Protein code 0.2.8**：基于 [Kimi Code](https://github.com/MoonshotAI/kimi-code) 构建的蛋白质突变数据分析与三维结构探索桌面/Web 智能体。
+SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码 —— **Protein code 0.3.2**：基于 [Kimi Code](https://github.com/MoonshotAI/kimi-code) 构建的蛋白质突变数据分析与三维结构探索桌面/Web 智能体。
 
 完整使用指南、离线演示与复核步骤请直接阅读：[**`apps/desktop/course/README.md`**](apps/desktop/course/README.md)。
 
@@ -8,7 +8,8 @@ SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码
 
 ## 核心能力
 
-- **内置 GB1 突变教学数据集与参考结构**：内置 Wu et al. (2016) FLIP GB1 实测适应度子集（共 **8,733** 条记录，涵盖第 39 / 40 / 41 / 54 位点，自动派生 `site_39`、`site_40`、`site_41`、`site_54` 列），配套 **PDB 1PGA（A 链）** 三维参考结构。
+- **多表联合分析**：选择在线模型后，可同时上传最多 8 张 CSV / TSV，在隔离的 Python 环境中关联、比较和汇总，生成图表和 Excel 文件。
+- **工作区恢复**：自动在本机保存数据表、选区、命名中间表和分析产物。可以从历史记录恢复，也可以点击「复用工作区」在新对话中继续分析。保存内容未经加密，请妥善管理本机数据。
 - **自定义多格式本地数据上传**：支持拖拽或选择本地 CSV / TSV（自动识别 UTF-8 / UTF-16 LE/BE / GB18030/GBK，跳过 `#` 注释行）、FASTA、PDB / mmCIF 及文本文件。
 - **交互式分析与六种统计图表**：支持自然语言条件筛选、顶部交互式范围条（Scope Bar 单条件移除 / 一键重置）、Top-K 变体排序、缺失行检出，以及柱状图、箱线图、直方图、散点图、折线图、位点热图六种图表，支持 SVG / PNG / CSV / Markdown 报告 / JSON 完整工具记录导出。
 - **三维结构可视化**：内嵌 Mol* 渲染器，支持本地 PDB/mmCIF 以及 UniProt / RCSB PDB / AlphaFold DB 公开结构的链切换、残基高亮与坐标下载。
@@ -25,7 +26,7 @@ SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码
 
 ```sh
 pnpm --filter kimi-code-app... install --frozen-lockfile --ignore-scripts
-(cd apps/desktop/course && npm ci)
+(cd apps/desktop/course && npm ci && npm run prepare:python)
 ```
 
 ### 2. 构建前端界面与 Agent 引擎

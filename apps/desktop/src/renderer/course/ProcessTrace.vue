@@ -148,7 +148,11 @@ function onTraceToggle(event: Event) {
         </summary>
 
         <div v-if="openSteps[idx]" class="trace-step-body">
-          <div v-if="allArgChips(step.args).length" class="trace-section">
+          <div v-if="step.tool === 'run_python'" class="trace-section">
+            <div class="trace-section-label">Python</div>
+            <pre class="trace-pre">{{ allArgChips(step.args).find(c => c.key === 'code')?.value }}</pre>
+          </div>
+          <div v-else-if="allArgChips(step.args).length" class="trace-section">
             <div class="trace-section-label">调用参数 · {{ step.tool || step.name }}</div>
             <div class="trace-kv-grid">
               <span v-for="chip in allArgChips(step.args)" :key="chip.key" class="trace-kv">

@@ -208,7 +208,9 @@ test('GB1 Top-K 排名、位点筛选、二维上位热图、中文列名散点�
 
 test('离线自然问答：能力介绍、GB1 字段概览、epistasis 概念解释、缺失行全表检出', async () => {
   const hi = await ask({ text: '你好，你能做什么？' });
-  assert.match(hi.answer, /GB1.*8,733/s);
+  assert.match(hi.answer, /CSV/);
+  assert.match(hi.answer, /TSV/);
+  assert.doesNotMatch(hi.answer, /GB1(?![0-9])|8,733|1PGA/i);
   assert.equal(hi.trace.length, 0);
 
   const cols = await ask({ text: 'GB1 数据集有多少行？有哪些列？' });

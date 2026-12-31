@@ -56,3 +56,9 @@ mac_keys
 test-results/
 playwright-report/
 tests/e2e/run-records/
+
+# Local Protein code workspaces and generated files
+apps/desktop/course/.tmp/
+apps/desktop/course/dist/
+*.workspace
+SavedChats/

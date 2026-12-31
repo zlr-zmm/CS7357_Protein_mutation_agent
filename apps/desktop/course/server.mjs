@@ -1,3 +1,5 @@
+import { archiveChat, restoreChat } from './runtime/archive.mjs';
+import {workspace as createWorkspace} from './runtime/analysis.mjs';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -69,6 +71,8 @@ export function startLocalServer({ configDir, ...options } = {}) {
 
 export async function startServer({
   port = 0,
+  runtime,
+  flash,
   resolveModel,
   history,
   cli = createMatvenusCli(),
@@ -77,6 +81,8 @@ export async function startServer({
   testProvider = testProviderConnection,
 } = {}) {
   const files = createFiles();
+  const workspace = runtime && createWorkspace(runtime);
+  const reopen = id => history.load(id, (chat, archive) => restoreChat(chat,archive,files,workspace));
   const store = providerStore ?? createProviderStore(configDir);
   let origin;
   let askBusy = false;
@@ -84,6 +90,7 @@ export async function startServer({
   let cliCache = null;
 
   function activeModel(choice = 'llm') {
+    if (choice === 'flash' && flash) return flash();
     if (choice === 'llm' || choice === 'custom') {
       const saved = store.get();
       if (saved) return saved;
@@ -118,6 +125,8 @@ export async function startServer({
         reachable: provider.configured,
         ...(!provider.configured ? { hint: '请在下方填写 API 地址、模型 ID 和 API Key' } : {}),
       },
+      ...(flash ? [{ id:'flash',label:'DeepSeek Flash · Qoder CN',kind:'llm',available:true,
+        description:'使用 CC Switch 中的 Qoder CN 本地代理，执行 Python 分析' }] : []),
       {
         id: 'web',
         label: '联网工具',
@@ -202,6 +211,14 @@ export async function startServer({
       const pathname = rawUrl.split('?')[0];
       const path = pathname === '/' ? '/index.html' : pathname;
 
+      if (req.method === 'GET' && /^\/api\/artifacts\/[0-9a-f-]{36}$/.test(path)) {
+        const item = workspace?.get(path.split('/').at(-1));
+        if (!item?.bytes) return send(404, {error:'临时文件已过期，请重新运行。'});
+        res.setHeader('Cache-Control','no-store');
+        if (item.mime !== 'image/png') res.setHeader('Content-Disposition','attachment');
+        return send(200,item.bytes,item.mime);
+      }
+
       if (req.method === 'GET' && path === '/favicon.ico') {
         return send(200, faviconSvg, 'image/svg+xml');
       }
@@ -236,7 +253,7 @@ export async function startServer({
         return send(200, items);
       }
       if (historyIdMatch && req.method === 'GET') {
-        return send(200, displaySnapshot(await history.load(historyIdMatch[1])));
+        return send(200, displaySnapshot(await reopen(historyIdMatch[1])));
       }
       if (historyIdMatch && req.method === 'DELETE') {
         if (req.headers.origin && req.headers.origin !== origin)
@@ -472,21 +489,23 @@ export async function startServer({
           return send(200, items);
         }
         if (path.endsWith('/open')) {
-          return send(200, displaySnapshot(await history.load(input.id)));
+          return send(200, displaySnapshot(await reopen(input.id)));
         }
-        const saved = history.saveOrUpdate ? await history.saveOrUpdate(input) : await history.save(input);
+        const archive = input.workspaceKeys ? archiveChat(input,files,workspace) : undefined;
+        const saved = history.saveOrUpdate ? await history.saveOrUpdate(input,{archive}) : await history.save(input);
         return send(200, saved);
       }
 
       if (askBusy) return send(409, { error: '正在执行上一条请求，请先等待完成或点击停止。' });
 
       const choice = input.choice ?? (input.useModel ? 'llm' : 'offline');
-      const allowedChoices = ['llm', 'custom', 'web', 'offline', ...(resolveModel ? ['pro', 'flash'] : [])];
+      const allowedChoices = ['llm', 'custom', 'web', 'offline', ...(resolveModel ? ['pro', 'flash'] : flash ? ['flash'] : [])];
       if (!allowedChoices.includes(choice) || ((choice === 'web' || choice === 'offline') && input.useModel)) {
         throw new InvalidRequest('不支持该模型。');
       }
       const model = input.useModel ? activeModel(choice) : null;
       if (input.useModel && !model) {
+        if (choice==='flash' && flash) throw new InvalidRequest('请核对 CC Switch 的 Qoder CN 本地代理配置。');
         throw new InvalidRequest('请先在设置中填写模型 API 配置。');
       }
 
@@ -525,6 +544,7 @@ export async function startServer({
         });
         try {
           const payload = await ask(input, model, {
+            workspace,
             files,
             cli,
             stream: true,
@@ -532,7 +552,8 @@ export async function startServer({
             retries: 2,
             includeThinking: true,
             onEvent: (ev) => {
-              if (ev.type === 'status') emit('status', { stage: ev.stage, label: ev.label });
+              if (ev.type === 'artifacts') emit('artifacts', {items:ev.items});
+              else if (ev.type === 'status') emit('status', { stage: ev.stage, label: ev.label });
               else if (ev.type === 'tool_start')
                 emit('tool_start', { id: ev.id, name: ev.name, title: ev.title, args: ev.args });
               else if (ev.type === 'tool_end')
@@ -572,6 +593,7 @@ export async function startServer({
       req.on('close', onClose);
       try {
         const result = await ask(input, model, {
+            workspace,
           files,
           cli,
           signal: controller.signal,
@@ -615,6 +637,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     process.env.COURSE_CONFIG_DIR ||
     join(import.meta.dirname, '.tmp', 'config');
   const server = await startLocalServer({
+    runtime: await import('./runtime/headless.mjs'),
     history: createHistory(historyDir),
     configDir,
   });

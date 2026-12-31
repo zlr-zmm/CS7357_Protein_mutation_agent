@@ -1,7 +1,7 @@
 {
   "name": "protein-code",
   "productName": "Protein code",
-  "version": "0.2.8",
+  "version": "0.3.2",
   "private": true,
   "type": "module",
   "main": "desktop.cjs",
@@ -11,7 +11,8 @@
     "test": "node --test tests/*.test.mjs",
     "smoke": "node tests/smoke.mjs",
     "build": "pnpm -C .. run build:course",
-    "mac": "node package-mac.mjs"
+    "prepare:python": "node prepare-python.mjs",
+    "mac": "node prepare-python.mjs && node package-mac.mjs"
   },
   "dependencies": {
     "molstar": "5.14.0"

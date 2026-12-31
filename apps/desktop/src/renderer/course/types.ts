@@ -8,7 +8,19 @@ export type Attachment = {
   size?: number;
 };
 
+export type Artifact = {
+  id: string;
+  type: 'image' | 'table' | 'file' | 'chart';
+  kind?: 'scatter' | 'line';
+  name: string;
+  title?: string;
+  count?: number;
+  columns?: string[];
+  rows?: (string | number | boolean | null)[][];
+};
+
 export type State = {
+  notebook?: string;
   groups: number[];
   sites: number[];
   view: string;
@@ -30,6 +42,7 @@ export type ScopeFilter = {
 };
 
 export type ScopeInfo = {
+  multiple?: boolean;
   dataset: string;
   totalRows: number;
   activeRows: number;
@@ -66,6 +79,7 @@ export type Stats = Summary & {
 export type Source = 'none' | 'session' | 'environment';
 
 export type Saved = {
+  hasWorkspace?: boolean;
   id: string;
   name: string;
   title?: string;
@@ -145,6 +159,7 @@ export type Reply = {
   jobStatus?: string;
   table?: FigureTable;
   activeTable?: FigureTable;
+  artifacts?: Artifact[];
   rowsResult?: RowsResult;
   preview?: boolean;
   partial?: boolean;
@@ -181,6 +196,7 @@ export type Chat = {
   turns: Turn[];
   draft: string;
   attachment?: Attachment;
+  attachments?: Attachment[];
   table?: FigureTable;
   requiresAttachment?: boolean;
 };
@@ -193,6 +209,7 @@ export type AskRequestPayload = {
   text: string;
   state: State;
   attachment?: string;
+  attachments?: string[];
   history: { role: 'user' | 'assistant'; text: string }[];
   useModel: boolean;
   choice: ModelChoice;
