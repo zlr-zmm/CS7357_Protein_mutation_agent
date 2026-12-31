@@ -404,6 +404,7 @@ function formatElapsed(ms?: number) {
 }
 
 function newChat() {
+  filterMemory.value = undefined;
   if (!workspace.value) return;
   clearToast();
   if (!first.value || !chats.value.length || current.value?.draft || current.value?.attachment) {
@@ -426,6 +427,7 @@ function newChat() {
 }
 
 function selectChat(i: number) {
+  filterMemory.value = undefined;
   clearToast();
   index.value = i;
   if (isNarrow.value) collapsed.value = true;
@@ -1923,8 +1925,8 @@ onUnmounted(() => {
     </Transition>
 
     <SkillLearning v-if="workspace?.learning" ref="learningPanel" :skills="workspace.catalog"
-      :online="!['offline', 'web'].includes(choice)"
-      @run="ask($event, true)"
+      :choice="choice" :online="!['offline', 'web'].includes(choice)"
+      @run="ask($event, choice === 'web')"
       @status="workspace.learning = $event" @reset="filterMemory = undefined" />
 
     <dialog

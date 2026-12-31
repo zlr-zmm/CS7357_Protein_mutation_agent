@@ -6,7 +6,7 @@ import { fail, initial, sample } from './example.mjs';
 import { replayLocal } from './agent.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { createObserver, callsOf, distill, normalizePhrase, shortAlias, successful } from './corrections.mjs';
-import { createWorkflows } from './workflows.mjs';
+import { createWorkflows, schemaOf } from './workflows.mjs';
 export { normalizePhrase } from './corrections.mjs';
 
 const secret = /(?:sk-|mvk_|Bearer\s+)[\w-]{8,}|(?:api[_-]?key|password|secret|token)\s*[:=]\s*\S+|-----BEGIN .*PRIVATE KEY/i;
@@ -68,7 +68,7 @@ export function createLearning(dir, catalog) {
             !Number.isSafeInteger(r.version) || r.version < 1 || typeof r.updated !== 'string') throw Error();
         return { ...checkRule(r), id: r.id, uses: r.uses, version: r.version, updated: r.updated,
           ...(r.automatic === true && { automatic: true }),
-          ...(r.attachment === true && { attachment: true }),
+          ...(r.attachment === true && { attachment: true, schema: r.schema }),
           ...(r.distilled === true && { distilled: true }),
           ...(Array.isArray(r.tools) && { tools: r.tools.filter(tool => typeof tool === 'string') }) };
       });
@@ -124,7 +124,7 @@ export function createLearning(dir, catalog) {
           (r.skill === data.skill && r.rule === data.rule && r.trigger === data.trigger)))) {
         fail('该经验或本地短语已存在，请编辑原规则。');
       }
-      const item = { ...data, ...(old?.attachment && { attachment: true }), id: old?.id ?? randomUUID(), version: (old?.version ?? 0) + 1,
+      const item = { ...data, ...(old?.attachment && { attachment: true, schema: old.schema }), id: old?.id ?? randomUUID(), version: (old?.version ?? 0) + 1,
         updated: new Date().toISOString(), uses: old?.uses ?? 0 };
       commit({ ...state, rules: [item, ...rules.filter(r => r.id !== id)] });
     } else if (op === 'undo') {
@@ -174,13 +174,15 @@ export function createLearning(dir, catalog) {
     const pair = observer.observe(input, result);
     if (!pair) return;
     const { skill, intent, trigger } = pair;
-    const conflict = () => workflows.lookup(trigger) || state.rules.some(r => !!r.attachment === pair.file &&
+    const schema = pair.file ? schemaOf(input, options.files) : undefined;
+    if (pair.file && !schema) return;
+    const conflict = () => workflows.lookup(trigger) || state.rules.some(r => !!r.attachment === pair.file && r.schema === schema &&
       (normalizePhrase(r.trigger) === trigger || shortAlias(r.trigger) === trigger));
     if (conflict() || state.rules.length >= 80) return;
 
     // An intent may run locally only if the original planner independently
     // reproduces the complete corrected tool sequence with the same arguments.
-    const probe = input.choice === 'web' ? null : await replayLocal(intent, input, options);
+    const probe = input.choice === 'web' || (input.useModel && options.workspace) ? null : await replayLocal(intent, input, options);
     const verified = successful(probe) && equal(callsOf(probe), pair.after);
     const command = verified ? intent : '';
     let rule = '用户说「' + trigger + '」时，使用当前上下文执行「' + intent + '」。';
@@ -212,7 +214,7 @@ export function createLearning(dir, catalog) {
     if (options.signal?.aborted || !state.enabled || !state.automatic || conflict()) return;
     const item = { ...checkRule({ skill, trigger, command, rule }), id: randomUUID(), version: 1,
       updated: new Date().toISOString(), uses: 0, automatic: true, distilled,
-      tools: pair.after.map(c => c.tool), ...(pair.file && { attachment: true }) };
+      tools: pair.after.map(c => c.tool), ...(pair.file && { attachment: true, schema }) };
     commit({ ...state, rules: [item, ...state.rules] });
     return { id: item.id, version: item.version, trigger, command, skill, rule, distilled };
   }
@@ -223,7 +225,9 @@ export function createLearning(dir, catalog) {
     const query = normalizePhrase(input.text);
     const alias = shortAlias(input.text);
     const attached = !!(input.attachment ?? input.state?.research?.file);
+    const schema = attached ? schemaOf(input, options.files) : undefined;
     const item = state.rules.find(r => r.command && !!r.attachment === attached &&
+      (!attached || (schema && r.schema === schema)) &&
       (r.automatic ? alias === r.trigger : !input.useModel && query === normalizePhrase(r.trigger)));
     if (!item) return;
     const result = await replayLocal(item.command, input, options);
@@ -231,12 +235,14 @@ export function createLearning(dir, catalog) {
     return { result, item };
   }
 
-  function match(text, skills, input = {}) {
+  function match(text, skills, input = {}, files) {
     if (!state.enabled || broken) return [];
     const query = normalizePhrase(text);
     if (!query) return [];
     const attached = !!(input.attachment ?? input.state?.research?.file);
+    const schema = attached ? schemaOf(input, files) : undefined;
     return state.rules.filter(r => {
+      if (r.attachment && (!schema || r.schema !== schema)) return false;
       if (!skills.has(r.skill) || (r.automatic && !!r.attachment !== attached)) return false;
       if (!r.trigger) return true;
       const phrase = normalizePhrase(r.trigger);
@@ -251,11 +257,18 @@ export function createLearning(dir, catalog) {
     if (ids.size === 0) return;
     commit({ ...state, rules: state.rules.map(r => ids.has(r.id) ? { ...r, uses: r.uses + 1 } : r) });
   }
+  function workflowHint(input, files) {
+    if (!status().enabled || input.scopeAction || typeof input.text !== 'string') return;
+    const item = workflows.lookup(input.text);
+    if (!item) return;
+    if (item.schema !== schemaOf(input, files)) fail('此 Skill 的数据来源或表头与当前数据不符。');
+    return { skill: '已保存的本地分析步骤', rule: item.steps.map(step => step.command) };
+  }
   function workflow(input, options) {
     if (status().enabled) return workflows.invoke(input, options, conflict);
   }
   function capture(input, result, options) {
     if (status().enabled) return workflows.capture(input, result, options, state.autoCreate, conflict);
   }
-  return { manage, match, replay, recover, record, observe, status, workflow, capture };
+  return { manage, match, replay, recover, record, observe, status, workflowHint, workflow, capture };
 }

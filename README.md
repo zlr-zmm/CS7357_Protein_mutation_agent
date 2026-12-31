@@ -1,6 +1,6 @@
 # CS7357_Protein_mutation_agent
 
-SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码 —— **Protein code 0.3.2**：基于 [Kimi Code](https://github.com/MoonshotAI/kimi-code) 构建的蛋白质突变数据分析与三维结构探索桌面/Web 智能体。
+SJTU CS7357（面向科学领域的智能算法）课程期末课程设计代码 —— **Protein code 0.3.3**：基于 [Kimi Code](https://github.com/MoonshotAI/kimi-code) 构建的蛋白质突变数据分析与三维结构探索桌面/Web 智能体。
 
 完整使用指南、离线演示与复核步骤请直接阅读：[**`apps/desktop/course/README.md`**](apps/desktop/course/README.md)。
 

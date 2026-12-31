@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { postJson } from './api';
-import type { LearningStatus, SkillInfo, Turn, Workflow, WorkflowStep } from './types';
+import type { LearningStatus, ModelChoice, SkillInfo, Turn, Workflow, WorkflowStep } from './types';
 
 type Draft = { skill: string; trigger: string; command: string; rule: string; id?: string };
 type Entry = Draft & { id: string; version: number; uses: number; updated: string; automatic?: boolean; distilled?: boolean; tools?: string[]; attachment?: boolean };
 type Library = LearningStatus & { rules: Entry[]; workflows: Workflow[] };
 type FlowDraft = { id?: string; requestId?: string; name: string; count: number; steps: WorkflowStep[] };
-const props = defineProps<{ skills: SkillInfo[]; online: boolean }>();
+const props = defineProps<{ skills: SkillInfo[]; online: boolean; choice: ModelChoice }>();
 const emit = defineEmits<{ status: [status: LearningStatus]; reset: []; run: [name: string] }>();
 const dialog = ref<HTMLDialogElement>();
 const library = ref<Library>();
@@ -26,7 +26,7 @@ async function request(action: Record<string, unknown>) {
   pending.value = true;
   try {
     const useModel = action.op === 'reflect';
-    const payload = { skillAction: action, useModel, choice: useModel ? 'llm' : 'offline' };
+    const payload = { skillAction: action, useModel, choice: useModel ? props.choice : 'offline' };
     if (useModel) {
       candidate.value = (await postJson<{ rule: string }>('ask', payload)).rule;
     } else {
@@ -208,7 +208,7 @@ defineExpose({ open, compose });
           自动学习对话中的纠正
         </label>
         <p v-if="!library.enabled">已暂停学习和使用经验及自建 Skill，已保存的内容仍会保留。</p>
-        <p v-else-if="library.automatic">例如先说「看晨报」，再说「不对，按适应度从高到低列出前5行」。能在本地复现的指令可直接复用，其他经验只提示模型。在线纠正时可能额外调用一次模型提炼。</p>
+        <p v-else-if="library.automatic">离线模式可复用已核验的操作。在线分析会将匹配的经验和步骤发给所选模型，纠正时可能额外调用一次模型提炼。</p>
         <p v-else>只应用已保存的经验。仍可点击「纠正回答」手动添加规则。</p>
         <div class="controls">
           <button class="primary" @click="edit()">添加经验</button>

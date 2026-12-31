@@ -1,6 +1,6 @@
-# Protein code 0.3.2
+# Protein code 0.3.3
 
-基于 Kimi Code 的课程独立入口。使用内置示例和复算脚本无需模型权重、账号或 GPU。另行提供的 Apple Silicon 应用为本机临时签名，未经 Apple 公证，请核对版本 0.3.2。
+基于 Kimi Code 的课程独立入口。使用内置示例和复算脚本无需模型权重、账号或 GPU。另行提供的 Apple Silicon 应用为本机临时签名，未经 Apple 公证，请核对版本 0.3.3。
 
 本项目对应两项课程工程方向：
 
@@ -22,7 +22,7 @@ Python 通过 tables 按文件名读取各原表，df 为当前范围，previous
 - 没有表格或文件时，直接传给 finish 的常量文本交回模型结合计算输出作答。已计算完成但模型超时的请求保留输出。工作区会预热独立的下一个运行环境。
 - 单独筛选无匹配时可以进入 0 行选区。临时查询以及筛选并生成报告的组合请求仍保留原有保护，失败时不覆盖现有选区。
 
-## 0.3.2 自主编程分析
+## 0.3.3 自主编程分析
 
 桌面版选择在线模型后，通过 Kimi Code 工具循环调用 run_python。模型能检查列、写代码、读取执行错误并重试。可在折叠的执行记录中查看脚本和标准输出。普通聊天不强制计算。离线模式保留原有表格工具，在线分析失败不会自动切到离线模式。
 
@@ -33,6 +33,8 @@ Python 通过 tables 按文件名读取各原表，df 为当前范围，previous
 - 从源码运行网页开发版还需先安装 Playwright Chromium。直接嵌入后端时需传入 runtime 才能启用 Python，未传的兼容接口沿用原工具集合。
 
 ## Skill 自适应
+
+桌面和 Web 在线模式会将匹配的纠正经验和已保存步骤作为参考传给所选模型，由模型结合当前工作区编写 Python。在线模式不会自动重放离线命令。离线工作流仅支持本地已核验的单表操作。附件自动经验按有序表头组合匹配，同结构表格可复用。手动添加的通用偏好可跨表使用，请避免记录敏感信息。
 
 右上角的「Skill 自适应」可管理纠正经验和自建 Skill。关闭「应用已学经验」可暂停学习与调用，已保存的内容仍会保留。
 
@@ -253,7 +255,7 @@ python3 tests/reproduce.py evidence/session.json
 
 ```sh
 APP="dist/Protein code.app/Contents/MacOS/Protein code"
-# 也可换为单独提供的 0.3.2 版应用内可执行文件的实际路径
+# 也可换为单独提供的 0.3.3 版应用内可执行文件的实际路径
 CHECK_DIR="$(mktemp -d)"
 EVIDENCE_DIR="$CHECK_DIR" node tests/integrated-smoke.mjs "$APP"
 python3 tests/verify-figures.py "$CHECK_DIR"

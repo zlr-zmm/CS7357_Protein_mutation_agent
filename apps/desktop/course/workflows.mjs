@@ -26,7 +26,12 @@ function checkName(name) {
   }
 }
 
-function schemaOf(input, files) {
+export function schemaOf(input, files) {
+  if (input.attachments?.length > 1) {
+    const schemas = input.attachments.map(k => files?.get(k)?.table?.columns);
+    if (!schemas.every(Array.isArray)) return null;
+    return createHash('sha256').update(JSON.stringify(schemas)).digest('hex');
+  }
   const key = input.attachment ?? input.state?.research?.file;
   if (!key) return 'builtin';
   const columns = files?.get(key)?.table?.columns;
