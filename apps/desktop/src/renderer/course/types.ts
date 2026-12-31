@@ -113,7 +113,17 @@ export type ProviderInfo = {
   source?: string;
 };
 
+export type LearningStatus = {
+  enabled: boolean; automatic: boolean; count: number; uses: number; broken: boolean;
+  autoCreate: boolean; skillCount: number; unreadableSkills: number;
+};
+export type WorkflowStep = { command: string; tools: string[] };
+export type Workflow = { id: string; name: string; version: number; uses: number; attachment: boolean; steps: WorkflowStep[] };
+export type SkillInfo = { name: string; title: string; description: string; tool: string };
+
 export type Workspace = {
+  catalog: SkillInfo[];
+  learning: LearningStatus;
   state: State;
   summary?: Stats;
   provider?: ProviderInfo;
@@ -142,6 +152,12 @@ export type LiveStatus = {
 };
 
 export type Reply = {
+  skillCandidate?: { name: string; steps: WorkflowStep[]; count: number };
+  createdSkill?: Workflow;
+  appliedWorkflow?: Workflow;
+  learned?: { id: string; version: number; trigger: string; skill: string; command: string; rule: string; distilled: boolean };
+  learning?: LearningStatus;
+  appliedSkills?: { id: string; skill: string; version: number; command?: string }[];
   displaySummary?: boolean;
   notice?: string;
   answer: string;
@@ -206,11 +222,12 @@ export type ScopeAction =
   | { type: 'removeFilter'; index: number };
 
 export type AskRequestPayload = {
+  previousRequestId?: string;
   text: string;
   state: State;
   attachment?: string;
   attachments?: string[];
-  history: { role: 'user' | 'assistant'; text: string }[];
+  history: { role: 'user' | 'assistant'; text: string; offlineTable?: boolean }[];
   useModel: boolean;
   choice: ModelChoice;
   requestId?: string;

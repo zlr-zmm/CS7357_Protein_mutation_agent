@@ -48,6 +48,8 @@ handover.md
 # desktop (kimi-code-app) local signing, provider config & test outputs
 .env
 provider-config.json
+skill-memory.json
+created-skills/
 *.app
 *.zip
 .ci-signing/
