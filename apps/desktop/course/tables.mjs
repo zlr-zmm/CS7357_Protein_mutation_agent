@@ -9,7 +9,7 @@ export const tableSkills = {
   audit_table: ['table-audit', '核验表格'],
   lookup_rows: ['table-lookup', '核对已有记录'],
   query_rows: ['table-query', '排序与明细查询'],
-  chart_table: ['chart-analysis', '绘制图表'],
+  chart_table: ['chart-analysis', '绘制图表', { binding: { parent: 'analyze_table', parameter: 'view' }, explicit: explicitView }],
   table_report: ['table-report', '生成统计报告'],
 };
 const views = {
@@ -21,6 +21,10 @@ const views = {
   heatmap: /热[力度]?图|heatmap/i,
   table: /表格|数据表|列表|显示为表|换成表|汇总表/,
 };
+export function explicitView(text) {
+  // A generic request for a distribution does not specify a chart type.
+  return Object.values(views).some(pattern => pattern.test(text.replaceAll('分布', '')));
+}
 const siteRequest =
   /(?:第?\s*\d+\s*位|位点\s*\d+|site[_ ]?\d+).*(?:分组|不同|按|分布|统计|均值|中位|比较|表格|热图|为|是|等于|[=:])|按.*(?:位点|残基|第\s*\d+\s*位)/i;
 const lookupIntent =
@@ -1191,6 +1195,11 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
     context,
     output,
     isSample,
+    // A normal conversation may show default statistics for an unknown phrase.
+    // That default alone is insufficient evidence for a reusable instruction.
+    recognized: () => request.name !== 'analyze_table' || Boolean(request.view || request.overview || request.report ||
+      needsTable(text, {}) || reset.test(text) || mutationGroups(text)?.value?.length ||
+      resolveMentionedColumns(text, table.columns).length || /统计|分组|均值|中位数|分布/.test(text)),
     stateAfter,
     finalizeAnswer,
     response: () => trace.map((c) => asResult(c.output, isSample)).join('\n\n'),

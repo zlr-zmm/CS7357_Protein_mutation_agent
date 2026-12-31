@@ -3,7 +3,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ask, overview, InvalidRequest, displaySnapshot } from './agent.mjs';
+import { ask, catalog, overview, InvalidRequest, displaySnapshot } from './agent.mjs';
+import { createLearning } from './learning.mjs';
 import { TurnIssue } from './dist/engine.mjs';
 import { createHistory, HistoryIssue } from './history.mjs';
 import sample from './data/example.json' with { type: 'json' };
@@ -63,6 +64,7 @@ const CLI_CACHE_TTL_MS = 30_000;
 export function startLocalServer({ configDir, ...options } = {}) {
   return startServer({
     ...options,
+    configDir,
     providerStore: createProviderStore(configDir, { bindKeyToOrigin: true }),
   });
 }
@@ -78,6 +80,7 @@ export async function startServer({
 } = {}) {
   const files = createFiles();
   const store = providerStore ?? createProviderStore(configDir);
+  const learning = createLearning(configDir, catalog);
   let origin;
   let askBusy = false;
   const activeTurns = new Map();
@@ -217,6 +220,7 @@ export async function startServer({
       if (req.method === 'GET' && path === '/api/workspace') {
         return send(200, {
           ...overview(),
+          learning: learning.status(),
           provider: currentProviderInfo(),
           models: buildModelsList(),
           hasHistory: Boolean(history),
@@ -525,6 +529,7 @@ export async function startServer({
         });
         try {
           const payload = await ask(input, model, {
+            learning,
             files,
             cli,
             stream: true,
@@ -572,6 +577,7 @@ export async function startServer({
       req.on('close', onClose);
       try {
         const result = await ask(input, model, {
+          learning,
           files,
           cli,
           signal: controller.signal,

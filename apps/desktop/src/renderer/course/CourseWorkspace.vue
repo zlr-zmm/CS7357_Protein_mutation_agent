@@ -14,6 +14,8 @@ import DataFigure from './DataFigure.vue';
 import ProcessTrace from './ProcessTrace.vue';
 import RowsTable from './RowsTable.vue';
 import ScopeBar from './ScopeBar.vue';
+import SkillLearning from './SkillLearning.vue';
+import { inferCorrection, recallCorrection } from './filter-memory';
 import { figureCsv, filterText } from './data-figure';
 import exampleData from '../../../course/data/example.json';
 import { useTheme } from './theme';
@@ -36,6 +38,7 @@ import type {
   Attachment,
   Call,
   Chat,
+  LearningStatus,
   ModelChoice,
   ModelOption,
   Reply,
@@ -95,6 +98,7 @@ function syncViewport() {
 }
 
 const workspace = ref<Workspace>();
+const learningPanel = ref<InstanceType<typeof SkillLearning>>();
 const chats = ref<Chat[]>([]);
 const index = ref(0);
 const current = computed(() => chats.value[index.value]);
@@ -247,6 +251,25 @@ const activeModelKind = computed(() => activeModelOption.value?.kind || 'offline
 
 const messages = computed(() => current.value?.turns ?? []);
 const first = computed(() => !messages.value.length);
+const filterMemory = ref<ReturnType<typeof inferCorrection>>();
+const canLearn = computed(
+  () =>
+    workspace.value?.learning?.enabled &&
+    choice.value === 'offline' &&
+    !busy.value &&
+    !current.value?.attachment &&
+    !current.value?.requiresAttachment,
+);
+const correction = computed(() =>
+  canLearn.value && !filterMemory.value && !messages.value.at(-1)?.learned
+    ? inferCorrection(messages.value.at(-2), messages.value.at(-1))
+    : undefined,
+);
+const suggestion = computed(() =>
+  canLearn.value && current.value
+    ? recallCorrection(filterMemory.value, current.value.state, current.value.draft)
+    : undefined,
+);
 
 const saved = ref<Saved[]>([]);
 const editingSavedId = ref<string | null>(null);
@@ -870,6 +893,30 @@ function handleScopeReset() {
   void ask('取消筛选，恢复全部记录', false, { type: 'reset' });
 }
 
+function applyCorrection() {
+  const match = suggestion.value;
+  if (!match || !current.value) return;
+  void ask(current.value.draft, false, { type: 'removeFilter', index: match.index }, match.label);
+}
+
+const undoing = ref(false);
+async function undoLearning(row: Turn) {
+  if (!row.learned || undoing.value || !workspace.value) return;
+  const { id, version } = row.learned;
+  undoing.value = true;
+  try {
+    workspace.value.learning = await postJson<LearningStatus>('ask', {
+      choice: 'offline', skillAction: { op: 'undo', id, version },
+    });
+    delete row.learned;
+    showToast('已撤销这条自动学习的经验。');
+  } catch (error) {
+    showToast(error instanceof Error ? error.message : '撤销失败，请查看经验库。');
+  } finally {
+    undoing.value = false;
+  }
+}
+
 function editAndResend(text: string) {
   const chat = current.value;
   if (!chat) return;
@@ -946,7 +993,7 @@ async function checkJob(row: Turn) {
   }
 }
 
-async function ask(text: string, local = false, scopeAction?: ScopeAction) {
+async function ask(text: string, local = false, scopeAction?: ScopeAction, recalledFilter?: string) {
   const chat = current.value;
   if (!chat || !text.trim() || busy.value) return;
   if (/(?:mvk_|sk-|Bearer\s+)[\w-]{8,}/i.test(text)) {
@@ -956,7 +1003,7 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
   closeMenu();
   clearToast();
   const trimmed = text.trim();
-  if (!local && !scopeAction && chat.draft.trim() === trimmed) chat.draft = '';
+  if (!local && (!scopeAction || recalledFilter) && chat.draft.trim() === trimmed) chat.draft = '';
   nextTick(() => {
     adjustTextareaHeight();
     composerRef.value?.focus();
@@ -988,7 +1035,7 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
       const assistantText = [t.answer!.slice(0, 1800), notes].filter(Boolean).join('\n');
       return [
         { role: 'user' as const, text: t.text },
-        { role: 'assistant' as const, text: assistantText.slice(0, 2000) },
+        { role: 'assistant' as const, text: assistantText.slice(0, 2000), offlineTable: !!(t.offline && t.table) },
       ];
     });
 
@@ -1024,6 +1071,7 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
 
   const payload = {
     text: trimmed,
+    previousRequestId: chat.turns.at(-2)?.id,
     state: chat.state,
     attachment: chat.attachment?.key,
     history: useModel ? history : [],
@@ -1092,6 +1140,8 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction) {
 
     const streamedThinking = row.thinking;
     Object.assign(row, result);
+    if (result.learning && workspace.value) workspace.value.learning = result.learning;
+    if (recalledFilter) row.notice = `已采用上次纠正，移除筛选条件「${recalledFilter}」。`;
     if (!row.thinking && streamedThinking) row.thinking = streamedThinking;
     chat.state = result.state;
     if (result.scope && !result.preview) {
@@ -1389,6 +1439,10 @@ onUnmounted(() => {
         </IconButton>
         <h1 v-if="!first" :title="smartTitle">{{ smartTitle }}</h1>
         <div class="title-actions">
+          <button v-if="workspace?.learning" class="title-pill-btn" type="button"
+            :disabled="busy" @click="learningPanel?.open()">
+            Skill 自适应 · {{ workspace.learning.enabled ? workspace.learning.count + (workspace.learning.skillCount || 0) : '关' }}
+          </button>
           <button
             v-if="!first && workspace?.hasHistory"
             type="button"
@@ -1614,10 +1668,28 @@ onUnmounted(() => {
             </div>
           </details>
 
-          <div v-if="row.answer && !row.streaming" class="response-actions">
-            <CopyButton :text="row.answer" label="复制回复" />
+          <div v-if="row.createdSkill || row.appliedWorkflow" class="filter-memory" role="status">
+            <span>{{ row.createdSkill ? '已创建 Skill' : '已运行 Skill' }}「{{ (row.createdSkill || row.appliedWorkflow)?.name }}」
+              · {{ row.trace?.length }} 次工具调用</span>
+            <button class="attach-mini-btn" type="button" :disabled="busy" @click="learningPanel?.open()">管理技能</button>
+          </div>
+          <div v-if="row.learned" class="filter-memory" role="status">
+            <span>已自动学会「{{ row.learned.trigger }}」 → {{ row.learned.command || '在线提示' }}
+              · {{ row.learned.skill }}{{ row.learned.distilled ? ' · 模型提炼' : '' }}</span>
+            <button class="attach-mini-btn" type="button" :disabled="busy || undoing" @click="undoLearning(row)">
+              撤销学习
+            </button>
+          </div>
+          <div v-if="row.appliedSkills?.length" class="filter-memory">
+            <span>已引用经验</span>
+            <span v-for="item in row.appliedSkills" :key="item.id">
+              {{ item.skill }} v{{ item.version }}{{ item.command ? ' · ' + item.command : '' }}
+            </span>
+          </div>
+          <div v-if="(row.answer || row.error) && !row.streaming" class="response-actions">
+            <CopyButton v-if="row.answer" :text="row.answer" label="复制回复" />
             <IconButton
-              v-if="!row.jobId"
+              v-if="row.answer && !row.jobId"
               size="sm"
               label="重新生成"
               tooltip="重新生成"
@@ -1626,6 +1698,14 @@ onUnmounted(() => {
             >
               <Icon name="refresh" size="sm" />
             </IconButton>
+            <button v-if="workspace?.learning?.enabled && !row.aborted" type="button"
+              class="attach-mini-btn" :disabled="busy" @click="learningPanel?.open(row)">
+              纠正回答
+            </button>
+            <button v-if="workspace?.learning?.enabled && row.skillCandidate && !row.aborted && !row.error"
+              type="button" class="attach-mini-btn" :disabled="busy" @click="learningPanel?.compose(row)">
+              创建 Skill
+            </button>
             <span v-if="row.elapsedMs != null" class="meta-chip">
               <Icon name="clock" size="sm" />{{ formatElapsed(row.elapsedMs) }}
             </span>
@@ -1747,6 +1827,16 @@ onUnmounted(() => {
             </div>
           </div>
 
+          <div v-if="suggestion" class="filter-memory" role="status">
+            <span>上次纠正 · 移除「{{ suggestion.label }}」</span>
+            <button type="button" class="attach-mini-btn" @click="applyCorrection">采用并发送</button>
+          </div>
+          <div v-else-if="correction && !current.draft" class="filter-memory">
+            <span>下次遇到「{{ correction.text }}」时，建议移除「{{ correction.label }}」？</span>
+            <button type="button" class="attach-mini-btn" @click="filterMemory = correction">
+              记住纠正
+            </button>
+          </div>
           <textarea
             ref="composerRef"
             v-model="current.draft"
@@ -1780,6 +1870,15 @@ onUnmounted(() => {
                 aria-hidden="true"
               />
               <Icon name="model" size="sm" />{{ activeModelLabel }}<Icon name="chevron-down" size="sm" />
+            </button>
+            <button
+              v-if="canLearn && filterMemory"
+              type="button"
+              aria-label="忘记纠正"
+              :title="`本窗口记住了「${filterMemory.text}」对应移除「${filterMemory.label}」`"
+              @click="filterMemory = undefined"
+            >
+              已记住 1 条 · 忘记纠正
             </button>
             <span v-if="current.draft.length > 6000" class="char-counter">
               {{ current.draft.length }} / 8000
@@ -1850,6 +1949,11 @@ onUnmounted(() => {
         </button>
       </div>
     </Transition>
+
+    <SkillLearning v-if="workspace?.learning" ref="learningPanel" :skills="workspace.catalog"
+      :online="!['offline', 'web'].includes(choice)"
+      @run="ask($event, true)"
+      @status="workspace.learning = $event" @reset="filterMemory = undefined" />
 
     <dialog
       ref="dialog"
