@@ -1,12 +1,25 @@
-import { analyzeChat } from './runtime/analysis.mjs';
 import { fileURLToPath } from 'node:url';
-import manifest from './package.json' with { type: 'json' };
+
 import { readSkill, runTurn, TurnIssue } from './dist/engine.mjs';
-import { sample, ALL, initial, checked, fields, example, route, reportFor, fail, wantsReport } from './example.mjs';
+import {
+  sample,
+  ALL,
+  initial,
+  checked,
+  fields,
+  example,
+  route,
+  reportFor,
+  fail,
+  wantsReport,
+} from './example.mjs';
+import manifest from './package.json' with { type: 'json' };
+import { analyzeChat, visibleTable } from './runtime/analysis.mjs';
 export { initial, InvalidRequest, route, reportFor } from './example.mjs';
-import { analyzeTable } from './analysis.mjs';
+import { analyzeTable, matchingRows } from './analysis.mjs';
 import {
   analysisSource,
+  appendTableReport,
   buildScope,
   countOnly,
   exampleFile,
@@ -343,8 +356,12 @@ function handleScopeAction({ scopeAction, state, file, startedAt }) {
       },
     ];
     const actionLabel = type === 'reset' ? '已重置全部筛选条件' : '已移除该筛选条件';
+    const withReport = type === 'removeFilter' && scopeAction.report === true;
+    if (withReport) appendTableReport(trace, skills, result, source.filename, isSample);
     return {
-      answer: `${actionLabel}，当前范围包含 **${result.matched.toLocaleString('en-US')}** / ${result.rowCount.toLocaleString('en-US')} 行。`,
+      answer:
+        `${actionLabel}，当前范围包含 **${result.matched.toLocaleString('en-US')}** / ${result.rowCount.toLocaleString('en-US')} 行。` +
+        (withReport ? '已按更新后的范围生成报告。' : ''),
       table: result,
       activeTable: result,
       preview: false,
@@ -439,16 +456,36 @@ export async function replayLocal(text, { state, attachment } = {}, { files, sig
 }
 
 export async function ask(input, model, options = {}) {
+  // Resolve the same primary file for replay, learning and execution.
+  if (Array.isArray(input.attachments) && input.attachments.length) {
+    if (input.attachment && input.attachment !== input.attachments[0])
+      fail('请按顺序选择最多 8 张表。');
+    if (!input.attachment) input = { ...input, attachment: input.attachments[0] };
+  }
   const { learning, signal } = options;
   if (input.skillAction) {
     if (!learning) fail('当前服务没有启用经验库。');
-    return learning.manage(input.skillAction, input.useModel ? model : null, signal);
+    return learning.manage(
+      input.skillAction,
+      input.useModel ? model : null,
+      signal,
+      input,
+      options.files ?? localFiles,
+    );
   }
   const { text } = input;
   const local = { files: options.files ?? localFiles, signal };
   // The notebook is authoritative. Never let a single-table replay bypass
   // multi-source validation or replace a live Python result.
   const notebookMode = Boolean(options.workspace && (input.useModel || input.state?.notebook));
+  if (
+    notebookMode &&
+    !input.useModel &&
+    !input.scopeAction &&
+    learning?.workflowHint?.(input, local.files)
+  ) {
+    fail('当前工作区已有 Python 结果。请新建对话，按需重新选择原表后运行离线 Skill。');
+  }
   const allowReplay = !notebookMode && !(input.attachments?.length > 1);
   const workflow = allowReplay && await learning?.workflow?.(input, local);
   if (workflow) return { ...workflow, learning: learning.status() };
@@ -553,21 +590,97 @@ async function executeAsk(
   const sources = keys.map(key => files.get(key));
   if (keys.length > 1 && (sources.some(f => !f.table) || new Set(sources.map(f => f.filename)).size !== keys.length))
     fail('联合分析需要文件名不同的 CSV 或 TSV。');
-  if (keys.length > 1 && !scopeAction && (!useModel || !workspace))
+  const currentNotebook = state.notebook && workspace?.get(state.notebook);
+  // A saved selection is already computed. A report may summarize that exact
+  // selection locally, but must never fall through to the first raw file.
+  if (keys.length > 1 && !scopeAction && (!workspace || (!useModel && !currentNotebook?.active)))
     fail('联合分析需要选择支持 Python 的在线模型。');
 
-  if (scopeAction && state.notebook && workspace) {
+  if (!useModel && !scopeAction && state.notebook && workspace) {
+    if (!currentNotebook || currentNotebook.scopeKey !== (keys.join(':') || 'sample'))
+      fail('工作区已失效或附件已切换，请恢复原工作区或重置筛选。');
+    const selected = currentNotebook.active;
+    if (selected) {
+      if (
+        !wantsReport(text) ||
+        !/^(?:请)?(?:按|根据|基于|使用|对|为|就)?(?:当前|现有|本次|该)?(?:Python)?(?:筛选范围|范围|选区|结果|筛选|数据)?(?:生成|出|写|导出|保存|整理)?(?:一份)?(?:分析|统计)?报告[。！!]?$/i.test(
+          text.replace(/\s/g, ''),
+        )
+      )
+        fail('当前是 Python 选区。可以按当前范围生成报告。要继续筛选，请切回 Python 或重置范围。');
+      if (!selected.rows.length) fail('当前 Python 选区为 0 行，未生成报告。请先调整选区。');
+      const source = file ?? exampleFile();
+      const visible = visibleTable(selected);
+      const data = {
+        columns: visible.columns,
+        rows: visible.rows.map((row) => row.map((v) => String(v ?? ''))),
+      };
+      const table = analyzeTable(data, { view: 'table' });
+      const trace = [];
+      const multi = sources.length > 1;
+      const dataset = multi ? sources.map((f) => f.filename).join(' + ') : source.filename;
+      appendTableReport(
+        trace,
+        skills,
+        table,
+        dataset,
+        !multi && isCourseTable(file),
+        multi ? sources.map((f) => f.table.rows.length) : source.table.rows.length,
+      );
+      return {
+        trace,
+        state,
+        table,
+        answer: '已按当前 Python 选区生成报告，共 ' + table.matched + ' 行。',
+        scope: {
+          dataset,
+          ...(multi && { multiple: true }),
+          totalRows: source.table.rows.length,
+          activeRows: table.matched,
+          filters: [{ label: 'Python 选区' }],
+          isPreview: false,
+        },
+        mode: '本地工作区',
+        elapsedMs: Math.round(performance.now() - startedAt),
+      };
+    }
+  }
+  if (
+    scopeAction &&
+    state.notebook &&
+    workspace &&
+    !(state.analysis && !currentNotebook?.active && keys.length <= 1)
+  ) {
     const table = file ?? exampleFile();
     const next = { ...state };
     const prior = workspace.get(state.notebook);
     delete next.notebook;
-    if (prior?.frames && Object.keys(prior.frames).length && prior.scopeKey === (keys.join(':') || 'sample')) {
-      next.notebook = workspace.save({scopeKey:prior.scopeKey,frames:prior.frames,previous:prior.previous});
+    if (
+      prior?.scopeKey === (keys.join(':') || 'sample') &&
+      (Object.keys(prior.frames ?? {}).length || (keys.length > 1 && prior.previous))
+    ) {
+      next.notebook = workspace.save({
+        scopeKey: prior.scopeKey,
+        frames: prior.frames ?? {},
+        previous: prior.previous,
+      });
     }
     delete next.analysis;
-    return {answer:'已恢复全表。',state:next,trace:[],mode:'本地工作区',
-      scope:{dataset:table.filename,totalRows:table.table.rows.length,activeRows:table.table.rows.length,filters:[],isPreview:false},
-      elapsedMs:Math.round(performance.now()-startedAt)};
+    return {
+      answer: '已恢复全表。',
+      state: next,
+      trace: [],
+      mode: '本地工作区',
+      scope: {
+        dataset: table.filename,
+        totalRows: table.table.rows.length,
+        activeRows: table.table.rows.length,
+        ...(keys.length > 1 ? { sourceCount: keys.length } : {}),
+        filters: [],
+        isPreview: false,
+      },
+      elapsedMs: Math.round(performance.now() - startedAt),
+    };
   }
   if (scopeAction) {
     const handled = handleScopeAction({ scopeAction, state, file, startedAt });
@@ -594,6 +707,37 @@ async function executeAsk(
   // The desktop model gets data and capabilities, never a query parsed from chat.
   if (useModel && workspace) {
     const source = file ?? (example() ? exampleFile() : undefined);
+    // Keep raw as the complete input. Convert an offline selection to original
+    // row positions so df retains the same inferred dtypes as raw.
+    let inputRows, inputScope;
+    if (
+      source?.table &&
+      keys.length <= 1 &&
+      !currentNotebook?.active &&
+      (!file || state.research?.file === activeFile)
+    ) {
+      const filters =
+        state.analysis?.filters ??
+        (!file && state.groups?.length < ALL.length
+          ? [{ column: sample.group, op: 'in', value: state.groups.map(String) }]
+          : []);
+      if (filters.length) {
+        const data = analysisSource(file, isCourseTable(file));
+        const matches = new Set(matchingRows(data, filters));
+        inputRows = data.rows.flatMap((row, i) => (matches.has(row) ? [i] : []));
+        inputScope = buildScope({
+          state,
+          file,
+          isSample: isCourseTable(file),
+          activeTable: {
+            ...state.analysis,
+            filters,
+            matched: inputRows.length,
+            rowCount: data.rows.length,
+          },
+        });
+      }
+    }
     const tools = [...research.tools];
     let reference;
     if (!file && source) {
@@ -610,12 +754,30 @@ async function executeAsk(
     }
     const tips = selectTips(source?.table ? [...tools, { name: 'run_python' }] : tools);
     const system = modelInstructions(tools, research.context, !file && !!source, tips);
-    const reply = await analyzeChat({ workspace, source, sources, research, tools, system, trace,
-      state, text, history, model, signal, stream, retries, onEvent, startedAt });
-    if(reference){
-      reply.state.sites=reference.sites;
-      reply.summary=example().summarize(reference.groups);
-      reply.displaySummary=false;
+    const reply = await analyzeChat({
+      workspace,
+      source,
+      sources,
+      inputRows,
+      inputScope,
+      research,
+      tools,
+      system,
+      trace,
+      state,
+      text,
+      history,
+      model,
+      signal,
+      stream,
+      retries,
+      onEvent,
+      startedAt,
+    });
+    if (reference) {
+      reply.state.sites = reference.sites;
+      reply.summary = example().summarize(reference.groups);
+      reply.displaySummary = false;
     }
     return reply;
   }
@@ -719,8 +881,13 @@ async function executeAsk(
         (subject || prior)));
   const tabular = !!file?.table || (((tableContext && !file && !other) || (relevant && needsTable(text, state))) && example());
   // A row limit only affects the detail panel. Neither report tool supports a Top-K slice.
-  if ((tabular || relevant) && wantsReport(text) &&
-      /(?:前|后|这|那|倒数|top|bottom)\s*(?:\d+|[一二三四五六七八九十百]+)\s*(?:行|名|个|条|项)|(?:top|bottom)\s*\d+/i.test(text)) {
+  if (
+    (tabular || relevant) &&
+    wantsReport(text) &&
+    /(?:前|后|这|那|倒数|最高的?|最低的?)\s*(?:\d+|[一二两三四五六七八九十百几]+)\s*(?:行|名|个|条|项)|(?:top|bottom)\s*\d+/i.test(
+      text.normalize('NFKC'),
+    )
+  ) {
     return {
       answer: '尚未生成报告。报告会统计整个筛选范围。若只需要排名中的这些记录，请从明细面板导出 CSV。是否按完整范围生成报告？',
       mode: '本地规则',

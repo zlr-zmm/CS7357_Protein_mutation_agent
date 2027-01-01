@@ -124,7 +124,11 @@ function parseSelection(text, allowed) {
 
 export function wantsReport(text) {
   const prompt = text.replace(/\s+/g, '');
-  if (/(?:不要|不用|无需|别|不必|不)(?:生成|导出|写|下载|输出)?(?:分析|统计)?(?:报告|摘要|小结|report)/i.test(prompt))
+  if (
+    /(?:不要|不用|不需(?:要)?|无需|(?<![分类型性])别|不必|不)(?:再|另外|另行)?(?:生成|导出|写|撰写|下载|输出|出|整理|保存)?(?:任何|一个|一份)?(?:分析|统计|数据|本次)?(?:报告|摘要|小结|report)/i.test(
+      prompt,
+    )
+  )
     return false;
   // “报告均值” asks for a number. “生成报告” asks for a document.
   return /(?:生成|导出|下载|撰写|写|保存|输出|整理).{0,12}(?:报告|摘要|小结|report)|分析报告|统计报告|报告(?:文件|文档|[，。？！,.?!]|$)|摘要|小结|\breport\b/i.test(prompt);

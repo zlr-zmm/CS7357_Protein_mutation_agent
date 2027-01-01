@@ -1,8 +1,17 @@
 import { readFileSync } from 'node:fs';
-import { analyzeTable, auditTable, lookupRows, matchingRows, queryRows } from './analysis.mjs';
+
+import {
+  analyzeTable,
+  auditTable,
+  groupDisplayLabel,
+  lookupRows,
+  matchingRows,
+  numeric as numericValue,
+  queryRows,
+} from './analysis.mjs';
+import { sample, ALL, fail, wantsReport } from './example.mjs';
 import { withVirtualSites } from './stats.mjs';
 import { parseTable } from './tools/index.mjs';
-import { sample, ALL, fail, wantsReport } from './example.mjs';
 
 export const tableSkills = {
   analyze_table: ['table-analysis', '分析表格'],
@@ -29,10 +38,11 @@ const siteRequest =
   /(?:第?\s*\d+\s*位|位点\s*\d+|site[_ ]?\d+).*(?:分组|不同|按|分布|统计|均值|中位|比较|表格|热图|为|是|等于|[=:])|按.*(?:位点|残基|第\s*\d+\s*位)/i;
 const lookupIntent =
   /(?:查找|查一下|查询|有无|逐行|查表|收录|有没有|是否有|是否存在|核对|比较|对比|原表|记录|查一下|查阅|查出)/;
+const unsupportedChart = /饼[状形]?图|环[形状]图|雷达图|小提琴图|三维散点|桑基图|pie\s*chart/i;
 const rankingIntent =
-  /(?:最高|最大|最好|最优|前\s*\d+|top\s*\d*|排名|排序|排行|最低|最小|最差|倒数|后\s*\d+|bottom\s*\d*|高于野生型|大于野生型|最强的|表现最好|表现最差)/i;
+  /(?:最高|最大(?!值)|最好|最优|[前后]\s*(?:\d+|[一二两三四五六七八九十]+\s*[行条名个])|top\s*\d*|排名|排序|排行|最低|最小(?!值)|最差|倒数|bottom\s*\d*|高于野生型|大于野生型|最强的|表现最好|表现最差|从低到高|从小到大|从高到低|从大到小|升序|降序)/i;
 const missingRowsIntent =
-  /(?:哪些|哪几|列出|找出|显示|查看).{0,12}(?:行|记录|样本|条目)?.{0,8}(?:缺失|为空|NA|空值|非数值)|(?:缺失|空值|非数值)(?:的)?(?:行|记录|数据|样本)(?:是哪些|有哪些|列表)/i;
+  /(?:哪些|哪几|列出|找出|显示|查看).{0,12}(?:行|记录|样本|条目)?.{0,8}(?:缺失|为空|非空|NA\b|空值|非数值)|(?:缺失|空值|非数值)(?:的)?(?:行|记录|数据|样本)(?:是哪些|有哪些|列表)/i;
 const exampleId = new RegExp('\\b[ACDEFGHIKLMNPQRSTVWY]{' + sample.positions.length + '}\\b', 'g');
 export const countOnly = (text) =>
   /(?:多少|几)\s*(?:条|行|个)(?:记录|数据|样本|变体|突变体)?[？?。！!\s]*$/.test(text) &&
@@ -44,7 +54,7 @@ export const preserveScope = (text) =>
     text,
   );
 const reset =
-  /(?:恢复|重置|取消|清除|清空)(?:全部|所有|当前|之前的)?(?:过滤|筛选|条件|限制)|恢复全表|重新开始/;
+  /(?:恢复|重置|取消|清除|清空)(?:全部|所有|当前|之前的)?(?:过滤|筛选|条件|限制)|恢复全表|重新开始|(?:统计|分析|汇总|改用|改看|使用|从)全表|全表(?:统计|分析|汇总)/;
 const zeroFilter =
   /(?:排除|去掉|不含|过滤掉?|移除|剔除|保留|包含|只看|只要|去除|忽略|恢复|不要)(?:所有|全部|有效|的|数值为|值为|等于|为)*(?:0值?|零值?)(?![点组重])|非零/;
 const chartIntent = /图表|可视化|绘图|画图|画一|画个|画出|作图|绘制/;
@@ -54,10 +64,17 @@ const conceptualOnly =
 // Fold only comparison syntax, never the original chat, file contents or identifiers.
 function comparisonText(text) {
   return text
-    .replace(/[＝＜＞！]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/[＝＜＞！]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(
+      /在\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:到|至|~|～)\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*之间/g,
+      (m, lo, hi) => '>=' + lo + '且<=' + hi,
+    )
     .replace(/(适应度|fitness)\s*(?:为|是)(?=\s*[-+０-９0-9.零])/gi, '$1=')
-    .replace(/(等于|[=≠])\s*零(?:值)?(?=$|[\s,，。？?]|的|并|且)/g, (_, op) => op + '0')
-    .replace(/([=<>≥≤≠]|于|超过)\s*([＋－０-９．0-9.+-]+)/g, (_, op, n) => op + n.normalize('NFKC'));
+    .replace(/(等于|是|为|[=≠])\s*零(?:值)?(?=$|[\s,，。？?]|的|并|且)/g, (_, op) => op + '0')
+    .replace(
+      /([=<>≥≤≠]|是|为|于|超过|前|后|最高|最低)\s*([＋－０-９．0-9.+-]+)/g,
+      (_, op, n) => op + n.normalize('NFKC'),
+    );
 }
 
 export function targetsCourseTable(text) {
@@ -75,9 +92,12 @@ export function needsTable(text, state) {
   return (
     (state.analysis && !/(?:高亮|结构|标记|镜头|视角)/.test(text)) ||
     targetsCourseTable(text) ||
+    unsupportedChart.test(text) ||
     rankingIntent.test(text) ||
     missingRowsIntent.test(text) ||
-    text.search(operator) !== -1 ||
+    // “突变数为2” belongs to the built-in group and structure router.
+    // Plain 是/为 comparisons are resolved only inside an actual table.
+    Array.from(text.matchAll(operator)).some((m) => !/^(是|为)$/.test(m[1])) ||
     /箱[线形]|折线|散点|热[力度]?图|[><=≤≥≠]|大于|小于|非零|表头|有哪些列|多少行.*列|n_mutations|按突变数|按.*分组|分位数|画.*图|恢复全表|全表概览/i.test(
       text,
     ) ||
@@ -129,7 +149,7 @@ function groupCounts(table) {
       (s) =>
         '| ' +
         [
-          safe(s.label ?? '（缺失）'),
+          safe(groupDisplayLabel(table.groups, s.label)),
           recordCount(s),
           s.count,
           s.missingCount,
@@ -228,7 +248,23 @@ export function buildScope({ table, activeTable, summary, rowsResult, state, fil
   return undefined;
 }
 
-function report(table, filename, source) {
+export function appendTableReport(trace, skills, table, filename, isSample, pythonInputRows) {
+  const markdown = report(table, filename, isSample ? sample.source : null, pythonInputRows);
+  trace.push({
+    id: `table_report-${trace.length + 1}`,
+    name: 'table_report',
+    tool: 'table_report',
+    skill: skills.table_report.name,
+    title: skills.table_report.title,
+    status: 'ok',
+    durationMs: 0,
+    summary: '已生成 Markdown 统计报告',
+    args: {},
+    output: { markdown },
+  });
+}
+
+function report(table, filename, source, pythonInputRows) {
   const series = table.groups ?? table.summary ?? [table];
   return [
     '# 表格分析报告',
@@ -238,13 +274,25 @@ function report(table, filename, source) {
       '**。' +
       (source ? '来源为 ' + source + '。' : '数据来自本地上传。'),
     '',
-    '原表 ' +
-      table.rowCount +
-      ' 行，当前范围 ' +
-      table.matched +
-      ' 行。筛选条件为 ' +
-      safe(scopeText(table)) +
-      '。',
+    Array.isArray(pythonInputRows)
+      ? '以上各表按顺序分别有 ' +
+        pythonInputRows.join('、') +
+        ' 行，当前范围 ' +
+        table.matched +
+        ' 行。本报告仅统计已保存的 Python 选区，未重新合并原表。'
+      : pythonInputRows !== undefined
+        ? '原表 ' +
+          pythonInputRows +
+          ' 行，当前范围 ' +
+          table.matched +
+          ' 行。本报告仅统计当前 Python 选区，列和值可能已经过转换。'
+        : '原表 ' +
+          table.rowCount +
+          ' 行，当前范围 ' +
+          table.matched +
+          ' 行。筛选条件为 ' +
+          safe(scopeText(table)) +
+          '。',
     '',
     '统计列为 ' +
       safe(table.column || '各列') +
@@ -259,7 +307,7 @@ function report(table, filename, source) {
       (s) =>
         '| ' +
         [
-          safe(table.groups ? s.label ?? '（缺失）' : s.name ?? table.column),
+          safe(table.groups ? groupDisplayLabel(table.groups, s.label) : (s.name ?? table.column)),
           recordCount(s),
           s.count,
           s.missingCount,
@@ -282,7 +330,7 @@ function report(table, filename, source) {
   ].join('\n');
 }
 
-function buildRowsCard(result, isSample) {
+export function buildRowsCard(result, isSample) {
   const displayCols =
     isSample && result.columns.includes(sample.id)
       ? result.columns.filter((c) => !c.startsWith('site_') || result.filters?.some((f) => f.column === c))
@@ -351,7 +399,8 @@ function asResult(o, isSample = false) {
             .map((r) => `\`${safe(r[idCol])}\` (${safe(r[o.sortBy])})`)
             .join('、')}`
         : '';
-    return `${card.title}（${card.subtitle}）。${topHint}${topThree}。可在下方交互明细表中排序、筛选或导出 CSV。`;
+    const rankingText = topHint ? topHint + topThree + '。' : '';
+    return `${card.title}（${card.subtitle}）。${rankingText}可在下方交互明细表中排序、筛选或导出 CSV。`;
   }
   if (o.rows) return lookupAnswer(o);
   if (o.duplicateCount !== undefined)
@@ -491,6 +540,8 @@ const numericOps = {
   '!=': 'ne',
   '≠': 'ne',
   等于: 'eq',
+  是: 'eq',
+  为: 'eq',
   不等于: 'ne',
   大于: 'gt',
   高于: 'gt',
@@ -499,6 +550,8 @@ const numericOps = {
   不低于: 'gte',
   小于等于: 'lte',
   不高于: 'lte',
+  不超过: 'lte',
+  不少于: 'gte',
   小于: 'lt',
   低于: 'lt',
 };
@@ -509,6 +562,22 @@ const operator = new RegExp(
 
 function unique(values) {
   return [...new Set(values)];
+}
+
+function rankSize(text) {
+  const raw = text.match(
+    /(?:前|top|后|bottom|倒数|最高|最低)\s*的?\s*(\d+|[一二两三四五六七八九十]+)/i,
+  )?.[1];
+  if (!raw) return 10;
+  const digit = (s) => '零一二三四五六七八九'.indexOf(s.replace('两', '二'));
+  const [tens, units] = raw.split('十');
+  const n = /^\d+$/.test(raw)
+    ? Number(raw)
+    : units === undefined
+      ? digit(tens)
+      : (tens ? digit(tens) : 1) * 10 + digit(units);
+  if (n < 1 || n > 50) fail('请选择 1 至 50 条明细。原范围不变。');
+  return n;
 }
 
 // Resolve both exact column names and Chinese/English domain aliases in order of mention.
@@ -544,8 +613,24 @@ export function resolveMentionedColumns(text, columns) {
     if (columns.includes(col)) record(col, m.index);
   }
 
-  hits.sort((a, b) => a.pos - b.pos);
-  return unique(hits.map((h) => h.col));
+  hits.sort((a, b) => a.pos - b.pos || b.col.length - a.col.length);
+  // Keep a shorter column only if it is also mentioned outside a longer one.
+  return unique(
+    hits
+      .filter(
+        (h) =>
+          !hits.some(
+            (other) =>
+              other !== h &&
+              other.col.length > h.col.length &&
+              text.startsWith(other.col, other.pos) &&
+              h.pos >= other.pos &&
+              h.pos < other.pos + other.col.length &&
+              text.indexOf(h.col, other.pos + other.col.length) === -1,
+          ),
+      )
+      .map((h) => h.col),
+  );
 }
 
 function mutationGroups(text, previous) {
@@ -575,6 +660,8 @@ function mutationGroups(text, previous) {
 }
 
 function parse(text, table, old, isSample) {
+  if (unsupportedChart.test(text))
+    fail('暂不支持这种图形。可指定柱状图、箱线图、直方图、折线图、散点图或热图。原范围不变。');
   const { columns, rows } = table;
   const previous = reset.test(text) ? { ...old, filters: [] } : old;
   const find = (exp) => columns.find((c) => exp.test(c));
@@ -582,10 +669,15 @@ function parse(text, table, old, isSample) {
   const fitness = find(/^(?:fitness|适应度)$/i);
   const primary = find(/^(?:variant|id|标识|编号|样本编号|sample_id)$/i);
   const mentioned = resolveMentionedColumns(text, columns);
-  const numeric = (c) =>
-    rows
-      .slice(0, 100)
-      .some((r) => r[columns.indexOf(c)] !== '' && Number.isFinite(Number(r[columns.indexOf(c)])));
+  // The first valid reading may occur late in a replacement table.
+  const numberColumns = new Map();
+  const numeric = (c) => {
+    if (!numberColumns.has(c)) {
+      const index = columns.indexOf(c);
+      numberColumns.set(c, index >= 0 && rows.some((row) => numericValue(row[index]) !== null));
+    }
+    return numberColumns.get(c);
+  };
 
   const by = columns.find(
     (c) =>
@@ -624,13 +716,42 @@ function parse(text, table, old, isSample) {
   if (ids?.length) return { name: 'lookup_rows', args: { idColumn, ids: unique(ids) } };
 
   // Missing rows inspection: default to full table unless user explicitly scopes to current filter.
-  if (missingRowsIntent.test(text) && (!view || view === 'table') && !reportFlag) {
+  if (missingRowsIntent.test(text) && (!view || view === 'table')) {
     const useCurrent = /当前(?:筛选|范围)|在当前/.test(text);
-    const missingCol = mentioned.find((c) => numeric(c)) ?? undefined;
+    const present = /不为空|非空|不缺失/.test(text);
+    const missingCol =
+      mentioned.find((c) => {
+        const pos = text.lastIndexOf(c);
+        return (
+          pos >= 0 &&
+          /^\s*(?:列|的|值|数据|有|为|是)*\s*(?:不?缺失|不?为空|非空|NA\b|空值|非数值)/i.test(
+            text.slice(pos + c.length),
+          )
+        );
+      }) ??
+      mentioned.find(numeric) ??
+      mentioned[0];
+    const filters = useCurrent ? [...(previous.filters ?? [])] : [];
+    if (present || reportFlag) {
+      if (!missingCol || /非数值/.test(text))
+        fail('请明确指定一列为空或不为空，再查询或生成报告。');
+      filters.push({ column: missingCol, op: present ? 'present' : 'missing' });
+      if (reportFlag)
+        return {
+          name: 'analyze_table',
+          args: {
+            filters,
+            view: 'table',
+            ...(present && numeric(missingCol) && { column: missingCol }),
+          },
+          report: true,
+        };
+      return { name: 'query_rows', args: { filters, limit: 25 } };
+    }
     return {
       name: 'query_rows',
       args: {
-        filters: useCurrent ? [...(previous.filters ?? [])] : [],
+        filters,
         missingOnly: true,
         ...(missingCol ? { missingColumn: missingCol } : {}),
         limit: 25,
@@ -639,13 +760,23 @@ function parse(text, table, old, isSample) {
   }
 
   const ranking = rankingIntent.test(text) && !view && !reportFlag && !audit;
+  if (ranking && /分组|各组|每组|组均值/.test(text) && !/不分组|取消分组/.test(text))
+    fail('暂不支持对分组结果排序。请先查看分组统计，或单独指定明细排序列。原范围不变。');
   if (audit && (!view || view === 'table') && !reportFlag && !/只看|排除|仅看/.test(text))
     return { name: 'audit_table', args: primary ? { idColumn } : {} };
   const onlyReport =
-    reportFlag && (!view || view === 'table') && text.search(operator) === -1 &&
-    !zeroFilter.test(text) && !reset.test(text) && !siteMatches.length && !by &&
-    !mentioned.some(c => text.includes(c + '为') || text.includes(c + '是')) &&
-    !/只看|排除|重新筛选|筛选条件改|改成|只保留|再加|仅看|单点|双点|[一二三四\d]点|取消分组|不分组/.test(text);
+    reportFlag &&
+    (!view || view === 'table') &&
+    text.search(operator) === -1 &&
+    !mentioned.length &&
+    !zeroFilter.test(text) &&
+    !reset.test(text) &&
+    !siteMatches.length &&
+    !by &&
+    !mentioned.some((c) => text.includes(c + '为') || text.includes(c + '是')) &&
+    !/只看|排除|重新筛选|筛选条件改|改成|只保留|再加|仅看|单点|双点|[一二三四\d]点|取消分组|不分组/.test(
+      text,
+    );
   if (onlyReport) return { name: 'table_report', args: {} };
 
   const query = {
@@ -672,11 +803,17 @@ function parse(text, table, old, isSample) {
 
   const category =
     (view === 'heatmap' && siteMatches.length >= 2 ? siteMatches[0] : groupingSite) ||
-    by ||
+    ((!pair || view === 'heatmap' || /分组/.test(text)) && by) ||
     (/按突变数|按突变数量/.test(text) ? mutation : undefined);
   if (category) query.groupBy = category;
   if (/不分组|取消分组|合并所有组|合并统计/.test(text)) delete query.groupBy;
   const used = mentioned.filter((c) => c !== category && !siteFilterCols.has(c));
+  const isCondition = (c) => {
+    const pos = text.lastIndexOf(c);
+    if (pos < 0) return false;
+    const after = text.slice(pos + c.length).trimStart();
+    return after.search(operator) === 0 || /^(?:为|是|等于|=|分组)/.test(after);
+  };
   const keyword = /适应度|fitness/i.test(text) ? fitness : undefined;
 
   if (pair) {
@@ -718,16 +855,7 @@ function parse(text, table, old, isSample) {
     }
   } else {
     if (view) delete query.x;
-    const measured = used.filter((c) => {
-      const idx = text.indexOf(c);
-      if (idx < 0) return true;
-      return !/(?:>=|<=|[<>!=≥≤≠]|(?:大于|小于|不低于|不高于|为|是|等于))/.test(
-        text
-          .slice(idx + c.length)
-          .trimStart()
-          .slice(0, 2),
-      );
-    });
+    const measured = used.filter((c) => !isCondition(c));
     const requested =
       measured.find((c) => numeric(c) && c !== mutation) ??
       keyword ??
@@ -805,17 +933,25 @@ function parse(text, table, old, isSample) {
   }
 
   // Numeric comparison filters (also recognizing Chinese aliases before the operator)
+  let previousComparison;
   for (const match of text.matchAll(operator)) {
     if (exactId && match.index >= exactId.index && match.index < exactId.index + exactId[0].length)
       continue;
     const before = text.slice(0, match.index).trimEnd();
-    const column =
-      columns.find((c) => before.endsWith(c)) ??
+    const namedColumn =
+      mentioned.filter((c) => before.endsWith(c)).sort((a, b) => b.length - a.length)[0] ??
       (/(?:突变数|突变数量|差异数)$/.test(before) ? mutation : undefined) ??
-      (/(?:适应度|fitness)$/i.test(before) ? fitness : undefined) ??
+      (/(?:适应度|fitness)$/i.test(before) ? fitness : undefined);
+    if (/^(是|为)$/.test(match[1]) && (!namedColumn || namedColumn === primary)) continue;
+    const column =
+      namedColumn ??
+      (/(?:且|并且|并)$/.test(before) ? previousComparison : undefined) ??
       query.column;
     if (!column) fail('请指定比较条件使用的列名。');
-    const op = numericOps[match[1]];
+    previousComparison = column;
+    const exclude =
+      namedColumn && /(?:排除|去掉|去除|剔除|不看)\s*$/.test(before.slice(0, -column.length));
+    const op = exclude && numericOps[match[1]] === 'eq' ? 'ne' : numericOps[match[1]];
     const value = Number(match[2]);
     // Changing "= 0" to "!= 0" (or back) replaces the prior zero selection.
     query.filters = query.filters.filter((f) => f.column !== column || (f.op !== op &&
@@ -834,8 +970,13 @@ function parse(text, table, old, isSample) {
         /^\s*(?:为|等于|=|是)\s*["“']?([\p{L}_][\p{L}\d_.-]*?)(?:的(?:记录|行|数据|样本)|(?:并|再|然后)(?:生成|导出|写)|["”'，。,\s]|$)/u,
       )?.[1];
     if (val && !/^(横轴|纵轴|分组|数值|类别|行|列|零|零值)$/.test(val)) {
-      query.filters = query.filters.filter((f) => f.column !== column || f.op !== 'eq');
-      query.filters.push({ column, op: 'eq', value: val });
+      const exclude = /(?:排除|去掉|去除|剔除|不看)\s*$/.test(text.slice(0, pos));
+      const op = exclude ? 'ne' : 'eq';
+      query.filters = query.filters.filter(
+        (f) =>
+          f.column !== column || (f.op !== op && !(f.value === val && ['eq', 'ne'].includes(f.op))),
+      );
+      query.filters.push({ column, op, value: val });
     }
   }
 
@@ -843,24 +984,51 @@ function parse(text, table, old, isSample) {
   if (ranking) {
     if (/高于野生型|大于野生型/.test(text) && fitness)
       query.filters.push({ column: fitness, op: 'gt', value: 1 });
+    // A filter column need not be the requested ranking column. Do not
+    // silently substitute another metric if the named column has no numbers.
+    const candidates = mentioned.filter(
+      (c) => c !== primary && c !== mutation && !siteFilterCols.has(c),
+    );
+    const explicit = mentioned.find((c) => {
+      const pos = text.lastIndexOf(c);
+      return (
+        pos >= 0 &&
+        !isCondition(c) &&
+        (/按\s*$/.test(text.slice(0, pos)) ||
+          /^\s*(?:升序|降序|从高到低|从低到高|从小到大|从大到小|排名|排序)/.test(
+            text.slice(pos + c.length),
+          ))
+      );
+    });
+    const named = explicit ?? candidates.find((c) => !isCondition(c));
     const sortBy =
-      mentioned.find((c) => numeric(c) && c !== mutation && c !== primary) ??
+      named ??
+      candidates.find(numeric) ??
       fitness ??
       previous.column ??
       columns.find((c) => numeric(c) && c !== primary);
     if (!sortBy) fail('请指定要排序的数值列。原范围不变。');
-    const limitMatch = text.match(/(?:前|top|后|bottom|倒数|最高|最低)\s*(\d+)/i);
-    const limit = limitMatch ? Math.min(50, Math.max(1, Number(limitMatch[1]))) : 10;
-    const order = /(?:最低|最小|最差|倒数|后\s*\d+|bottom|升序|asc)/i.test(text) ? 'asc' : 'desc';
+    if (!numeric(sortBy) && sortBy !== primary)
+      fail('“' + sortBy + '”列没有可排序的数值。请核对数据或指定其他数值列。原范围不变。');
+    const limit = rankSize(text);
+    const order =
+      /(?:最低|最小|最差|倒数|后\s*[\d一二两三四五六七八九十]+|bottom|升序|从低到高|从小到大|asc)/i.test(
+        text,
+      )
+        ? 'asc'
+        : 'desc';
     return { name: 'query_rows', args: { filters: query.filters, sortBy, order, limit } };
   }
 
-  const autoReleasedX = releasePinnedX(query, text, query.x === mutation && explicitlyFilteredMutation);
+  const autoReleasedX = releasePinnedX(
+    query,
+    text,
+    (query.x === mutation && explicitlyFilteredMutation) ||
+      query.filters.some((f) => f.column === query.x && !previous.filters?.includes(f)),
+  );
 
   if (!query.column && !query.groupBy && query.view === 'table') delete query.column;
   if (!query.column && zeroFilter.test(text)) fail('请指定要排除或保留零值的数值列。原范围不变。');
-  if (/(?:饼图|雷达图|小提琴图|三维散点|桑基图)/.test(text))
-    fail('暂不支持这种图形。可指定柱状图、箱线图、直方图、折线图、散点图或热图。原范围不变。');
   return { name: 'analyze_table', args: query, report: reportFlag, view, autoReleasedX };
 }
 
@@ -874,7 +1042,7 @@ function answerHasExactCounts(answer, table) {
   // Verify each group's exact rowCount, count, missingCount, nonNumeric, zeroCount appear on its row.
   const tableLines = lines.slice(headerIdx + 2);
   for (const g of table.groups) {
-    const label = g.label ?? '（缺失）';
+    const label = groupDisplayLabel(table.groups, g.label);
     const rowLine = tableLines.find((l) => l.includes('|') && l.split('|').some((cell) => cell.trim().replace(/[*`]/g, '') === label));
     if (!rowLine) return false;
     const nums = rowLine
@@ -1122,19 +1290,7 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
       }
       if (!useModel && !problem && request.report && name === 'analyze_table') {
         const current = peek ? analyzeTable(table, query) : result;
-        const markdown = report(current, source.filename, isSample ? sample.source : null);
-        trace.push({
-          id: `table_report-${trace.length + 1}`,
-          name: 'table_report',
-          tool: 'table_report',
-          skill: skills.table_report.name,
-          title: skills.table_report.title,
-          status: 'ok',
-          durationMs: 0,
-          summary: '已生成 Markdown 统计报告',
-          args: {},
-          output: { markdown },
-        });
+        appendTableReport(trace, skills, current, source.filename, isSample);
       }
       if (result.rows && name === 'lookup_rows')
         return { matched: result.matched, missing: result.missing, displayedLocally: true };
@@ -1237,9 +1393,19 @@ export function makeTableTurn({ file, text, state, skills, trace, mode, useModel
     isSample,
     // A normal conversation may show default statistics for an unknown phrase.
     // That default alone is insufficient evidence for a reusable instruction.
-    recognized: () => request.name !== 'analyze_table' || Boolean(request.view || request.overview || request.report ||
-      needsTable(text, {}) || reset.test(text) || mutationGroups(text)?.value?.length ||
-      resolveMentionedColumns(text, table.columns).length || /统计|分组|均值|中位数|分布/.test(text)),
+    recognized: () =>
+      request.name !== 'analyze_table' ||
+      Boolean(
+        request.view ||
+        request.overview ||
+        request.report ||
+        hasComparison ||
+        zeroFilter.test(text) ||
+        reset.test(text) ||
+        mutationGroups(text)?.value?.length ||
+        resolveMentionedColumns(text, table.columns).length ||
+        /统计|分组|均值|中位数|分布/.test(text),
+      ),
     stateAfter,
     hasComparison,
     finalizeAnswer,

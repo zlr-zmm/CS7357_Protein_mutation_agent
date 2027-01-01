@@ -6,6 +6,7 @@ export type Attachment = {
   filename: string;
   format: string;
   size?: number;
+  rowCount?: number;
 };
 
 export type Artifact = {
@@ -43,6 +44,7 @@ export type ScopeFilter = {
 
 export type ScopeInfo = {
   multiple?: boolean;
+  sourceCount?: number;
   dataset: string;
   totalRows: number;
   activeRows: number;
@@ -186,6 +188,7 @@ export type Reply = {
 export type Turn = Partial<Reply> & {
   id?: string;
   text: string;
+  scopeAction?: ScopeAction;
   error?: string;
   errorHint?: string;
   errorCode?: string;
@@ -215,11 +218,12 @@ export type Chat = {
   attachments?: Attachment[];
   table?: FigureTable;
   requiresAttachment?: boolean;
+  expiredAttachments?: string[];
 };
 
 export type ScopeAction =
   | { type: 'reset' }
-  | { type: 'removeFilter'; index: number };
+  | { type: 'removeFilter'; index: number; report?: boolean };
 
 export type AskRequestPayload = {
   previousRequestId?: string;

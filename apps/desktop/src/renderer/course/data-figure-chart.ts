@@ -91,7 +91,9 @@ export function chartLayout(table: FigureTable, available: number) {
   const histogram = view === 'histogram';
   const box = view === 'box';
   const xy = view === 'scatter' || view === 'line';
-  const xNames = heat ? [...new Set(cells.map((c) => c.x))] : rows.map((r) => r.label);
+  const xNames = heat
+    ? (plot?.xLabels ?? [...new Set(cells.map((c) => c.x))])
+    : rows.map((r) => r.label);
   const yNames = heat ? rows.map((r) => r.label) : [];
   const values = heat ? cells.map((c) => c.value)
     : xy ? points.map((p) => p.y)

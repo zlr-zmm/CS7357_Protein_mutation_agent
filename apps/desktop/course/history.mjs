@@ -1,9 +1,16 @@
-import { gzip, gunzip } from 'node:zlib';
-import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, mkdir, open, readdir, rename, unlink, writeFile } from 'node:fs/promises';
+import { lstat, open, readdir, rename, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
+import { gzip, gunzip } from 'node:zlib';
+
+import {
+  windows,
+  privateDirectory,
+  privateWrite,
+  checkLocalFile,
+} from './runtime/private-storage.mjs';
 
 export class HistoryIssue extends Error {}
 
@@ -66,6 +73,28 @@ function makeFieldCleaner(sanitizePaths, keepPublicRows = false) {
   };
 }
 
+// A workflow can both look up individual rows and generate a summary. Keep an
+// audit trail for the latter without persisting row values or tool arguments.
+export function reportTrace(trace) {
+  const markdown = (entry) =>
+    ['table_report', 'make_report'].includes(entry.tool) &&
+    entry.status !== 'error' &&
+    typeof entry.output?.markdown === 'string'
+      ? entry.output.markdown
+      : undefined;
+  if (!trace.some((entry) => markdown(entry))) return [];
+  return trace.map((entry) => {
+    const report = markdown(entry);
+    return {
+      tool: entry.tool,
+      title: report ? '生成统计报告' : entry.tool,
+      status: entry.status === 'error' ? 'error' : 'ok',
+      args: {},
+      ...(report ? { output: { markdown: report } } : { summary: '未保存调用明细' }),
+    };
+  });
+}
+
 function cleanSnapshot(input, { sanitizePaths = false } = {}) {
   requireValid(object(input) && object(input.state) && typeof (input.name ?? input.title) === 'string');
   const name = (input.name ?? input.title).trim();
@@ -103,11 +132,15 @@ function cleanSnapshot(input, { sanitizePaths = false } = {}) {
         (entry) => entry.tool === 'read_file' || entry.tool === 'lookup_rows' || entry.tool === 'run_python'
       )
     ) {
+      const safe = reportTrace(trace);
       return {
         ...turn,
         offline: true,
-        answer: '本轮包含附件原文，未保存原始内容。请重新添加附件后查询。',
-        trace: [],
+        answer: safe.length
+          ? '已保留统计报告，附件查询明细未写入对话记录。'
+          : '本轮包含附件原文，未保存原始内容。请重新添加附件后查询。',
+        rowsResult: undefined,
+        trace: safe,
       };
     }
     return requiresAttachment ? { ...turn, offline: true } : turn;
@@ -161,20 +194,29 @@ export function createHistory(directory) {
     requireValid(validId.test(id) && validId.test(token));
     return join(root, id + '.' + token + '.workspace');
   };
-  async function readData(id, token) {
+  async function openPrivate(path, maxBytes) {
+    if (windows) requireValid((await lstat(path)).isFile());
     const handle = await open(
-      dataPath(id, token),
-      constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
+      path,
+      windows ? 'r' : constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
     );
     try {
       const info = await handle.stat();
-      requireValid(
-        info.isFile() &&
-          info.nlink === 1 &&
-          info.size <= maxWorkspace &&
-          (info.mode & 0o077) === 0 &&
-          (!process.getuid || info.uid === process.getuid())
-      );
+      requireValid(info.isFile() && info.nlink === 1 && info.size <= maxBytes);
+      if (windows) checkLocalFile(path, info);
+      else
+        requireValid(
+          (info.mode & 0o077) === 0 && (!process.getuid || info.uid === process.getuid()),
+        );
+      return handle;
+    } catch (error) {
+      await handle.close();
+      throw error;
+    }
+  }
+  async function readData(id, token) {
+    const handle = await openPrivate(dataPath(id, token), maxWorkspace);
+    try {
       const bytes = await expand(await handle.readFile(), { maxOutputLength: maxWorkspace });
       return JSON.parse(bytes.toString('utf8'), screenCredentials);
     } finally {
@@ -183,16 +225,13 @@ export function createHistory(directory) {
   }
 
   async function ready(create) {
-    if (create) await mkdir(root, { recursive: true, mode: 0o700 });
+    if (create) privateDirectory(root);
     requireValid((await lstat(root)).isDirectory(), '本地对话目录不可用。');
   }
 
   async function read(id) {
-    const handle = await open(filename(id), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    const handle = await openPrivate(filename(id), limit);
     try {
-      const info = await handle.stat();
-      requireValid(info.isFile() && info.nlink === 1 && info.size <= limit && (info.mode & 0o077) === 0);
-      if (process.getuid) requireValid(info.uid === process.getuid());
       const entry = JSON.parse(await handle.readFile('utf8'));
       requireValid(
         entry.kind === kind && entry.id === id && new Date(entry.time).toISOString() === entry.time
@@ -207,11 +246,11 @@ export function createHistory(directory) {
   async function atomicWrite(id, text, { overwrite = false } = {}) {
     await ready(true);
     if (!overwrite) {
-      await writeFile(filename(id), text, { flag: 'wx', mode: 0o600, flush: true });
+      await privateWrite(filename(id), text);
       return;
     }
     const tmp = join(root, `.${id}.${randomUUID()}.tmp`);
-    await writeFile(tmp, text, { flag: 'wx', mode: 0o600, flush: true });
+    await privateWrite(tmp, text);
     await rename(tmp, filename(id));
   }
 
@@ -238,6 +277,7 @@ export function createHistory(directory) {
       if (requestedId) {
         requireValid(validId.test(requestedId), '对话编号无效。');
         try {
+          await ready(false);
           oldToken = (await read(requestedId)).entry.tokenId;
           existing = true;
         } catch {
@@ -258,11 +298,7 @@ export function createHistory(directory) {
           await ready(true);
           const bytes = Buffer.from(JSON.stringify(archive, screenCredentials));
           requireValid(bytes.length <= maxWorkspace, '工作区超过 192 MiB，请拆分会话。');
-          await writeFile(dataPath(id, entry.tokenId), await compress(bytes), {
-            flag: 'wx',
-            mode: 0o600,
-            flush: true,
-          });
+          await privateWrite(dataPath(id, entry.tokenId), await compress(bytes));
         }
         await atomicWrite(id, text, { overwrite: existing });
         if (oldToken) await unlink(dataPath(id, oldToken)).catch(() => {});
