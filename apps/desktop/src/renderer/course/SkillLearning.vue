@@ -6,8 +6,20 @@ import type { LearningStatus, ModelChoice, SkillInfo, Turn, Workflow, WorkflowSt
 type Draft = { skill: string; trigger: string; command: string; rule: string; id?: string };
 type Entry = Draft & { id: string; version: number; uses: number; updated: string; automatic?: boolean; distilled?: boolean; tools?: string[]; attachment?: boolean };
 type Library = LearningStatus & { rules: Entry[]; workflows: Workflow[] };
-type FlowDraft = { id?: string; requestId?: string; name: string; count: number; steps: WorkflowStep[] };
-const props = defineProps<{ skills: SkillInfo[]; online: boolean; choice: ModelChoice }>();
+type FlowDraft = {
+  id?: string;
+  requestId?: string;
+  name: string;
+  count: number;
+  steps: WorkflowStep[];
+};
+const props = defineProps<{
+  skills: SkillInfo[];
+  online: boolean;
+  choice: ModelChoice;
+  hasNotebook?: boolean;
+  context?: { attachment?: string; attachments?: string[]; state?: unknown };
+}>();
 const emit = defineEmits<{ status: [status: LearningStatus]; reset: []; run: [name: string] }>();
 const dialog = ref<HTMLDialogElement>();
 const library = ref<Library>();
@@ -26,7 +38,12 @@ async function request(action: Record<string, unknown>) {
   pending.value = true;
   try {
     const useModel = action.op === 'reflect';
-    const payload = { skillAction: action, useModel, choice: useModel ? props.choice : 'offline' };
+    const payload = {
+      skillAction: action,
+      useModel,
+      choice: useModel ? props.choice : 'offline',
+      ...(action.op === 'save' && props.context?.attachment && props.context),
+    };
     if (useModel) {
       candidate.value = (await postJson<{ rule: string }>('ask', payload)).rule;
     } else {
@@ -177,6 +194,9 @@ defineExpose({ open, compose });
         <p>开启后保存可复现的指令原文和工具名。在线模式可能额外发给模型一次，用于命名。也可在回答下点「创建 Skill」，或说「以后我说生成周报，就先检查数据质量，再画箱线图，最后生成报告」。</p>
         <p v-if="library.unreadableSkills" class="error">已跳过 {{ library.unreadableSkills }} 个无法读取的技能，原文件已保留。</p>
         <p v-if="saved" class="success" role="status">已保存「{{ saved }}」，在新对话里输入名称即可运行。</p>
+        <p v-if="library.workflows.length && !online && hasNotebook" role="status">
+          当前工作区已有 Python 结果。请新建对话，使用相同表头的数据运行离线 Skill。
+        </p>
         <section v-for="item in library.workflows" :key="item.id">
           <div class="controls">
             <strong>{{ item.name }}</strong>
@@ -192,7 +212,13 @@ defineExpose({ open, compose });
             <small>created-skills/{{ item.id }}/SKILL.md</small>
           </details>
           <div class="links">
-            <button class="primary" :disabled="!library.enabled" @click="run(item.name)">运行</button>
+            <button
+              class="primary"
+              :disabled="!library.enabled || (!online && hasNotebook)"
+              @click="run(item.name)"
+            >
+              运行
+            </button>
             <button @click="flow = { ...item, count: item.steps.length }">重命名</button>
             <button v-if="confirm !== item.id" @click="confirm = item.id">删除技能</button>
             <template v-else>

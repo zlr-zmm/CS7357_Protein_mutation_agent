@@ -1,25 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from 'vue';
 import { v4 as uuid } from 'uuid';
-import mark from './mark.svg?url';
-import RichText from './RichText';
-import CopyButton from './CopyButton.vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from 'vue';
+
+import exampleData from '../../../course/data/example.json';
 import Icon from '../ui/components/ui/Icon.vue';
 import IconButton from '../ui/components/ui/IconButton.vue';
 import Spinner from '../ui/components/ui/Spinner.vue';
 import { isImeKeyEvent } from '../ui/composables/imeComposition';
 import AnalysisResults from './AnalysisResults.vue';
-import CourseResults from './CourseResults.vue';
-import ResearchResults from './ResearchResults.vue';
-import DataFigure from './DataFigure.vue';
-import ProcessTrace from './ProcessTrace.vue';
-import RowsTable from './RowsTable.vue';
-import ScopeBar from './ScopeBar.vue';
-import SkillLearning from './SkillLearning.vue';
-import { inferCorrection, recallCorrection } from './filter-memory';
-import { figureCsv, filterText } from './data-figure';
-import exampleData from '../../../course/data/example.json';
-import { useTheme } from './theme';
 import {
   abortAsk,
   ApiError,
@@ -35,6 +23,31 @@ import {
   submitEsmfold,
   testProvider,
 } from './api';
+import {
+  attachmentOrder,
+  expiredFiles,
+  reconcileLearning,
+  restoreWorkspace,
+} from './chat-recovery';
+import CopyButton from './CopyButton.vue';
+import CourseResults from './CourseResults.vue';
+import { figureCsv, filterText } from './data-figure';
+import DataFigure from './DataFigure.vue';
+import {
+  correctionAction,
+  inferCorrection,
+  recallCorrection,
+  replayScopeAction,
+} from './filter-memory';
+import mark from './mark.svg?url';
+import ProcessTrace from './ProcessTrace.vue';
+import ResearchResults from './ResearchResults.vue';
+import { reportsForTurn, sessionJson } from './result-export';
+import RichText from './RichText';
+import RowsTable from './RowsTable.vue';
+import ScopeBar from './ScopeBar.vue';
+import SkillLearning from './SkillLearning.vue';
+import { useTheme } from './theme';
 import type {
   Attachment,
   Call,
@@ -323,7 +336,8 @@ const gb1TotalRows = exampleData.counts.reduce((sum, n) => sum + n, 0);
 
 const activeScope = computed<ScopeInfo | undefined>(() => {
   const chat = current.value;
-  if (!chat || (!chat.turns.length && !chat.attachment)) return undefined;
+  if (!chat || chat.expiredAttachments?.length || (!chat.turns.length && !chat.attachment))
+    return undefined;
   if (chat.scope) return chat.scope;
   if (chat.table) {
     return {
@@ -355,11 +369,13 @@ const activeScope = computed<ScopeInfo | undefined>(() => {
       sites: chat.state.sites,
     };
   }
-  if (chat.attachment) {
+  if (chat.attachment?.rowCount !== undefined) {
+    const count = chat.attachments?.length ?? 1;
     return {
       dataset: chat.attachment.filename,
-      totalRows: 0,
-      activeRows: 0,
+      totalRows: chat.attachment.rowCount,
+      activeRows: chat.attachment.rowCount,
+      ...(count > 1 ? { sourceCount: count } : {}),
       isPreview: false,
       filters: [],
     };
@@ -641,6 +657,12 @@ async function refreshCli(force = false) {
   }
 }
 
+// The first file may stay the same while a lookup table is replaced. Use
+// the same ordered identity as the Python workspace, including every file.
+function turnFileKey(chat: Chat) {
+  return chat.attachments?.map((f) => f.key).join(':') || chat.attachment?.key;
+}
+
 function workspaceKeys(chat: Chat) {
   if (chat.attachment && !['csv','tsv'].includes(chat.attachment.format)) return undefined;
   if (chat.attachment || chat.state.notebook || chat.turns.some(t => t.artifacts?.length))
@@ -649,6 +671,8 @@ function workspaceKeys(chat: Chat) {
 
 async function storeChat(silent = false, chat = current.value) {
   if (!chat || (!chat.turns.length && !workspaceKeys(chat)) || working.value) return;
+  if (chat.expiredAttachments?.length)
+    return showToast('请先恢复已失效的附件。已保存的工作区未被覆盖。');
   working.value = true;
   try {
     const { savedId, name, state, turns, summary, table, scope, attachment, requiresAttachment } = chat;
@@ -681,30 +705,37 @@ async function storeChat(silent = false, chat = current.value) {
   }
 }
 
+async function readSavedChat(id: string, draft = '') {
+  const chat = restoreWorkspace(await openHistory(id), id, draft);
+  if (chat.turns.some((t) => t.learned)) {
+    const status = await postJson<{
+      rules: { id: string; version: number; automatic?: boolean }[];
+    }>('ask', { choice: 'offline', skillAction: { op: 'list' } }).catch(() => undefined);
+    reconcileLearning(chat, status?.rules ?? []);
+  }
+  return chat;
+}
+
 async function loadChat(id: string) {
   if (working.value) return;
   const openIdx = chats.value.findIndex((c) => c.savedId === id);
-  if (openIdx >= 0) {
-    selectChat(openIdx);
-    return;
-  }
+  const opened = chats.value[openIdx];
+  if (opened && (busy.value || opened.dirty || !opened.attachments?.length))
+    return selectChat(openIdx);
   working.value = true;
   try {
-    const loaded = await openHistory(id);
-    if (loaded.requiresAttachment) {
-      loaded.table = undefined;
-      loaded.summary = undefined;
+    if (
+      opened &&
+      !opened.expiredAttachments?.length &&
+      !(await expiredFiles(opened.attachments!)).length
+    ) {
+      selectChat(openIdx);
+      return;
     }
-    chats.value.unshift({
-      ...loaded,
-      savedId: id,
-      dirty: false,
-      draft: '',
-    });
-    index.value = 0;
-    clearToast();
-    if (isNarrow.value) collapsed.value = true;
-    scrollToBottom(true);
+    const restored = await readSavedChat(id, opened?.draft);
+    if (opened) chats.value.splice(chats.value.indexOf(opened), 1, restored);
+    else chats.value.unshift(restored);
+    selectChat(chats.value.indexOf(restored));
   } catch {
     showToast('未能恢复这份本地对话。');
   } finally {
@@ -769,6 +800,14 @@ function reuseWorkspace() {
 }
 
 async function setFiles(chat: Chat, items: Attachment[]) {
+  if (chat.expiredAttachments?.length) {
+    // A newly selected file can share a name but have different data.
+    // Leave the original saved workspace untouched.
+    chat.savedId = undefined;
+    chat.expiredAttachments = chat.expiredAttachments.filter((n) =>
+      items.some((f) => f.filename === n && chat.attachments?.some((old) => old.key === f.key)),
+    );
+  }
   chat.attachments = items;
   chat.attachment = items[0];
   chat.state = structuredClone(toRaw(workspace.value!.state));
@@ -778,7 +817,11 @@ async function setFiles(chat: Chat, items: Attachment[]) {
   chat.requiresAttachment = false;
   chat.dirty = true;
   clearToast();
-  if (workspace.value?.hasHistory && (workspaceKeys(chat) || chat.savedId)) {
+  if (
+    !chat.expiredAttachments?.length &&
+    workspace.value?.hasHistory &&
+    (workspaceKeys(chat) || chat.savedId)
+  ) {
     if (!items.length && !chat.turns.length && chat.savedId) {
       const item = saved.value.find(s => s.id === chat.savedId);
       if (item) await removeSaved(item);
@@ -794,12 +837,30 @@ async function attach(files?: FileList | File[] | null) {
   const previous = chat.attachments ?? [];
   const allTables = list.every(f => /\.(csv|tsv)$/i.test(f.name));
   if (!allTables && list.length > 1) return showToast('多选仅支持 CSV 和 TSV 表格。');
-  const items = allTables ? previous.filter(f => ['csv','tsv'].includes(f.format)) : [];
-  const names = [...items.map(f => f.filename), ...list.map(f => f.name)];
-  if (names.length > 8 || new Set(names).size !== names.length)
-    return showToast('最多添加 8 张表，请使用不同文件名。');
+  const items = allTables ? previous.filter((f) => ['csv', 'tsv'].includes(f.format)) : [];
   uploading.value = true;
   try {
+    const names = list.map((f) => f.name);
+    if (
+      items.length &&
+      (chat.expiredAttachments?.length || items.some((f) => names.includes(f.filename)))
+    ) {
+      chat.expiredAttachments = await expiredFiles(items);
+      if (
+        chat.expiredAttachments.length &&
+        chat.savedId &&
+        !chat.dirty &&
+        workspace.value?.hasHistory
+      ) {
+        const restored = await readSavedChat(chat.savedId, chat.draft).catch(() => undefined);
+        if (restored?.attachments?.length) {
+          chats.value.splice(chats.value.indexOf(chat), 1, restored);
+          return showToast('已恢复本机保存的原附件和筛选。要分析新文件，请新建对话。');
+        }
+      }
+    }
+    const order = attachmentOrder(items, names, allTables ? (chat.expiredAttachments ?? []) : []);
+    const byName = new Map(items.map((f) => [f.filename, f]));
     for (const file of list) {
       const response = await fetch('/api/files', {
         method: 'POST',
@@ -808,9 +869,12 @@ async function attach(files?: FileList | File[] | null) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
-      items.push({...data, size:file.size});
+      byName.set(file.name, { ...data, size: file.size });
     }
-    await setFiles(chat,items);
+    await setFiles(
+      chat,
+      order.map((n) => byName.get(n)!),
+    );
     nextTick(() => composerRef.value?.focus());
   } catch (e) {
     showToast(e instanceof Error ? e.message : '文件读取失败。');
@@ -865,12 +929,14 @@ function handleScopeReset() {
 function applyCorrection() {
   const match = suggestion.value;
   if (!match || !current.value) return;
-  void ask(current.value.draft, false, { type: 'removeFilter', index: match.index }, match.label);
+  const text = current.value.draft;
+  void ask(text, false, correctionAction(match.index, text), match.label);
 }
 
 const undoing = ref(false);
 async function undoLearning(row: Turn) {
-  if (!row.learned || undoing.value || !workspace.value) return;
+  const chat = current.value;
+  if (!chat || !row.learned || undoing.value || !workspace.value) return;
   const { id, version } = row.learned;
   undoing.value = true;
   try {
@@ -878,7 +944,10 @@ async function undoLearning(row: Turn) {
       choice: 'offline', skillAction: { op: 'undo', id, version },
     });
     delete row.learned;
+    const updateSaved = chat.savedId && !chat.dirty;
+    chat.dirty = true;
     showToast('已撤销这条自动学习的经验。');
+    if (updateSaved) await storeChat(true, chat);
   } catch (error) {
     showToast(error instanceof Error ? error.message : '撤销失败，请查看经验库。');
   } finally {
@@ -896,7 +965,33 @@ function editAndResend(text: string) {
   });
 }
 
+function correctTurn(row: Turn) {
+  const chat = current.value;
+  if (!chat || row.localFile !== turnFileKey(chat)) {
+    showToast('这条回答使用的附件与当前不同。请在原对话纠正，或在当前数据上重新提问。');
+    return;
+  }
+  void learningPanel.value?.open(row);
+}
+
 function retryTurn(row: Turn, forceOffline = false) {
+  const chat = current.value;
+  if (!chat) return;
+  if (row.scopeAction) {
+    const action = replayScopeAction(row, chat.state);
+    if (!action || row.localFile !== turnFileKey(chat)) {
+      showToast('原筛选条件已移除或数据已更换，当前范围未改变。');
+      return;
+    }
+    void ask(row.text, true, action);
+    return;
+  }
+  // Older saved turns have the label but no structured action. Never parse its
+  // comparison sign as a new condition.
+  if (/^移除筛选条件「.*」$/.test(row.text)) {
+    showToast('旧记录没有保存移除操作，请在当前范围栏选择要移除的条件。');
+    return;
+  }
   if (forceOffline) choice.value = 'offline';
   void ask(row.text, forceOffline);
 }
@@ -972,6 +1067,14 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction, recal
   closeMenu();
   clearToast();
   const trimmed = text.trim();
+  if (chat.expiredAttachments?.length)
+    return showToast('请先重新添加失效附件，或从“已保存在本机”恢复原会话。');
+  const effectiveChoice: ModelChoice = local ? 'offline' : choice.value;
+  const useModel = !local && ['llm', 'custom', 'pro', 'flash'].includes(effectiveChoice);
+  if (!useModel && !scopeAction && (chat.attachments?.length ?? 0) > 1 && !chat.state.notebook) {
+    showToast('联合分析需要使用在线模型，请在左下角选择模型后发送。');
+    return;
+  }
   if (!local && (!scopeAction || recalledFilter) && chat.draft.trim() === trimmed) chat.draft = '';
   nextTick(() => {
     adjustTextareaHeight();
@@ -984,13 +1087,14 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction, recal
     chat.name = clause?.[1] || firstLine.slice(0, 48);
   }
 
+  const localFile = turnFileKey(chat);
   const history = chat.turns
     .filter(
       (t) =>
         t.answer &&
         !t.error &&
         !t.partial &&
-        t.localFile === chat.attachment?.key &&
+        t.localFile === localFile &&
         !t.trace?.some((call) => call.tool === 'lookup_rows'),
     )
     .slice(-8)
@@ -1008,13 +1112,6 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction, recal
       ];
     });
 
-  const effectiveChoice: ModelChoice = local ? 'offline' : choice.value;
-  const useModel = !local && ['llm', 'custom', 'pro', 'flash'].includes(effectiveChoice);
-  if (!useModel && !scopeAction && (chat.attachments?.length ?? 0) > 1) {
-    chat.draft = trimmed;
-    showToast('联合分析需要使用在线模型，请在左下角选择模型后发送。');
-    return;
-  }
   const requestId = uuid();
 
   const turn: Turn = {
@@ -1022,7 +1119,8 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction, recal
     text: trimmed,
     time: new Date().toISOString(),
     before: structuredClone(toRaw(chat.state)),
-    localFile: chat.attachment?.key,
+    scopeAction,
+    localFile,
     offline: !useModel,
     streaming: true,
     liveStatus: {
@@ -1045,7 +1143,8 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction, recal
 
   const payload = {
     text: trimmed,
-    previousRequestId: chat.turns.at(-2)?.id,
+    previousRequestId:
+      chat.turns.at(-2)?.localFile === localFile ? chat.turns.at(-2)?.id : undefined,
     state: chat.state,
     attachment: chat.attachment?.key,
     attachments: chat.attachments?.map(f => f.key),
@@ -1169,6 +1268,15 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction, recal
       row.error = err instanceof Error ? err.message : '未完成本轮请求。';
       row.errorHint = apiErr?.hint;
       row.errorCode = apiErr?.code;
+      if (chat.attachments?.length && row.error.includes('附件已失效')) {
+        const files = chat.attachments;
+        chat.expiredAttachments = await expiredFiles(files).catch(() =>
+          files.map((f) => f.filename),
+        );
+        row.errorHint = chat.savedId
+          ? '从“已保存在本机”重开原会话，或重新选择失效的附件。'
+          : '请重新选择失效的同名附件。重新添加后再设置筛选。';
+      }
     }
     row.state = chat.state;
     row.trace = row.trace?.length ? row.trace : row.liveSteps?.length ? row.liveSteps : [];
@@ -1179,7 +1287,11 @@ async function ask(text: string, local = false, scopeAction?: ScopeAction, recal
     stopElapsedTimer();
     activeController.value = null;
     activeRequestId.value = '';
-    if (workspace.value?.hasHistory && (chat.savedId || workspaceKeys(chat))) {
+    if (
+      !chat.expiredAttachments?.length &&
+      workspace.value?.hasHistory &&
+      (chat.savedId || workspaceKeys(chat))
+    ) {
       chat.dirty = true;
       await storeChat(true,chat);
     }
@@ -1208,22 +1320,15 @@ function json() {
   );
   saveBlob(
     'Protein-code-session.json',
-    JSON.stringify(
-      {
-        dataset:
-          current.value?.attachment?.filename ??
-          (example ? exampleData.file : messages.value.findLast((t) => t.sourceName)?.sourceName),
-        structure:
-          last?.structure?.id ?? (last ? exampleData.pdb + ' ' + exampleData.chain : undefined),
-        state: current.value?.state,
-        turns: messages.value,
-      },
-      (key, value) =>
-        ['path', 'localFile', 'file', 'selected', 'liveSteps', 'liveStatus', 'streaming'].includes(key)
-          ? undefined
-          : value,
-      2,
-    ),
+    sessionJson({
+      dataset:
+        current.value?.attachment?.filename ??
+        (example ? exampleData.file : messages.value.findLast((t) => t.sourceName)?.sourceName),
+      structure:
+        last?.structure?.id ?? (last ? exampleData.pdb + ' ' + exampleData.chain : undefined),
+      state: current.value?.state,
+      turns: messages.value,
+    }),
     'application/json',
   );
 }
@@ -1264,11 +1369,6 @@ function csv() {
     ['n_mutations,count,mean,median,zeroCount', ...rows].join('\r\n'),
     'text/csv',
   );
-}
-
-function report(row: Turn) {
-  return row.trace?.findLast((item) => ['make_report', 'table_report'].includes(item.tool))?.output
-    ?.markdown;
 }
 
 function displayModeName(mode?: string) {
@@ -1648,20 +1748,29 @@ onUnmounted(() => {
             />
           </template>
 
-          <details v-if="report(row)" class="report-preview" open>
+          <details
+            v-for="report in reportsForTurn(row)"
+            :key="report.step"
+            class="report-preview"
+            open
+          >
             <summary>
               <Icon name="file-text" size="sm" />
-              <span>分析报告预览</span>
+              <span
+                >分析报告预览{{ report.suffix
+                }}<template v-if="report.suffix"> · 第 {{ report.step }} 步</template></span
+              >
               <Icon name="chevron-down" size="sm" class="report-chevron" />
             </summary>
-            <RichText :text="report(row)!" />
+            <RichText :text="report.markdown" />
             <div class="report-actions">
-              <CopyButton :text="report(row)!" label="复制报告 Markdown" />
+              <CopyButton :text="report.markdown" :label="'复制报告 Markdown' + report.suffix" />
               <button
+                type="button"
                 class="report"
-                @click="saveBlob('Protein-code-report.md', report(row)!, 'text/markdown')"
+                @click="saveBlob(report.filename, report.markdown, 'text/markdown')"
               >
-                <Icon name="download" size="sm" />保存 Markdown 报告
+                <Icon name="download" size="sm" />保存 Markdown 报告{{ report.suffix }}
               </button>
             </div>
           </details>
@@ -1696,8 +1805,13 @@ onUnmounted(() => {
             >
               <Icon name="refresh" size="sm" />
             </IconButton>
-            <button v-if="workspace?.learning?.enabled && !row.aborted" type="button"
-              class="attach-mini-btn" :disabled="busy" @click="learningPanel?.open(row)">
+            <button
+              v-if="workspace?.learning?.enabled && !row.aborted"
+              type="button"
+              class="attach-mini-btn"
+              :disabled="busy"
+              @click="correctTurn(row)"
+            >
               纠正回答
             </button>
             <button v-if="workspace?.learning?.enabled && row.skillCandidate && !row.aborted && !row.error"
@@ -1759,7 +1873,12 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <p v-if="current.requiresAttachment" class="notice">
+        <p v-if="current.expiredAttachments?.length" class="notice">
+          <Icon name="info" size="sm" />附件已失效，请重新添加
+          {{ current.expiredAttachments.join('、') }}。
+          <template v-if="current.savedId">也可从“已保存在本机”恢复原会话。</template>
+        </p>
+        <p v-else-if="current.requiresAttachment" class="notice">
           <Icon name="info" size="sm" />已恢复历史结果。重新添加原文件后可继续表格分析，或直接开始新查询。
         </p>
 
@@ -1924,8 +2043,18 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <SkillLearning v-if="workspace?.learning" ref="learningPanel" :skills="workspace.catalog"
-      :choice="choice" :online="!['offline', 'web'].includes(choice)"
+    <SkillLearning
+      v-if="workspace?.learning"
+      ref="learningPanel"
+      :skills="workspace.catalog"
+      :context="{
+        attachment: current?.attachment?.key,
+        attachments: current?.attachments?.map((f) => f.key),
+        state: current?.state,
+      }"
+      :choice="choice"
+      :online="!['offline', 'web'].includes(choice)"
+      :has-notebook="!!current?.state.notebook"
       @run="ask($event, choice === 'web')"
       @status="workspace.learning = $event" @reset="filterMemory = undefined" />
 

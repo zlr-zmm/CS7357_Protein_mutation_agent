@@ -25,6 +25,7 @@ export type FigureTable = Partial<Stats> & {
   plot?: {
     series: { label: string; values: number[] }[];
     bins?: { lo: number; hi: number }[];
+    xLabels?: string[];
     points?: { x: number; y: number; label?: string }[];
     cells?: { x: string; y: string; value: number; count: number }[];
     totalPoints?: number;

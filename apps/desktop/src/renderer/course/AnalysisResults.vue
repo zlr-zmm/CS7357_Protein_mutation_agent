@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import PointChart from './PointChart.vue';
 import { ref } from 'vue';
+
+import PointChart from './PointChart.vue';
+import { artifactCount } from './result-export';
 import type { Artifact } from './types';
 defineProps<{ items: Artifact[] }>();
 const warning = ref('');
@@ -23,9 +25,7 @@ async function download(item: Artifact) {
   <section v-for="item in items" :key="item.id" class="artifact">
     <header>
       <strong>{{ item.title || item.name }}</strong>
-      <span v-if="item.count !== undefined"
-        >{{ item.count }} 行{{ item.count > 30 ? ' · 预览前 30 行' : '' }}</span
-      >
+      <span v-if="item.count !== undefined">{{ artifactCount(item) }}</span>
       <button type="button" @click="download(item)">
         下载 {{ item.name.split('.').pop()?.toUpperCase() }}
       </button>

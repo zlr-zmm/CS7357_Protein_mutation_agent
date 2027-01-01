@@ -2,9 +2,10 @@ function check(ok, message) {
   if (!ok) throw new Error(message);
 }
 
-const missing = (s) => s === '' || /^(?:na|n\/a|nan|null)$/i.test(s);
+const missing = (s) => /^(?:na|n\/a|nan|null)?$/i.test(String(s).trim());
 const decimal = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i;
-function numeric(s) {
+export function numeric(s) {
+  if (typeof s === 'string') s = s.trim();
   const n = decimal.test(s) ? Number(s) : NaN;
   return Number.isFinite(n) ? n : null;
 }
@@ -188,11 +189,42 @@ function missingLabel(groups) {
   return label;
 }
 
+// The public summary retains null for missing keys. Text reports and charts
+// need the same unambiguous label even if the data already contain "（缺失）".
+export function groupDisplayLabel(groups, label) {
+  return label ?? missingLabel(new Set(groups.map((group) => group.label)));
+}
+
+// Interpolate the endpoints in decimal units before rounding each edge to a
+// Number. An epsilon on the observations would also move genuine near misses.
+function histogramEdge(min, max, bins) {
+  function parts(value) {
+    const [mantissa, exponent] = value.toExponential().split('e');
+    const fraction = mantissa.split('.')[1] ?? '';
+    return {
+      units: BigInt(mantissa.replace('.', '')),
+      exponent: Number(exponent) - fraction.length,
+    };
+  }
+  const lo = parts(min);
+  const hi = parts(max);
+  // At most 60 bins. The extra decimal places retain at least 18 significant
+  // digits even when the weighted sum is just one unit before division.
+  const exponent = Math.min(lo.exponent, hi.exponent) - 20;
+  const a = lo.units * 10n ** BigInt(lo.exponent - exponent);
+  const b = hi.units * 10n ** BigInt(hi.exponent - exponent);
+  return (k) => {
+    const units = (a * BigInt(bins - k) + b * BigInt(k)) / BigInt(bins);
+    return Number(units + 'e' + exponent);
+  };
+}
+
 function histogram(groups, { min, max }, bins) {
   // All groups share the same left-closed intervals. Only the last includes its right edge.
   const edges = [min];
+  const edgeAt = histogramEdge(min, max, bins);
   for (let k = 1; k < bins; k++) {
-    const edge = interpolate(min, max, k / bins);
+    const edge = edgeAt(k);
     if (edge > edges.at(-1) && edge < max) edges.push(edge);
   }
   edges.push(max);
@@ -237,7 +269,11 @@ function pointPlot(groups, xi, yi, grouped, line) {
 }
 
 function heatmap(groups, rows, xi, yi) {
-  const empty = missingLabel(groupRows(rows, xi, 30));
+  // Derive the axis from observed categories, including groups without a
+  // finite reading. Cells remain sparse so no missing mean becomes a zero.
+  const categories = groupRows(rows, xi, 30);
+  const empty = missingLabel(categories);
+  const xLabels = Array.from(categories.keys(), (label) => label ?? empty);
   const cells = [];
   for (const group of groups) {
     for (const [label, subset] of groupRows(group.rows, xi, 30)) {
@@ -246,7 +282,7 @@ function heatmap(groups, rows, xi, yi) {
         cells.push({ x: label ?? empty, y: group.label, value: stats.mean, count: stats.count });
     }
   }
-  return { series: [], cells };
+  return { series: [], xLabels, cells };
 }
 
 function selectRows({ columns, rows }, filters) {
@@ -408,7 +444,7 @@ export function queryRows(table, query = {}) {
   if (missingOnly) {
     if (missingColumn !== undefined) {
       const mi = indexOf(columns, missingColumn);
-      const hasNumeric = rows.slice(0, 200).some((r) => numeric(r[mi]) !== null);
+      const hasNumeric = rows.some((r) => numeric(r[mi]) !== null);
       selected = selected.filter((row) =>
         missing(row[mi]) || (hasNumeric && numeric(row[mi]) === null),
       );

@@ -30,7 +30,59 @@ function validate(t) {
           row.every((v) => v === null || ['boolean', 'string', 'number'].includes(typeof v))
       )
   );
+  if (t.indexMeta !== undefined) {
+    const { names, values, dtypes } = t.indexMeta ?? {};
+    check(
+      Array.isArray(names) &&
+        names.length > 0 &&
+        names.length <= 256 &&
+        names.every((n) => n === null || (typeof n === 'string' && n.length <= 200)) &&
+        Array.isArray(dtypes) &&
+        dtypes.length === names.length &&
+        dtypes.every((k) => typeof k === 'string') &&
+        Array.isArray(values) &&
+        values.length === names.length &&
+        values.every(
+          (col) =>
+            Array.isArray(col) &&
+            col.length === t.rows.length &&
+            col.every((v) => v === null || ['boolean', 'string', 'number'].includes(typeof v)),
+        ),
+    );
+  }
   return t;
+}
+
+// Expose group labels in the result and CSV without changing the shape of the
+// DataFrame seen by the next Python call. Hide anonymous source row numbers.
+export function visibleTable(table) {
+  validate(table);
+  const index = table.indexMeta;
+  if (
+    !index ||
+    (index.names.length === 1 &&
+      index.names[0] === null &&
+      /^(?:u?int|UInt|Int)\d+$/.test(index.dtypes[0]))
+  )
+    return table;
+  const used = new Set(table.columns);
+  const labels = [];
+  const axes = [];
+  for (const [i, name] of index.names.entries()) {
+    const col = table.columns.indexOf(name);
+    if (col >= 0 && table.rows.every((row, j) => row[col] === index.values[i][j])) continue;
+    const base = name || (index.names.length === 1 ? '索引' : '索引' + (i + 1));
+    let label = base;
+    for (let j = 1; used.has(label); j++) label = base.slice(0, 186) + '（索引' + j + '）';
+    labels.push(label);
+    used.add(label);
+    axes.push(index.values[i]);
+  }
+  check(used.size <= 256, '包含索引的结果超过 256 列，请减少输出列数');
+  return {
+    columns: [...labels, ...table.columns],
+    rows: table.rows.map((row, j) => [...axes.map((axis) => axis[j]), ...row]),
+  };
 }
 function csv(t) {
   const quote = (v) =>
@@ -63,6 +115,8 @@ export async function analyzeChat({
   workspace: ws,
   source,
   sources = [],
+  inputRows,
+  inputScope,
   research,
   tools,
   system,
@@ -90,6 +144,7 @@ export async function analyzeChat({
   let succeeded = false,
     running = false;
   const raw = source?.table;
+  const activeCount = () => active?.rows.length ?? inputRows?.length ?? raw.rows.length;
   if (raw) {
     for (const f of tables)
       check(
@@ -97,13 +152,17 @@ export async function analyzeChat({
         '请先移除文件名或列名中的密钥'
       );
     ws.runtime.prewarm?.();
-    const info = (t) => ({ columns: t.columns, count: t.rows.length });
+    const info = (t) => ({
+      columns: t.columns,
+      count: t.rows.length,
+      ...(t.indexMeta && { indexNames: t.indexMeta.names }),
+    });
     const context = {
       name: source.filename,
       tables: Object.fromEntries(tables.map((f) => [f.filename, info(f.table)])),
       frames: Object.fromEntries(Object.entries(frames).map(([k, v]) => [k, info(v)])),
       raw: info(raw),
-      df: info(active ?? raw),
+      df: { ...info(active ?? raw), count: activeCount() },
       previous: previous && info(previous),
       last,
       selection: last === selection ? undefined : selection,
@@ -155,6 +214,7 @@ export async function analyzeChat({
                 .map((f) => [f.filename, { columns: f.table.columns, rows: f.table.rows }]),
               frames,
               active,
+              ...(inputRows && !active && { inputRows }),
               previous,
               code,
             },
@@ -177,8 +237,8 @@ export async function analyzeChat({
             'preview 不允许 select，请移除 select 或在用户要求改变范围时使用 replace。'
           );
           const pending = [];
-          for (const { title, table, kind } of result.tables) {
-            validate(table);
+          for (const { title, table: frame, kind } of result.tables) {
+            const table = kind ? validate(frame) : visibleTable(frame);
             check(typeof title === 'string' && title.length <= 200);
             if (kind)
               check(
@@ -221,15 +281,15 @@ export async function analyzeChat({
             pending.reduce((n, x) => n + x.bytes.length, 0) <= 16 * 1024 ** 2,
             '输出超过 16 MiB，请分批导出'
           );
-          if (result.frames) {
-            for (const frame of Object.values(result.frames)) validate(frame);
-            frames = result.frames;
-          }
+          // A rejected attempt must not change the inputs seen by its retry.
+          if (result.frames) for (const frame of Object.values(result.frames)) validate(frame);
           if (result.selected) {
             active = validate(result.selected);
             selection = code;
           }
-          previous = result.tables.at(-1)?.table ?? previous;
+          if (result.frames) frames = result.frames;
+          // A chart's coordinates are not a displayed table for the next turn.
+          previous = result.tables.findLast((item) => !item.kind)?.table ?? previous;
           last = code;
           const updates = [];
           for (const { bytes, ...meta } of pending) {
@@ -253,7 +313,7 @@ export async function analyzeChat({
             hint: pending.length
               ? '用户已看到产物，你只收到产物元数据。仅引用 stdout 和元数据中的事实，禁止猜测行内容、编号或数值。缺少必要证据时用 Python 补算。'
               : '未展示任何表格或文件。请读取 stdout，把用户询问的每个具体结果写进答复。仅表示已完成不算回答。',
-            activeRows: (active ?? raw).rows.length,
+            activeRows: activeCount(),
             outputs: pending.map(({ name, count, title }) => ({ name, title, count })),
           };
         } catch (e) {
@@ -290,7 +350,7 @@ export async function analyzeChat({
     result = {
       answer:
         'Python 已完成计算，当前范围共 ' +
-        (active ?? raw).rows.length +
+        activeCount() +
         ' 行。' +
         reason +
         '，已保留执行记录和生成的结果。' +
@@ -305,28 +365,39 @@ export async function analyzeChat({
     };
   }
   const failed = trace.findLast((c) => c.tool === 'run_python')?.output.error;
+  // Consecutive Python calls share a draft. Publish it only after the last
+  // call succeeds, including a successful retry after an earlier error.
+  const commit = succeeded && !failed;
   const next = { ...state, research: research.state() };
-  if (succeeded) delete next.analysis;
   if (prior && !snapshot) delete next.notebook;
-  if (succeeded) next.notebook = ws.save({ scopeKey, active, previous, last, selection, frames });
+  if (commit) {
+    if (active || tables.length > 1 || (source?.key && source.key !== state.research?.file))
+      delete next.analysis;
+    next.notebook = ws.save({ scopeKey, active, previous, last, selection, frames });
+  }
   return {
     ...result,
     ...research.output,
     state: next,
     trace,
-    artifacts,
+    artifacts: failed ? [] : artifacts,
     mode: model.label || model.name,
-    ...(failed ? { answer: '最后一次 Python 计算失败。' + failed, partial: true } : {}),
-    ...(succeeded
+    ...(failed
+      ? { answer: '最后一次 Python 计算失败。已保留原分析范围。' + failed, partial: true }
+      : {}),
+    ...(commit
       ? {
-          scope: {
-            ...(tables.length > 1 ? { multiple: true } : {}),
-            dataset: tables.map((f) => f.filename).join(' + '),
-            totalRows: raw.rows.length,
-            activeRows: (active ?? raw).rows.length,
-            isPreview: false,
-            filters: active ? [{ label: 'Python 选区' }] : [],
-          },
+          scope:
+            !active && inputScope
+              ? inputScope
+              : {
+                  ...(tables.length > 1 ? { multiple: true } : {}),
+                  dataset: tables.map((f) => f.filename).join(' + '),
+                  totalRows: raw.rows.length,
+                  activeRows: activeCount(),
+                  isPreview: false,
+                  filters: active ? [{ label: 'Python 选区' }] : [],
+                },
         }
       : {}),
     elapsedMs: Math.round(performance.now() - startedAt),

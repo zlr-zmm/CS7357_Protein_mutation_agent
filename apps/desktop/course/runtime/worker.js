@@ -3,7 +3,7 @@ const ready = (async () => {
   const py = await loadPyodide({ indexURL: self.location.origin + '/' });
   await py.loadPackage(['pandas']);
   py.runPython(`
-import os, json, io, base64, contextlib, ast, math, datetime
+import os, json, io, base64, contextlib, ast, math, datetime, re
 import numpy as np, pandas as pd
 os.mkdir('/out')
 os.chdir('/out')
@@ -18,6 +18,23 @@ async function prepare(py, code) {
     py.runPython(`
 _tree = ast.parse(_script, 'analysis.py')
 _nodes = list(ast.walk(_tree))
+# Mark the literal call site, not the script. Only the last finish that
+# actually runs decides whether a reply contains a computed result.
+for _call in _nodes:
+    if not (
+        isinstance(_call, ast.Call)
+        and isinstance(_call.func, ast.Name)
+        and _call.func.id == 'finish'
+    ):
+        continue
+    _message = (
+        _call.args[0]
+        if _call.args
+        else next((k.value for k in _call.keywords if k.arg == 'message'), None)
+    )
+    if isinstance(_message, ast.Constant):
+        _call.keywords.append(ast.keyword(arg='_literal', value=ast.Constant(value=True)))
+ast.fix_missing_locations(_tree)
 _names = {n.id for n in _nodes if isinstance(n, ast.Name)}
 _names.update(n.attr for n in _nodes if isinstance(n, ast.Attribute))
 _names.update(n.name.split('.')[0] for n in _nodes if isinstance(n, ast.alias))
@@ -59,42 +76,136 @@ self.onmessage = async ({ data }) => {
     py.globals.set('_payload', JSON.stringify(data));
     const result = py.runPython(`
 _p = json.loads(_payload)
+# JSON round-trips through JavaScript lose the decimal point of whole-valued
+# floats. Keep float dtypes with the table so later arithmetic cannot silently
+# become integer arithmetic. Older snapshots have no such metadata.
+_float_types = {'float16', 'float32', 'float64', 'Float32', 'Float64'}
+_int_types = {prefix + str(n) for prefix in ('int', 'uint', 'Int', 'UInt') for n in (8, 16, 32, 64)}
+_date_types = {
+    'datetime64[' + unit + zone + ']' for unit in ('s', 'ms', 'us', 'ns') for zone in ('', ', UTC')
+}
+_value_types = _int_types | _date_types | {'boolean', 'bool', 'string'}
+
+
+def _typed(values, kind):
+    # Rebuild integers from their decimal text without passing through float64.
+    if kind in _int_types:
+        values = [None if pd.isna(x) else int(x) for x in values]
+        return pd.Series(values, dtype='object').astype(kind).array
+    if kind in _date_types:
+        return pd.to_datetime(list(values), format='mixed', utc=', UTC' in kind).astype(kind)
+    if kind in _float_types or kind in _value_types:
+        return pd.array(values, dtype=kind)
+    return values
+
+
 def _table(s):
-    return pd.DataFrame(s['rows'], columns=s['columns'])
+    frame = pd.DataFrame(s['rows'], columns=s['columns'])
+    for col, kind in {**s.get('floatDtypes', {}), **s.get('valueDtypes', {})}.items():
+        if col in frame:
+            frame[col] = _typed(frame[col], kind)
+    if 'indexMeta' in s:
+        meta = s['indexMeta']
+        axes = [_typed(col, kind) for col, kind in zip(meta['values'], meta['dtypes'])]
+        frame.index = (
+            pd.Index(axes[0], name=meta['names'][0])
+            if len(axes) == 1
+            else pd.MultiIndex.from_arrays(axes, names=meta['names'])
+        )
+    return frame
+
+
 raw = _table(_p['raw'])
-def _infer(series):
-    # Keep identifier columns as strings before any lossy numeric conversion.
-    values = series.mask(series.str.lower().isin(['','na','n/a','nan','null']))
+_number_token = r'[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?'
+
+
+def _infer(series, is_key):
+    # Match offline missing-value rules, keeping every nonmissing label verbatim.
+    trimmed = series.str.strip()
+    missing = trimmed.str.lower().isin(['', 'na', 'n/a', 'nan', 'null'])
+    text = series.mask(missing)
+    values = text if is_key else trimmed.mask(missing)
     present = values.dropna()
-    if not len(present): return values.astype(float)
-    if present.str.match(r'^[+-]?0[0-9]').any(): return series
+    if not len(present):
+        return values.astype(float)
+    if present.str.match(r'^[+-]?0[0-9]').any():
+        return text
     integer = present.str.fullmatch(r'[+-]?[0-9]+')
+    if is_key and (not integer.all() or present.str.match(r'^(?:[+]|-0$)').any()):
+        return text
     for token in present[integer & (present.str.len() >= 16)]:
-        if len(token) > 17 or abs(int(token)) > 2**53-1: return series
-    if integer.all() and len(present)==len(series): return values.astype('int64')
-    if not present.str.fullmatch(r'[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?').all():
-        return series
+        if len(token) > 17 or abs(int(token)) > 2**53 - 1:
+            return text
+    if integer.all() and len(present) == len(series):
+        return values.astype('int64')
+    if not present.str.fullmatch(_number_token).all():
+        return text
     # CPython's decimal-to-binary parser preserves sub-1e-16 decimal notation.
     parsed = values.astype(float)
     if not np.isfinite(parsed.dropna()).all(): raise ValueError('number outside float64 range')
     return parsed
 
-def _typed(frame):
-    for k in frame:
-        frame[k] = _infer(frame[k])
-    return frame
-raw = _typed(raw)
-tables = {_p.get('primary','input'): raw}
-for _name,_data in _p.get('extra',[]):
-    tables[_name] = _typed(_table(_data))
-frames = {k:_table(v) for k,v in _p.get('frames',{}).items()}
-df = _table(_p['active']) if _p.get('active') else raw.copy()
+
+tables = {_p.get('primary', 'input'): raw}
+for _name, _data in _p.get('extra', []):
+    tables[_name] = _table(_data)
+
+
+# Preserve exact key spellings (1E3 vs 1000, 1.0 vs 1) on both sides of a
+# join. Ordinary integer keys and numeric measurements keep normal inference.
+def _type_inputs(inputs):
+    key_names = {
+        'id',
+        '#id',
+        'code',
+        'key',
+        'sku',
+        '学号',
+        '工号',
+        '单号',
+        '订单号',
+        '货号',
+        '序列号',
+    }
+    keys = {}
+    for frame in inputs:
+        for k in frame:
+            clean = k.strip()
+            name = clean.casefold()
+            if (
+                name in key_names
+                or name.endswith(('编号', '编码', '代码', '标识', '主键'))
+                or re.search(r'(?:^|[_ .#-]|[一-龥])(?:id|code|key|sku)$', name)
+                or re.search(r'[a-z0-9](?:ID|Id|Code|Key|SKU)$', clean)
+            ):
+                keys.setdefault(name, []).append((frame, k, _infer(frame[k], True)))
+            else:
+                frame[k] = _infer(frame[k], False)
+    for group in keys.values():
+        # One textual key requires original spellings on every side of a join.
+        # Preserve missing values already recognized in numeric key columns.
+        as_text = any(not pd.api.types.is_numeric_dtype(col) for _, _, col in group)
+        for frame, k, col in group:
+            frame[k] = frame[k].mask(col.isna()) if as_text else col
+
+
+_type_inputs(tables.values())
+frames = {k: _table(v) for k, v in _p.get('frames', {}).items()}
+df = (
+    _table(_p['active'])
+    if _p.get('active')
+    else (raw.iloc[_p['inputRows']].copy() if 'inputRows' in _p else raw.copy())
+)
 _prev = _p.get('previous')
 previous = _table(_prev) if _prev else None
 _selected = None
 _answer = None
-def finish(message):
-    global _answer
+_literal_reply = False
+
+
+def finish(message, *, _literal=False):
+    global _answer, _literal_reply
+    _literal_reply = _literal
     _answer = str(message).strip()[:4000]
 _shown = []
 def _snapshot(frame):
@@ -110,7 +221,30 @@ def _snapshot(frame):
         if isinstance(v, (datetime.date,datetime.time)): return v.isoformat()
         if isinstance(v, (str,int,float,bool)): return v
         return str(v)
-    return dict(columns=list(frame.columns), rows=[[scalar(v) for v in row] for row in frame.itertuples(index=False,name=None)])
+
+    table = dict(
+        columns=list(frame.columns),
+        rows=[[scalar(v) for v in row] for row in frame.itertuples(index=False, name=None)],
+    )
+    floats = {k: str(dtype) for k, dtype in frame.dtypes.items() if str(dtype) in _float_types}
+    if floats:
+        table['floatDtypes'] = floats
+    typed = {k: str(dtype) for k, dtype in frame.dtypes.items() if str(dtype) in _value_types}
+    if typed:
+        table['valueDtypes'] = typed
+    idx = frame.index
+    if not (
+        isinstance(idx, pd.RangeIndex) and idx.name is None and idx.start == 0 and idx.step == 1
+    ):
+        levels = [idx.get_level_values(i) for i in range(idx.nlevels)]
+        table['indexMeta'] = dict(
+            names=[None if n is None else str(n) for n in idx.names],
+            values=[[scalar(x) for x in level] for level in levels],
+            dtypes=[str(level.dtype) for level in levels],
+        )
+    return table
+
+
 def remember(name, frame):
     if not isinstance(name,str) or not 1 <= len(name) <= 100: raise ValueError('invalid frame name')
     frames[name] = frame.copy()
@@ -148,9 +282,6 @@ for _name in sorted(os.listdir('/out')):
         _files.append(dict(name=_name, data=base64.b64encode(_f.read()).decode()))
 # A literal status message is not evidence for a calculation. Let the model
 # read stdout and compose the answer unless the code computed its reply.
-_literal_reply = any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name)
-                     and n.func.id=='finish' and n.args and isinstance(n.args[0],ast.Constant)
-                     for n in _nodes)
 if _literal_reply and not _files and not _shown:
     _answer = None
 if len(frames)>16: raise ValueError('最多保存 16 张中间表')

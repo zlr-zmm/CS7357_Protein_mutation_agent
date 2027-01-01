@@ -321,11 +321,15 @@ export async function startServer({
         } catch {
           return send(400, { error: '文件名无效。' });
         }
-        const { key, format, encoding, fasta } = await files.put(filename, Buffer.concat(body));
+        const { key, format, encoding, fasta, table } = await files.put(
+          filename,
+          Buffer.concat(body),
+        );
         return send(200, {
           key,
           format,
           filename,
+          ...(table ? { rowCount: table.rows.length } : {}),
           ...(encoding ? { encoding } : {}),
           ...(fasta ? { fasta } : {}),
         });

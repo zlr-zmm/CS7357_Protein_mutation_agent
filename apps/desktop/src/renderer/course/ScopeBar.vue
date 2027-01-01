@@ -25,9 +25,13 @@ const emit = defineEmits<{
       </span>
       <span class="scope-count" :class="{ filtered: scope.activeRows !== scope.totalRows }">
         {{
-          scope.multiple ? `当前 ${numberText(scope.activeRows)} 行` : scope.activeRows !== scope.totalRows
-            ? `当前 ${numberText(scope.activeRows)} / ${numberText(scope.totalRows)} 行`
-            : `全表 ${numberText(scope.totalRows)} 行`
+          scope.sourceCount
+            ? `${scope.sourceCount} 张表 · 首表 ${numberText(scope.totalRows)} 行`
+            : scope.multiple
+              ? `当前 ${numberText(scope.activeRows)} 行`
+              : scope.activeRows !== scope.totalRows
+                ? `当前 ${numberText(scope.activeRows)} / ${numberText(scope.totalRows)} 行`
+                : `全表 ${numberText(scope.totalRows)} 行`
         }}
       </span>
       <span v-if="scope.groupBy" class="scope-meta">分组: {{ scope.groupBy }}</span>

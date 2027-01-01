@@ -1,4 +1,4 @@
-import type { State, Turn } from './types';
+import type { ScopeAction, State, Turn } from './types';
 
 function analyzed(turn: Turn | undefined): turn is Turn {
   if (!turn?.offline || turn.localFile || turn.preview || turn.error || turn.partial || turn.aborted) {
@@ -33,10 +33,41 @@ export function recallCorrection(
   state: State,
   text: string,
 ) {
-  if (!memory || state.research?.file || memory.scope !== JSON.stringify(state.analysis?.filters)) return;
-  if (!text.trim() || text.length > 120 || /别|不要|不应|暂不|不想|多少|几条|[？?]/.test(text)) return;
+  if (!memory || state.research?.file || memory.scope !== JSON.stringify(state.analysis?.filters))
+    return;
+  if (
+    !text.trim() ||
+    text.length > 120 ||
+    /别|不要|不应|暂不|不想|不用|不需要|不必|无需|不再|不许|不恢复|不把|禁止|多少|几条|[？?]/.test(
+      text.replace(/\s+/g, ''),
+    )
+  )
+    return;
   const a = bigrams(memory.text);
   const b = bigrams(text);
   const common = [...a].filter((pair) => b.has(pair)).length;
   if (common && (2 * common) / (a.size + b.size) >= 0.6) return memory;
+}
+
+export function correctionAction(index: number, text: string): ScopeAction {
+  const prompt = text.replace(/\s+/g, '');
+  const report =
+    /(?:生成|导出|保存|输出|下载|写|整理).{0,12}(?:报告|摘要|小结|report)/i.test(prompt) &&
+    !/(?:不需要|不用|无需|不必|不要|别|不)(?:再)?(?:生成|导出|保存|输出|下载|写|整理)/.test(prompt);
+  return { type: 'removeFilter', index, ...(report ? { report } : {}) };
+}
+
+// A filter's old index may now point at a different condition, even on the same table.
+export function replayScopeAction(turn: Turn, state: State): ScopeAction | undefined {
+  const action = turn.scopeAction;
+  if (!action || action.type === 'reset') return action;
+  const original = turn.before?.analysis?.filters?.[action.index];
+  if (!original) return;
+  const index = state.analysis?.filters?.findIndex(
+    (f) =>
+      f.column === original.column &&
+      f.op === original.op &&
+      JSON.stringify(f.value) === JSON.stringify(original.value),
+  );
+  if (index != null && index >= 0) return { ...action, index };
 }

@@ -1,5 +1,8 @@
-import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { readFileSync, rmSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { privateDirectory, privateWriteSync, checkLocalFile } from './runtime/private-storage.mjs';
 
 export class ProviderIssue extends Error {}
 
@@ -114,6 +117,7 @@ export function createProviderStore(configDir = null, { bindKeyToOrigin = false 
   function loadFromDisk() {
     if (!filePath) return null;
     try {
+      checkLocalFile(filePath);
       const raw = JSON.parse(readFileSync(filePath, 'utf8'));
       return makeProviderModel({ ...raw, source: 'file' });
     } catch {
@@ -190,7 +194,7 @@ export function createProviderStore(configDir = null, { bindKeyToOrigin = false 
     }
 
     if (filePath) {
-      mkdirSync(configDir, { recursive: true, mode: 0o700 });
+      privateDirectory(configDir);
       const payload = JSON.stringify(
         {
           protocol: next.protocol,
@@ -202,8 +206,9 @@ export function createProviderStore(configDir = null, { bindKeyToOrigin = false 
         null,
         2,
       );
-      writeFileSync(filePath, payload + '\n', { mode: 0o600 });
-      chmodSync(filePath, 0o600);
+      const temp = join(configDir, randomUUID() + '.tmp');
+      privateWriteSync(temp, payload + '\n');
+      renameSync(temp, filePath);
     }
 
     cached = next;

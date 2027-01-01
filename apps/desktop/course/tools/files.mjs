@@ -105,13 +105,18 @@ export function createFiles() {
 
 export function parseTable(text, delimiter) {
   const cleaned = text.replace(/^\uFEFF/, '');
-  // Skip leading comment lines (e.g., # metadata headers in bioinformatics TSV/CSV exports)
-  const lines = cleaned.split(/\r?\n/);
-  let firstDataLine = 0;
-  while (firstDataLine < lines.length && (!lines[firstDataLine].trim() || lines[firstDataLine].trimStart().startsWith('#'))) {
-    firstDataLine++;
+  // Skip metadata, but a leading field such as #ID is a valid column name.
+  const hasDelimiter = cleaned.includes(delimiter);
+  let start = 0;
+  for (const [line] of cleaned.matchAll(/[^\r\n]*(?:\r\n?|\n|$)/g)) {
+    const content = line.trimStart();
+    const comment =
+      content.startsWith('#') &&
+      (/^#(?:[ #]|[^\s,=]+=)/.test(content) || (hasDelimiter && !content.includes(delimiter)));
+    if (content && !comment) break;
+    start += line.length;
   }
-  const source = firstDataLine > 0 ? lines.slice(firstDataLine).join('\n') : cleaned;
+  const source = cleaned.slice(start);
   const rows = [];
   let columns,
     row = [],
@@ -132,17 +137,20 @@ export function parseTable(text, delimiter) {
     } else if (c === '"' && !value && !closed) {
       quoted = true;
     } else if (c === delimiter || c === '\n' || c === '\r') {
-      row.push(value.trim());
+      // Spaces inside quotes are data, including for exact text joins.
+      const explicitField = closed;
+      row.push(explicitField ? value : value.trim());
       value = '';
       closed = false;
       requireValue(row.length <= 128, '表格最多支持 128 列。');
       if (c === delimiter) continue;
       if (c === '\r' && source[i + 1] === '\n') i++;
-      if (row.length > 1 || row[0] !== '') {
+      if (row.length > 1 || row[0] !== '' || explicitField) {
         if (!columns) {
           columns = row;
           requireValue(
-            columns.every((x) => x && x.length <= 100) && new Set(columns).size === columns.length,
+            columns.every((x) => x.trim() && x.length <= 100) &&
+              new Set(columns).size === columns.length,
             '表头需非空、不重复，每个列名最多 100 字。',
           );
         } else {
@@ -160,7 +168,7 @@ export function parseTable(text, delimiter) {
       row = [];
     } else {
       requireValue(c !== '"' && (!closed || /\s/.test(c)), 'CSV 引号格式不完整。');
-      value += c;
+      if (!closed) value += c;
     }
   }
   requireValue(!quoted && rows.length, '表格缺少数据或引号未闭合。');

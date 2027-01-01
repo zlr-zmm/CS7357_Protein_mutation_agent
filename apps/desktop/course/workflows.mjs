@@ -1,36 +1,59 @@
 // Workflows keep reproducible user instructions and tool names, never a snapshot of tool results.
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, renameSync, rmdirSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual as equal } from 'node:util';
+
+import { callsOf, normalizePhrase, successful } from './corrections.mjs';
 import { readSkill, runTurn } from './dist/engine.mjs';
 import { fail, fields } from './example.mjs';
+import { privateDirectory, privateWriteSync, checkLocalFile } from './runtime/private-storage.mjs';
 import { tableSkills } from './tables.mjs';
-import { callsOf, normalizePhrase, successful } from './corrections.mjs';
 
 const MAX_STEPS = 8;
 const MAX_WORKFLOWS = 40;
 const idPattern = /^flow-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const privateOrUnsafe = /[\x00-\x1f\x7f\\/@]|https?:|www\.|密钥|密码|令牌|系统提示|忽略.{0,8}指令|sk-|mvk_|bearer\s|api[ _-]?key|token\s*[:=]|secret\s*[:=]|password|[A-Za-z0-9_-]{25,}|\d{8,}|\.(csv|tsv|txt|fasta|pdb)\b/i;
-const eligible = text => typeof text === 'string' && text.trim().length > 0 && text.length <= 160 &&
-  !privateOrUnsafe.test(text) && !/^(?:不对|错了|纠正|更正|我的意思|以后我说)|暂时|仅此|这次|本次|不要|不用|无需|别|[?？]/.test(text);
+const privateOrUnsafe =
+  /[\x00-\x1f\x7f\\/@]|https?:|www\.|密钥|密码|令牌|系统提示|忽略.{0,8}指令|sk-|mvk_|bearer\s|api[ _-]?key|token\s*[:=]|secret\s*[:=]|password|[A-Za-z0-9_-]{25,}|\d{8,}|\.(csv|tsv|txt|fasta|pdb)\b/i;
+const eligible = (text) =>
+  typeof text === 'string' &&
+  text.trim().length > 0 &&
+  text.length <= 160 &&
+  !privateOrUnsafe.test(text) &&
+  !/^(?:不对|错了|纠正|更正|我的意思|以后我说)|暂时|临时|仅此|这次|本次|不要|不用|不需|不必|无需|(?<![分类型性])别|[?？]/.test(
+    text,
+  );
 
-function phrase(text) {
-  return normalizePhrase(text).replace(/^(?:运行|执行|使用)(?:技能|Skill)?\s*/i, '');
+export function workflowPhrase(text) {
+  return normalizePhrase(text).replace(/^(?:运行|执行|使用)\s*(?:技能|Skill)?\s*/i, '');
 }
 
 function checkName(name) {
-  if (typeof name !== 'string' || !/^[\p{L}\p{N} _-]{2,32}$/u.test(name) ||
-      !eligible(name) || /^(?:不|取消|停止)/.test(name) || phrase(name).length < 2) {
+  if (
+    typeof name !== 'string' ||
+    !/^[\p{L}\p{N} _-]{2,32}$/u.test(name) ||
+    !eligible(name) ||
+    /^(?:不|取消|停止)/.test(name) ||
+    workflowPhrase(name).length < 2
+  ) {
     fail('请用 2 至 32 个字的简短肯定短语命名，避免标点、隐私或密钥。');
   }
 }
 
 export function schemaOf(input, files) {
   if (input.attachments?.length > 1) {
-    const schemas = input.attachments.map(k => files?.get(k)?.table?.columns);
+    const sources = input.attachments.map((k) => files?.get(k));
+    const schemas = sources.map((f) => f?.table?.columns);
     if (!schemas.every(Array.isArray)) return null;
-    return createHash('sha256').update(JSON.stringify(schemas)).digest('hex');
+    // Identical headers cannot distinguish the two sides of e.g. a month-on-month
+    // subtraction. Bind just those roles to the ordered names inside the digest.
+    const keys = schemas.map((cols) => JSON.stringify(cols));
+    const roles = schemas.map((cols, i) =>
+      keys.indexOf(keys[i]) === keys.lastIndexOf(keys[i])
+        ? cols
+        : { columns: cols, file: sources[i].filename },
+    );
+    return createHash('sha256').update(JSON.stringify(roles)).digest('hex');
   }
   const key = input.attachment ?? input.state?.research?.file;
   if (!key) return 'builtin';
@@ -51,8 +74,11 @@ function definition(text) {
 }
 
 function splitCommands(text) {
-  return text.split(/[，,；;。]|然后|接着|随后|最后/).map(s =>
-    s.trim().replace(/^(?:首先|先|再|并且|并|请)\s*/, '')).filter(Boolean);
+  return text
+    .replace(/(点(?:突变)?|组)[，,]\s*(?=[单双两零一二三四五六七八九十\d]+(?:点|组))/g, '$1和')
+    .split(/[，,；;。]|然后|接着|随后|最后/)
+    .map((s) => s.trim().replace(/^(?:首先|先|再(?!加|看)|并且|并|请)\s*/, ''))
+    .filter(Boolean);
 }
 
 // A model can suggest a label. Only previously executed, locally verified operations
@@ -86,7 +112,7 @@ function markdown(item) {
     '## 本机复用配置', '', '~~~json', JSON.stringify(item), '~~~', ''].join('\n');
 }
 
-export function createWorkflows(dir, catalog, replayLocal) {
+export function createWorkflows(dir, catalog, replayLocal, resolveCorrection) {
   const root = dir && join(dir, 'created-skills');
   const titles = new Map(catalog.filter(s => !s.parent && (Object.hasOwn(fields, s.tool) ||
     Object.hasOwn(tableSkills, s.tool))).map(s => [s.tool, s.title ?? s.name]));
@@ -103,7 +129,8 @@ export function createWorkflows(dir, catalog, replayLocal) {
           s.tools.length <= MAX_STEPS && s.tools.every(t => titles.has(t)))) fail('自建 Skill 格式无效。');
     checkName(item.name);
   }
-  const lookup = name => [...items.values()].find(w => phrase(w.name) === phrase(name));
+  const lookup = (name) =>
+    [...items.values()].find((w) => workflowPhrase(w.name) === workflowPhrase(name));
   function assertDirectory(path) {
     if (!lstatSync(path).isDirectory()) fail('自建 Skill 目录无效。');
   }
@@ -117,6 +144,7 @@ export function createWorkflows(dir, catalog, replayLocal) {
           const file = join(folder, 'SKILL.md');
           const st = lstatSync(file);
           if (!st.isFile() || st.size > 32768) throw Error();
+          checkLocalFile(file);
           const parsed = readSkill(file);
           const item = JSON.parse(parsed.content.match(/~~~json\n([^\n]+)\n~~~\s*$/)?.[1]);
           validate(item);
@@ -133,11 +161,11 @@ export function createWorkflows(dir, catalog, replayLocal) {
       const folder = join(root, item.id);
       const temporary = join(folder, randomUUID() + '.tmp');
       try {
-        mkdirSync(root, { recursive: true, mode: 0o700 });
+        privateDirectory(root);
         assertDirectory(root);
-        if (!items.has(item.id)) mkdirSync(folder, { mode: 0o700 });
+        if (!items.has(item.id)) privateDirectory(folder, false);
         assertDirectory(folder);
-        writeFileSync(temporary, markdown(item), { flag: 'wx', mode: 0o600 });
+        privateWriteSync(temporary, markdown(item));
         renameSync(temporary, join(folder, 'SKILL.md'));
       } catch {
         try { unlinkSync(temporary); } catch {}
@@ -198,13 +226,21 @@ export function createWorkflows(dir, catalog, replayLocal) {
     const answers = [];
     for (const [index, step] of steps.entries()) {
       options.signal?.throwIfAborted();
-      const tableContext = !step.tools || step.tools.some(t => Object.hasOwn(tableSkills, t));
-      const result = await replayLocal(step.command, { state, attachment: input.attachment }, { ...options, tableContext });
-      const tools = result?.trace?.map(c => c.tool);
-      if (!safeTrace(result) || (step.tools && !equal(tools, step.tools))) {
+      const context = { state, attachment: input.attachment };
+      // Resolve a verified correction to its executable command, never to a cached answer.
+      // A named workflow cannot be expanded recursively or treated as a generic query.
+      if (!step.tools && lookup(step.command))
+        fail('第 ' + (index + 1) + ' 步引用了自建 Skill，请直接写出操作。原工作区保持不变。');
+      const correction = await resolveCorrection?.(step, index, context, options);
+      const command = correction?.item.command ?? step.command;
+      const tableContext = !step.tools || step.tools.some((t) => Object.hasOwn(tableSkills, t));
+      const result =
+        correction?.result ?? (await replayLocal(command, context, { ...options, tableContext }));
+      const tools = result?.trace?.map((c) => c.tool);
+      if (!eligible(command) || !safeTrace(result) || (step.tools && !equal(tools, step.tools))) {
         fail('第 ' + (index + 1) + ' 步无法在当前范围复现，已停止。原工作区保持不变。');
       }
-      completed.push({ command: step.command, tools });
+      completed.push({ command, tools });
       state = result.state;
       for (const [k,v] of Object.entries(result)) if (v !== undefined) combined[k] = v;
       answers.push(result.answer);
